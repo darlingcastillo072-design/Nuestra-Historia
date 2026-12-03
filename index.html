@@ -10,7 +10,6 @@
   <!-- PANTALLA DE INICIO -->
   <section id="start-screen" class="start-screen">
     <div class="hero-stage">
-      <!-- Corazón SVG central -->
       <svg class="center-heart" viewBox="0 0 320 290" aria-hidden="true">
         <path
           d="M160 264 C160 264 26 178 26 88 C26 44 60 16 98 16 C126 16 148 32 160 54 C172 32 194 16 222 16 C260 16 294 44 294 88 C294 178 160 264 160 264 Z"
@@ -20,7 +19,7 @@
         />
       </svg>
 
-      <!-- Personaje Izquierda (Tú) -->
+      <!-- Darlyng (Izquierda) -->
       <div class="hero-char left-char" aria-hidden="true">
         <svg viewBox="0 0 180 240">
           <ellipse cx="90" cy="222" rx="44" ry="10" fill="rgba(0,0,0,0.35)" />
@@ -36,7 +35,6 @@
 
       <!-- Tarjeta Central -->
       <div class="start-card">
-        <!-- Mascota Búho Blanco con Bufanda -->
         <svg class="mascot owl-mascot" viewBox="0 0 90 90" aria-hidden="true">
           <ellipse cx="45" cy="52" rx="24" ry="26" fill="#f7f9fc" />
           <polygon points="27,32 33,20 39,32" fill="#f7f9fc" />
@@ -58,7 +56,7 @@
         <p id="ui-date" class="date-tag">7 DE SEPTIEMBRE – 25 DE NOVIEMBRE, 2026</p>
         <h1 id="ui-title" class="main-title">Nuestra Historia</h1>
         <p id="ui-desc" class="main-desc">
-          Desde el primer encuentro en Santo Domingo hasta cada tarde juntos en Higüey, camina por nuestros recuerdos e interactúa con cada momento.
+          Desde el primer momento en que Darlyng vio a la chica más linda del mundo dentro del edificio en Santo Domingo, hasta cada kilómetro rumbo a Higüey.
         </p>
 
         <div class="start-actions">
@@ -66,7 +64,6 @@
           <button id="btn-start-side" class="btn-secondary" type="button">Historias Aparte / Días Randoms</button>
         </div>
 
-        <!-- Mascota Panda con Trébol -->
         <svg class="mascot panda-mascot" viewBox="0 0 96 90" aria-hidden="true">
           <circle cx="26" cy="28" r="10" fill="#18181b" />
           <circle cx="64" cy="28" r="10" fill="#18181b" />
@@ -77,7 +74,6 @@
           <circle cx="55" cy="44" r="2" fill="#ffffff" />
           <ellipse cx="45" cy="53" rx="4" ry="2.5" fill="#18181b" />
           <path d="M40 58 Q45 62 50 58" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round" />
-          <!-- Trébol -->
           <path d="M74 68 L74 48" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" />
           <circle cx="71" cy="44" r="4.5" fill="#22c55e" />
           <circle cx="78" cy="44" r="4.5" fill="#22c55e" />
@@ -85,7 +81,7 @@
         </svg>
       </div>
 
-      <!-- Personaje Derecha (Nammigris) -->
+      <!-- Nammigris (Derecha) -->
       <div class="hero-char right-char" aria-hidden="true">
         <svg viewBox="0 0 180 240">
           <ellipse cx="90" cy="222" rx="42" ry="10" fill="rgba(0,0,0,0.35)" />
@@ -107,19 +103,71 @@
     <header class="game-topbar">
       <div class="topbar-left">
         <button id="btn-back-menu" class="hud-btn" type="button">← Menú</button>
-        <span id="scene-title-pill" class="scene-pill">Santo Domingo · AFS International</span>
+        <span id="scene-title-pill" class="scene-pill">Santo Domingo · Edificio AFS</span>
       </div>
       <div class="topbar-right">
         <button id="btn-game-lang" class="hud-btn" type="button">ES / EN</button>
-        <button id="btn-switch-scene" class="hud-btn accent" type="button">Cambiar escena</button>
+        <button id="btn-switch-scene" class="hud-btn accent" type="button">Siguiente escena</button>
       </div>
     </header>
 
     <div class="canvas-container">
       <canvas id="game-canvas" width="960" height="540"></canvas>
 
+      <div id="camera-flash" class="camera-flash hidden"></div>
       <div id="nearby-hint" class="nearby-hint hidden"></div>
 
+      <!-- MODAL DE FOTO CON LAS MALETAS -->
+      <div id="photo-modal" class="overlay-modal hidden">
+        <div class="photo-polaroid">
+          <div class="polaroid-art">
+            <svg viewBox="0 0 320 190">
+              <rect width="320" height="190" fill="#1e293b" />
+              <rect x="0" y="145" width="320" height="45" fill="#334155" />
+              <!-- Maleta grande rosa arriba / blanca abajo -->
+              <rect x="34" y="88" width="34" height="32" rx="4" fill="#f472b6" />
+              <rect x="34" y="120" width="34" height="34" rx="4" fill="#f8fafc" />
+              <rect x="45" y="74" width="12" height="14" fill="none" stroke="#94a3b8" stroke-width="2.5" />
+              <!-- Maleta pequeña negra -->
+              <rect x="76" y="114" width="24" height="40" rx="4" fill="#18181b" />
+              <rect x="83" y="102" width="10" height="12" fill="none" stroke="#94a3b8" stroke-width="2" />
+              <!-- Darlyng -->
+              <rect x="122" y="96" width="32" height="58" rx="8" fill="#181c26" />
+              <circle cx="138" cy="76" r="18" fill="#d59868" />
+              <path d="M120 73 C120 55 156 55 156 73 Z" fill="#171413" />
+              <!-- Nammigris con su mochila -->
+              <rect x="192" y="96" width="14" height="34" rx="5" fill="#be185d" />
+              <rect x="166" y="98" width="30" height="56" rx="8" fill="#24324d" />
+              <circle cx="181" cy="78" r="17" fill="#ffe2ce" />
+              <path d="M163 75 C163 56 199 56 199 75 L202 124 L194 124 L194 82 L168 82 L168 124 L160 124 Z" fill="#e5be53" />
+              <!-- Corazón -->
+              <text x="160" y="42" text-anchor="middle" fill="#facc15" font-size="18">♥ 7 Sep 2026 ♥</text>
+            </svg>
+          </div>
+          <p id="photo-caption" class="polaroid-caption">
+            Nuestra primera foto juntos con sus maletas: la grande rosa y blanca, la negra pequeña y su mochila.
+          </p>
+          <button id="btn-close-photo" class="dlg-next-btn" type="button">Guardar recuerdo y tomar maleta</button>
+        </div>
+      </div>
+
+      <!-- MODAL MINIJUEGO 0 MATA 0 DENTRO DE LA RAV4 -->
+      <div id="ttt-modal" class="overlay-modal hidden">
+        <div class="ttt-card">
+          <div class="ttt-header">
+            <strong id="ttt-title">Teléfono de Darlyng · 0 Mata 0</strong>
+            <button id="btn-close-ttt" class="dlg-close" type="button">✕</button>
+          </div>
+          <p id="ttt-status" class="ttt-status">Tu turno (X) contra Nammigris (O)</p>
+          <div id="ttt-board" class="ttt-board"></div>
+          <div class="ttt-actions">
+            <button id="btn-ttt-reset" class="hud-btn" type="button">Nueva partida</button>
+            <button id="btn-ttt-drive-on" class="dlg-next-btn" type="button">Llegar al Parador →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CAJA DE DIÁLOGO -->
       <div id="dialogue-card" class="dialogue-card hidden">
         <div class="dialogue-top">
           <span id="dlg-speaker" class="dlg-speaker">Personaje</span>
@@ -128,6 +176,7 @@
         </div>
         <p id="dlg-text" class="dlg-text"></p>
         <div class="dlg-footer">
+          <button id="btn-action-extra" class="hud-btn accent hidden" type="button"></button>
           <button id="btn-next-line" class="dlg-next-btn" type="button">Continuar</button>
         </div>
       </div>
@@ -142,7 +191,7 @@
       </div>
 
       <div class="controls-help">
-        <span id="controls-tip">Muévete con WASD / Flechas o botones · Interactúa con E</span>
+        <span id="controls-tip">WASD / Flechas para moverte · E para interactuar</span>
       </div>
 
       <button id="btn-interact" class="interact-btn" type="button">

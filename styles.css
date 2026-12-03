@@ -67,8 +67,8 @@ html, body {
   position: relative;
   z-index: 2;
   width: min(440px, 100%);
-  background: rgba(15, 21, 36, 0.9);
-  border: 1px solid rgba(226, 184, 87, 0.32);
+  background: rgba(15, 21, 36, 0.92);
+  border: 1px solid rgba(226, 184, 87, 0.34);
   border-radius: 24px;
   padding: 28px 24px;
   text-align: center;
@@ -134,7 +134,7 @@ html, body {
 }
 
 .main-desc {
-  font-size: 0.96rem;
+  font-size: 0.95rem;
   line-height: 1.55;
   color: #cbd5e1;
   margin-bottom: 22px;
@@ -207,7 +207,7 @@ html, body {
   color: #f8fafc;
   padding: 6px 12px;
   border-radius: 999px;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 700;
 }
 
@@ -217,13 +217,13 @@ html, body {
   border: 1px solid rgba(255, 255, 255, 0.16);
   padding: 7px 12px;
   border-radius: 10px;
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .hud-btn.accent {
-  border-color: rgba(226, 184, 87, 0.45);
+  border-color: rgba(226, 184, 87, 0.5);
   color: #fde68a;
 }
 
@@ -248,33 +248,134 @@ html, body {
   box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
 }
 
+.camera-flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 25;
+}
+
 .nearby-hint {
   position: absolute;
   top: 12px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(13, 18, 29, 0.92);
-  border: 1px solid rgba(226, 184, 87, 0.55);
+  background: rgba(13, 18, 29, 0.94);
+  border: 1px solid rgba(226, 184, 87, 0.6);
   color: #fde68a;
   padding: 6px 14px;
   border-radius: 999px;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 700;
   pointer-events: none;
+  z-index: 8;
+  white-space: nowrap;
 }
 
+/* MODALES INTERACTIVOS (FOTO Y 0 MATA 0) */
+.overlay-modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 9, 16, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 20;
+}
+
+.photo-polaroid {
+  background: #f8fafc;
+  color: #0f172a;
+  padding: 14px 14px 18px;
+  border-radius: 14px;
+  width: min(360px, 92%);
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+}
+
+.polaroid-art svg {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+}
+
+.polaroid-caption {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 12px 0 14px;
+  line-height: 1.4;
+}
+
+.ttt-card {
+  background: #111827;
+  border: 1px solid rgba(226, 184, 87, 0.45);
+  border-radius: 18px;
+  padding: 16px;
+  width: min(350px, 94%);
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+}
+
+.ttt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fde68a;
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+}
+
+.ttt-status {
+  font-size: 0.86rem;
+  color: #cbd5e1;
+  margin-bottom: 12px;
+}
+
+.ttt-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0 auto 14px;
+  max-width: 240px;
+}
+
+.ttt-cell {
+  aspect-ratio: 1 / 1;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  color: #f8fafc;
+  font-size: 1.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ttt-cell.x { color: #facc15; }
+.ttt-cell.o { color: #f472b6; }
+
+.ttt-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* CAJA DE DIÁLOGO */
 .dialogue-card {
   position: absolute;
   bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(94%, 680px);
+  width: min(94%, 700px);
   background: rgba(12, 17, 28, 0.96);
-  border: 1px solid rgba(226, 184, 87, 0.4);
+  border: 1px solid rgba(226, 184, 87, 0.45);
   border-radius: 16px;
   padding: 14px 16px;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
-  z-index: 10;
+  z-index: 15;
 }
 
 .dialogue-top {
@@ -306,7 +407,7 @@ html, body {
 }
 
 .dlg-text {
-  font-size: 0.96rem;
+  font-size: 0.95rem;
   line-height: 1.5;
   color: #f1f5f9;
   margin-bottom: 10px;
@@ -315,6 +416,7 @@ html, body {
 .dlg-footer {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
 }
 
 .dlg-next-btn {
@@ -322,12 +424,13 @@ html, body {
   color: #111827;
   border: none;
   border-radius: 10px;
-  padding: 7px 14px;
+  padding: 8px 14px;
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
 }
 
+/* CONTROLES INFERIORES */
 .controls-bar {
   display: flex;
   align-items: center;
@@ -389,7 +492,6 @@ html, body {
   transform: scale(0.97);
 }
 
-/* Ajustes para pantallas de teléfono */
 @media (max-width: 720px) {
   .hero-char {
     display: none;
