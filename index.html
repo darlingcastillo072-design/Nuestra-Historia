@@ -56,7 +56,7 @@
         <p id="ui-date" class="date-tag">7 DE SEPTIEMBRE – 25 DE NOVIEMBRE, 2026</p>
         <h1 id="ui-title" class="main-title">Nuestra Historia</h1>
         <p id="ui-desc" class="main-desc">
-          Desde el encuentro en el edificio en Santo Domingo, cruzando la calle, jugando 0 Mata 0 en la RAV4 blanca, el parador y la llegada a casa de Steysy.
+          Desde el encuentro en el edificio en Santo Domingo, cruzando la calle, jugando 0 Mata 0 y 4 en Raya en la RAV4 blanca, el parador y la llegada a casa de Steysy.
         </p>
 
         <div class="start-actions">
@@ -121,7 +121,6 @@
       <div id="photo-modal" class="overlay-modal hidden">
         <div class="photo-polaroid">
           <div class="polaroid-art">
-            <!-- Orden de izquierda a derecha: Tú, Madre, Nammigris, Padre -->
             <svg viewBox="0 0 360 195">
               <rect width="360" height="195" fill="#1e293b" />
               <rect x="0" y="150" width="360" height="45" fill="#334155" />
@@ -184,6 +183,22 @@
         </div>
       </div>
 
+      <!-- MODAL MINIJUEGO 4 EN RAYA DENTRO DE LA RAV4 -->
+      <div id="c4-modal" class="overlay-modal hidden">
+        <div class="ttt-card">
+          <div class="ttt-header">
+            <strong id="c4-title">Teléfono · 4 en Raya</strong>
+            <button id="btn-close-c4" class="dlg-close" type="button">✕</button>
+          </div>
+          <p id="c4-status" class="ttt-status">Tu turno (Amarillo) contra Nammigris (Rosa)</p>
+          <div id="c4-board" class="c4-board"></div>
+          <div class="ttt-actions">
+            <button id="btn-c4-reset" class="hud-btn" type="button">Nueva partida</button>
+            <button id="btn-c4-drive-on" class="dlg-next-btn" type="button">Llegar al Parador →</button>
+          </div>
+        </div>
+      </div>
+
       <!-- CAJA DE DIÁLOGO -->
       <div id="dialogue-card" class="dialogue-card hidden">
         <div class="dialogue-top">
@@ -194,6 +209,7 @@
         <p id="dlg-text" class="dlg-text"></p>
         <div class="dlg-footer">
           <button id="btn-action-extra" class="hud-btn accent hidden" type="button"></button>
+          <button id="btn-action-extra-2" class="hud-btn accent hidden" type="button"></button>
           <button id="btn-next-line" class="dlg-next-btn" type="button">Continuar</button>
         </div>
       </div>

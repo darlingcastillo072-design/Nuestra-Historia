@@ -15,7 +15,7 @@ const uiStrings = {
   es: {
     date: "7 DE SEPTIEMBRE – 25 DE NOVIEMBRE, 2026",
     title: "Nuestra Historia",
-    desc: "Desde el encuentro en el edificio en Santo Domingo, cruzando la calle, jugando 0 Mata 0 en la RAV4 blanca, el parador y la llegada a casa de Steysy.",
+    desc: "Desde el encuentro en el edificio en Santo Domingo, cruzando la calle, jugando 0 Mata 0 y 4 en Raya en la RAV4 blanca, el parador y la llegada a casa de Steysy.",
     startMain: "Iniciar Nuestra Historia",
     startSide: "Historias Aparte / Días Randoms",
     backMenu: "← Menú",
@@ -25,13 +25,14 @@ const uiStrings = {
     closeBtn: "Cerrar",
     takePhotoBtn: "📸 Foto con la empleada",
     openPhoneBtn: "📱 Jugar 0 Mata 0",
+    openC4Btn: "🟡 Jugar 4 en Raya",
     tip: "WASD / Flechas para moverte · E para interactuar",
     noOneNear: "Camina cerca de alguien o de la salida a la derecha para interactuar."
   },
   en: {
     date: "SEPTEMBER 7 – NOVEMBER 25, 2026",
     title: "Our Story",
-    desc: "From meeting inside the building in Santo Domingo, crossing the street, playing Tic-Tac-Toe in the white RAV4, the parador, and arriving at Steysy's house.",
+    desc: "From meeting inside the building in Santo Domingo, crossing the street, playing Tic-Tac-Toe & Connect 4 in the white RAV4, the parador, and arriving at Steysy's house.",
     startMain: "Start Our Story",
     startSide: "Side Stories / Random Days",
     backMenu: "← Menu",
@@ -41,6 +42,7 @@ const uiStrings = {
     closeBtn: "Close",
     takePhotoBtn: "📸 Photo with employee",
     openPhoneBtn: "📱 Play Tic-Tac-Toe",
+    openC4Btn: "🟡 Play Connect 4",
     tip: "WASD / Arrows to move · E to interact",
     noOneNear: "Walk closer to someone or the right exit to interact."
   }
@@ -94,10 +96,10 @@ const scenes = [
         moodLabel: { es: "Presente desde el inicio", en: "Present from the start" },
         dialogue: {
           es: [
-            "Ya estamos aquí contigo y con tu padre para buscar a Nammigris. Vamos a tomarnos la foto y luego cruzamos hacia la RAV4 blanca."
+            "Ya estamos aquí contigo y con tu padre para buscar a Nammigris. Vamos a tomarnos la foto y luego cruzamos todos hacia la RAV4 blanca."
           ],
           en: [
-            "We're right here with you and your dad to pick up Nammigris. Let's take the photo and then cross toward the white RAV4."
+            "We're right here with you and your dad to pick up Nammigris. Let's take the photo and then cross all together toward the white RAV4."
           ]
         }
       },
@@ -113,10 +115,10 @@ const scenes = [
         moodLabel: { es: "Presente desde el inicio", en: "Present from the start" },
         dialogue: {
           es: [
-            "Estoy aquí con ustedes. Cuando salgamos, cruzamos con cuidado hacia la RAV4 blanca."
+            "Estoy aquí con ustedes. Cuando salgamos, cruzamos todos juntos con cuidado hacia la RAV4 blanca."
           ],
           en: [
-            "I'm right here with you all. When we head out, we'll cross carefully toward the white RAV4."
+            "I'm right here with you all. When we head out, we'll all cross together carefully toward the white RAV4."
           ]
         }
       }
@@ -125,8 +127,8 @@ const scenes = [
   {
     id: "cross-street",
     title: {
-      es: "2. Cruzando la calle con Padre y Madre hacia la RAV4 blanca",
-      en: "2. Crossing with Dad & Mom toward the White RAV4"
+      es: "2. Cruzando todos juntos con Nammigris, Padre y Madre hacia la RAV4 blanca",
+      en: "2. Crossing All Together with Nammigris, Dad & Mom toward the White RAV4"
     },
     type: "crossing",
     hasTraffic: true,
@@ -141,10 +143,10 @@ const scenes = [
         moodLabel: { es: "Esperándolos al otro lado", en: "Waiting across the street" },
         dialogue: {
           es: [
-            "Cruzaron la calle junto con tu padre y tu madre. Suban a la RAV4 blanca para seguir el camino."
+            "Cruzaron la calle todos juntos: tú, Nammigris, tu padre y tu madre. Suban a la RAV4 blanca para seguir el camino."
           ],
           en: [
-            "You crossed the street together with your dad and mom. Get into the white RAV4 to continue the trip."
+            "You all crossed the street together: you, Nammigris, your dad, and your mom. Get into the white RAV4 to continue the trip."
           ]
         }
       }
@@ -153,8 +155,8 @@ const scenes = [
   {
     id: "inside-rav4",
     title: {
-      es: "3. Dentro de la RAV4 blanca · 0 Mata 0 en el teléfono",
-      en: "3. Inside the White RAV4 · Tic-Tac-Toe on the Phone"
+      es: "3. Dentro de la RAV4 blanca · 0 Mata 0 y 4 en Raya en el teléfono",
+      en: "3. Inside the White RAV4 · Tic-Tac-Toe & Connect 4 on the Phone"
     },
     type: "car-interior",
     hasTraffic: false,
@@ -169,13 +171,13 @@ const scenes = [
         shirt: "#24324d",
         hasBlackBackpack: true,
         wantsToTalk: true,
-        moodLabel: { es: "En el viaje dentro de la RAV4", en: "On the ride inside the RAV4" },
+        moodLabel: { es: "Jugando en el camino dentro de la RAV4", en: "Playing on the ride inside the RAV4" },
         dialogue: {
           es: [
-            "Dentro de la RAV4 blanca juegan en tu teléfono 0 Mata 0 mientras avanzan hacia el parador."
+            "Dentro de la RAV4 blanca pueden jugar en tu teléfono tanto 0 Mata 0 como 4 en Raya mientras avanzan hacia el parador."
           ],
           en: [
-            "Inside the white RAV4 you play Tic-Tac-Toe on your phone while heading toward the parador."
+            "Inside the white RAV4 you can play both Tic-Tac-Toe and Connect 4 on your phone while heading toward the parador."
           ]
         }
       }
@@ -252,17 +254,19 @@ const scenes = [
         moodLabel: { es: "Recibiendo en casa · Fin del día", en: "Welcoming at home · End of day" },
         dialogue: {
           es: [
-            "¡Llegaron! Aquí los recibimos Steysy, Esterling y Brailing en la casa. Así termina este día tan especial de nuestra historia."
+            "¡Llegaron sanos y salvos! Qué alegría verlos por aquí después de tanto viaje desde Santo Domingo.",
+            "Pasen adelante y descansen, que hoy el día se cierra aquí en casa recibiéndolos a todos."
           ],
           en: [
-            "You made it! Steysy, Esterling, and Brailing are welcoming you here at the house. That wraps up this special day of our story."
+            "You made it safe and sound! So good to see you here after the whole trip from Santo Domingo.",
+            "Come on in and relax—today wraps up right here at home welcoming all of you."
           ]
         }
       },
       {
         id: "esterling-welcome",
         name: { es: "Esterling", en: "Esterling" },
-        x: 645,
+        x: 650,
         y: 392,
         skin: "#6e442b",
         hair: "#1c1918",
@@ -271,10 +275,10 @@ const scenes = [
         moodLabel: { es: "Recibiendo en casa", en: "Welcoming at home" },
         dialogue: {
           es: [
-            "Todo bien por aquí, los recibimos en casa de Steysy."
+            "¡Klok, llegó la comitiva completa desde la capital! Aquí los recibimos en casa de Steysy, pónganse cómodos."
           ],
           en: [
-            "All good over here, welcoming you all at Steysy's house."
+            "What's good, the full crew made it from the capital! We're welcoming you at Steysy's house—make yourselves at home."
           ]
         }
       },
@@ -282,18 +286,22 @@ const scenes = [
         id: "brailing-welcome",
         name: { es: "Brailing", en: "Brailing" },
         x: 745,
-        y: 392,
+        y: 414,
         skin: "#b87a52",
         hair: "#18181b",
         shirt: "#283645",
+        isChild: true,
+        paceMinX: 675,
+        paceMaxX: 835,
+        paceSpeed: 1.45,
         wantsToTalk: true,
-        moodLabel: { es: "Recibiendo en casa", en: "Welcoming at home" },
+        moodLabel: { es: "Niño de 7 años · Moviéndose de un lado a otro", en: "7-year-old boy · Pacing side to side" },
         dialogue: {
           es: [
-            "¡Bienvenidos! Aquí estamos recibiendo a Nammigris y a todos en casa de Steysy."
+            "¡El hueso Darlyng y quién es ella?! ¡Qué bacana!"
           ],
           en: [
-            "Welcome! Here we are welcoming Nammigris and everyone at Steysy's house."
+            "Darlyng's the bone and who is she?! So cool!"
           ]
         }
       }
@@ -360,6 +368,13 @@ const btnCloseTtt = document.getElementById("btn-close-ttt");
 const btnTttReset = document.getElementById("btn-ttt-reset");
 const btnTttDriveOn = document.getElementById("btn-ttt-drive-on");
 
+const c4Modal = document.getElementById("c4-modal");
+const c4BoardEl = document.getElementById("c4-board");
+const c4StatusEl = document.getElementById("c4-status");
+const btnCloseC4 = document.getElementById("btn-close-c4");
+const btnC4Reset = document.getElementById("btn-c4-reset");
+const btnC4DriveOn = document.getElementById("btn-c4-drive-on");
+
 const dialogueCard = document.getElementById("dialogue-card");
 const dlgSpeaker = document.getElementById("dlg-speaker");
 const dlgMood = document.getElementById("dlg-mood");
@@ -367,6 +382,7 @@ const dlgText = document.getElementById("dlg-text");
 const btnCloseDlg = document.getElementById("btn-close-dlg");
 const btnNextLine = document.getElementById("btn-next-line");
 const btnActionExtra = document.getElementById("btn-action-extra");
+const btnActionExtra2 = document.getElementById("btn-action-extra-2");
 
 /* ================= JUGADOR Y CONTROLES ================= */
 const player = {
@@ -468,8 +484,127 @@ function renderTttBoard() {
 
 function openTttModal() {
   closeDialogue();
+  c4Modal.classList.add("hidden");
   tttModal.classList.remove("hidden");
   resetTttGame();
+}
+
+/* ================= MINIJUEGO 4 EN RAYA (CONNECT 4, 6x7) ================= */
+const C4_ROWS = 6;
+const C4_COLS = 7;
+let c4Grid = [];
+let c4GameOver = false;
+
+function checkC4Winner(grid) {
+  const dirs = [
+    [0, 1],
+    [1, 0],
+    [1, 1],
+    [1, -1]
+  ];
+  for (let r = 0; r < C4_ROWS; r++) {
+    for (let c = 0; c < C4_COLS; c++) {
+      const p = grid[r][c];
+      if (!p) continue;
+      for (const [dr, dc] of dirs) {
+        let count = 1;
+        for (let k = 1; k < 4; k++) {
+          const nr = r + dr * k;
+          const nc = c + dc * k;
+          if (nr >= 0 && nr < C4_ROWS && nc >= 0 && nc < C4_COLS && grid[nr][nc] === p) {
+            count++;
+          } else {
+            break;
+          }
+        }
+        if (count === 4) return p;
+      }
+    }
+  }
+  const full = grid.every((row) => row.every((cell) => cell !== ""));
+  return full ? "draw" : null;
+}
+
+function dropC4Disc(col, token) {
+  for (let r = C4_ROWS - 1; r >= 0; r--) {
+    if (c4Grid[r][col] === "") {
+      c4Grid[r][col] = token;
+      return r;
+    }
+  }
+  return -1;
+}
+
+function resetC4Game() {
+  c4Grid = Array.from({ length: C4_ROWS }, () => Array(C4_COLS).fill(""));
+  c4GameOver = false;
+  c4StatusEl.textContent =
+    lang === "es" ? "Tu turno (Amarillo) contra Nammigris (Rosa)" : "Your turn (Yellow) vs Nammigris (Pink)";
+  renderC4Board();
+}
+
+function handleC4ColumnClick(col) {
+  if (c4GameOver) return;
+  if (dropC4Disc(col, "Y") === -1) return;
+
+  let result = checkC4Winner(c4Grid);
+  if (!result) {
+    const validCols = [];
+    for (let c = 0; c < C4_COLS; c++) {
+      if (c4Grid[0][c] === "") validCols.push(c);
+    }
+    if (validCols.length > 0) {
+      const botCol = validCols[Math.floor(Math.random() * validCols.length)];
+      dropC4Disc(botCol, "P");
+    }
+    result = checkC4Winner(c4Grid);
+  }
+
+  if (result) {
+    c4GameOver = true;
+    if (result === "Y") {
+      c4StatusEl.textContent = lang === "es" ? "¡Conectaste 4 en Raya! 🎉" : "You got 4 in a row! 🎉";
+    } else if (result === "P") {
+      c4StatusEl.textContent = lang === "es" ? "¡Nammigris hizo 4 en Raya! 😄" : "Nammigris got 4 in a row! 😄";
+    } else {
+      c4StatusEl.textContent = lang === "es" ? "¡Empate en 4 en Raya!" : "It's a tie!";
+    }
+  }
+  renderC4Board();
+}
+
+function renderC4Board() {
+  c4BoardEl.innerHTML = "";
+  c4BoardEl.style.display = "grid";
+  c4BoardEl.style.gridTemplateColumns = `repeat(${C4_COLS}, 1fr)`;
+  c4BoardEl.style.gap = "5px";
+  c4BoardEl.style.background = "#1d4ed8";
+  c4BoardEl.style.padding = "8px";
+  c4BoardEl.style.borderRadius = "12px";
+  c4BoardEl.style.maxWidth = "280px";
+  c4BoardEl.style.margin = "0 auto 14px";
+
+  for (let r = 0; r < C4_ROWS; r++) {
+    for (let c = 0; c < C4_COLS; c++) {
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.style.aspectRatio = "1 / 1";
+      cell.style.borderRadius = "999px";
+      cell.style.border = "1px solid rgba(15, 23, 42, 0.35)";
+      cell.style.cursor = "pointer";
+      const val = c4Grid[r][c];
+      cell.style.background = val === "Y" ? "#facc15" : val === "P" ? "#f472b6" : "#0f172a";
+      cell.addEventListener("click", () => handleC4ColumnClick(c));
+      c4BoardEl.appendChild(cell);
+    }
+  }
+}
+
+function openC4Modal() {
+  closeDialogue();
+  tttModal.classList.add("hidden");
+  c4Modal.classList.remove("hidden");
+  resetC4Game();
 }
 
 /* ================= IDIOMA Y NAVEGACIÓN ================= */
@@ -500,6 +635,11 @@ function applyLanguage() {
   btnTttReset.textContent = lang === "es" ? "Nueva partida" : "New game";
   btnTttDriveOn.textContent = lang === "es" ? "Llegar al Parador →" : "Arrive at Parador →";
 
+  document.getElementById("c4-title").textContent =
+    lang === "es" ? "Teléfono · 4 en Raya" : "Phone · Connect 4";
+  btnC4Reset.textContent = lang === "es" ? "Nueva partida" : "New game";
+  btnC4DriveOn.textContent = lang === "es" ? "Llegar al Parador →" : "Arrive at Parador →";
+
   btnEs.classList.toggle("active", lang === "es");
   btnEn.classList.toggle("active", lang === "en");
 
@@ -517,10 +657,11 @@ function enterGame(sceneIdx) {
   closeDialogue();
   photoModal.classList.add("hidden");
   tttModal.classList.add("hidden");
+  c4Modal.classList.add("hidden");
 
   const scene = scenes[currentSceneIdx];
   if (scene.type === "crossing") {
-    player.x = 220;
+    player.x = 240;
     player.y = 445;
     spawnTrafficCar();
   } else {
@@ -543,7 +684,7 @@ function returnToMenu() {
 function findNearestNpc() {
   const scene = scenes[currentSceneIdx];
   let closest = null;
-  let minDist = 86;
+  let minDist = 88;
 
   for (const npc of scene.npcs) {
     const d = Math.hypot(npc.x - player.x, npc.y - player.y);
@@ -558,6 +699,7 @@ function findNearestNpc() {
 function closeDialogue() {
   dialogueCard.classList.add("hidden");
   btnActionExtra.classList.add("hidden");
+  btnActionExtra2.classList.add("hidden");
   activeDialogueNpc = null;
   activeDialogueStep = 0;
 }
@@ -569,6 +711,7 @@ function renderDialogueBox() {
   dlgSpeaker.textContent = activeDialogueNpc.name[lang];
   dlgMood.textContent = `· ${activeDialogueNpc.moodLabel[lang]}`;
   btnActionExtra.classList.add("hidden");
+  btnActionExtra2.classList.add("hidden");
 
   if (!activeDialogueNpc.wantsToTalk) {
     dlgText.textContent = activeDialogueNpc.refusal[lang];
@@ -585,6 +728,8 @@ function renderDialogueBox() {
   } else if (activeDialogueNpc.id === "nammi-car") {
     btnActionExtra.classList.remove("hidden");
     btnActionExtra.textContent = t.openPhoneBtn;
+    btnActionExtra2.classList.remove("hidden");
+    btnActionExtra2.textContent = t.openC4Btn;
   }
 
   btnNextLine.textContent = activeDialogueStep < lines.length - 1 ? t.continueBtn : t.closeBtn;
@@ -909,61 +1054,90 @@ function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = fa
     return;
   }
 
-  const { x, y, skin, hair, shirt, hasBlackBackpack } = person;
+  const { x, y, skin, hair, shirt, hasBlackBackpack, isChild } = person;
+  const scale = isChild ? 0.68 : 1;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
 
   ctx.fillStyle = "rgba(0,0,0,0.36)";
   ctx.beginPath();
-  ctx.ellipse(x, y + 42, 23, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 42, 23, 7, 0, 0, Math.PI * 2);
   ctx.fill();
 
   if (hasBlackBackpack) {
     ctx.fillStyle = "#090d16";
     ctx.beginPath();
-    ctx.roundRect(x + 11, y - 2, 12, 28, 5);
+    ctx.roundRect(11, -2, 12, 28, 5);
     ctx.fill();
   }
 
   ctx.fillStyle = shirt;
   ctx.beginPath();
-  ctx.roundRect(x - 16, y - 4, 32, 44, 9);
+  ctx.roundRect(-16, -4, 32, 44, 9);
   ctx.fill();
 
   ctx.fillStyle = skin;
   ctx.beginPath();
-  ctx.arc(x, y - 20, 16, 0, Math.PI * 2);
+  ctx.arc(0, -20, 16, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = hair;
   ctx.beginPath();
-  ctx.arc(x, y - 24, 16, Math.PI, 0);
+  ctx.arc(0, -24, 16, Math.PI, 0);
   ctx.fill();
 
   if (carryingSuitcase) {
     ctx.fillStyle = "#f472b6";
-    ctx.fillRect(x + 20, y + 6, 20, 17);
+    ctx.fillRect(20, 6, 20, 17);
     ctx.fillStyle = "#f8fafc";
-    ctx.fillRect(x + 20, y + 23, 20, 18);
+    ctx.fillRect(20, 23, 20, 18);
   }
 
   if (isHighlighted) {
     ctx.strokeStyle = "#facc15";
     ctx.lineWidth = 2.5;
-    ctx.strokeRect(x - 24, y - 44, 48, 92);
+    ctx.strokeRect(-24, -44, 48, 92);
   }
+
+  ctx.restore();
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "700 13px system-ui, sans-serif";
   ctx.textAlign = "center";
+  const labelY = isChild ? y - 42 : y - 50;
   const badge = canTalk ? "" : " · (No habla)";
-  ctx.fillText(`${label}${badge}`, x, y - 50);
+  ctx.fillText(`${label}${badge}`, x, labelY);
 }
 
 /* ================= BUCLE PRINCIPAL ================= */
 function updateWorld() {
   if (gameScreen.classList.contains("hidden")) return;
-  if (!photoModal.classList.contains("hidden") || !tttModal.classList.contains("hidden")) return;
+  if (
+    !photoModal.classList.contains("hidden") ||
+    !tttModal.classList.contains("hidden") ||
+    !c4Modal.classList.contains("hidden")
+  ) {
+    return;
+  }
 
   const scene = scenes[currentSceneIdx];
+
+  // Mover personajes que caminan solos (como Brailing, niño de 7 años, de un lado a otro)
+  scene.npcs.forEach((npc) => {
+    if (npc.paceMinX !== undefined && npc.paceMaxX !== undefined) {
+      if (!npc.paceDir) npc.paceDir = 1;
+      npc.x += (npc.paceSpeed || 1.4) * npc.paceDir;
+      if (npc.x >= npc.paceMaxX) {
+        npc.x = npc.paceMaxX;
+        npc.paceDir = -1;
+      } else if (npc.x <= npc.paceMinX) {
+        npc.x = npc.paceMinX;
+        npc.paceDir = 1;
+      }
+    }
+  });
 
   if (moveKeys.left) player.x -= player.speed;
   if (moveKeys.right) player.x += player.speed;
@@ -991,7 +1165,7 @@ function updateWorld() {
       const hitX = player.x + 14 > car.x && player.x - 14 < car.x + car.w;
       const hitY = player.y + 34 > car.y && player.y - 10 < car.y + car.h;
       if (hitX && hitY) {
-        player.x = 220;
+        player.x = 240;
         player.y = 445;
       }
     }
@@ -1037,10 +1211,25 @@ function renderWorld() {
     drawPerson(npc, npc.name[lang], near && near.id === npc.id, npc.wantsToTalk, false);
   });
 
+  // Cruzan todos juntos: Nammigris, Madre y Padre acompañándote
   if (scene.type === "crossing") {
     drawPerson(
       {
-        x: player.x - 36,
+        x: player.x - 42,
+        y: player.y + 3,
+        skin: "#ffe2ce",
+        hair: "#e5be53",
+        shirt: "#24324d",
+        hasBlackBackpack: true
+      },
+      "Nammigris",
+      false,
+      true,
+      false
+    );
+    drawPerson(
+      {
+        x: player.x + 40,
         y: player.y + 4,
         skin: "#c98b5b",
         hair: "#5c3822",
@@ -1053,7 +1242,7 @@ function renderWorld() {
     );
     drawPerson(
       {
-        x: player.x + 36,
+        x: player.x + 80,
         y: player.y + 4,
         skin: "#c98b5b",
         hair: "#171413",
@@ -1117,6 +1306,13 @@ btnActionExtra.addEventListener("click", () => {
   }
 });
 
+btnActionExtra2.addEventListener("click", () => {
+  if (!activeDialogueNpc) return;
+  if (activeDialogueNpc.id === "nammi-car") {
+    openC4Modal();
+  }
+});
+
 btnClosePhoto.addEventListener("click", () => {
   storyFlags.photoTaken = true;
   storyFlags.carryingSuitcase = true;
@@ -1127,6 +1323,13 @@ btnCloseTtt.addEventListener("click", () => tttModal.classList.add("hidden"));
 btnTttReset.addEventListener("click", resetTttGame);
 btnTttDriveOn.addEventListener("click", () => {
   tttModal.classList.add("hidden");
+  enterGame(3);
+});
+
+btnCloseC4.addEventListener("click", () => c4Modal.classList.add("hidden"));
+btnC4Reset.addEventListener("click", resetC4Game);
+btnC4DriveOn.addEventListener("click", () => {
+  c4Modal.classList.add("hidden");
   enterGame(3);
 });
 
