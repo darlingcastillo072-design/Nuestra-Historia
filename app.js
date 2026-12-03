@@ -51,15 +51,15 @@ const scenes = [
   {
     id: "afs-building",
     title: {
-      es: "1. Santo Domingo · Edificio AFS (Tú, Madre, Padre, Iri y Namegris)",
-      en: "1. Santo Domingo · AFS Building (You, Mom, Dad, Iri & Namegris)"
+      es: "1. Santo Domingo · Edificio AFS (Tú, Madre, Padre y Nammigris)",
+      en: "1. Santo Domingo · AFS Building (You, Mom, Dad & Nammigris)"
     },
     type: "building",
     hasTraffic: false,
     npcs: [
       {
         id: "nammi-building",
-        name: { es: "Namegris", en: "Namegris" },
+        name: { es: "Nammigris", en: "Nammigris" },
         x: 615,
         y: 392,
         skin: "#ffe2ce",
@@ -74,18 +74,18 @@ const scenes = [
         dialogue: {
           es: [
             "En ese momento viste a la chica más linda del mundo, con su mochila negra puesta, su maleta grande rosa arriba y blanca abajo, y su maleta pequeña negra.",
-            "(Namegris no dice ni una sola palabra; está ahí tranquila mientras todos los acompañan. Tómense la foto con una empleada de allá y lleva su maleta hacia la salida)."
+            "(Nammigris no dice ni una sola palabra; está ahí tranquila mientras todos los acompañan. Tómense la foto con una empleada de allá y lleva su maleta hacia la salida)."
           ],
           en: [
             "In that moment you saw the prettiest girl in the world, wearing her black backpack, with her large pink-top & white-bottom suitcase and her small black suitcase.",
-            "(Namegris doesn't say a single word; she stays calm while everyone is there. Take the photo with an employee there and carry her suitcase toward the exit)."
+            "(Nammigris doesn't say a single word; she stays calm while everyone is there. Take the photo with an employee there and carry her suitcase toward the exit)."
           ]
         }
       },
       {
         id: "mom-building",
         name: { es: "Madre", en: "Mom" },
-        x: 455,
+        x: 475,
         y: 395,
         skin: "#c98b5b",
         hair: "#5c3822",
@@ -94,10 +94,10 @@ const scenes = [
         moodLabel: { es: "Presente desde el inicio", en: "Present from the start" },
         dialogue: {
           es: [
-            "Aquí estamos todos juntos: tú, tu padre, Iri y yo. Vamos a tomarnos la foto y luego cruzamos hacia la RAV4 blanca."
+            "Ya estamos aquí contigo y con tu padre para buscar a Nammigris. Vamos a tomarnos la foto y luego cruzamos hacia la RAV4 blanca."
           ],
           en: [
-            "We're all here together: you, your dad, Iri, and me. Let's take the photo and then cross toward the white RAV4."
+            "We're right here with you and your dad to pick up Nammigris. Let's take the photo and then cross toward the white RAV4."
           ]
         }
       },
@@ -117,25 +117,6 @@ const scenes = [
           ],
           en: [
             "I'm right here with you all. When we head out, we'll cross carefully toward the white RAV4."
-          ]
-        }
-      },
-      {
-        id: "iri-building",
-        name: { es: "Iri", en: "Iri" },
-        x: 325,
-        y: 395,
-        skin: "#c98b5b",
-        hair: "#231914",
-        shirt: "#2b3a55",
-        wantsToTalk: true,
-        moodLabel: { es: "Presente desde el inicio", en: "Present from the start" },
-        dialogue: {
-          es: [
-            "¡Qué momento! Aquí estamos todos juntos desde el primer instante."
-          ],
-          en: [
-            "What a moment! Here we are all together from the very first instant."
           ]
         }
       }
@@ -180,7 +161,7 @@ const scenes = [
     npcs: [
       {
         id: "nammi-car",
-        name: { es: "Namegris", en: "Namegris" },
+        name: { es: "Nammigris", en: "Nammigris" },
         x: 560,
         y: 375,
         skin: "#ffe2ce",
@@ -203,15 +184,15 @@ const scenes = [
   {
     id: "parador",
     title: {
-      es: "4. El Parador · Al final Iri no habla nada",
-      en: "4. The Parador · In the End Iri Doesn't Speak"
+      es: "4. El Parador · Comiendo en ruta",
+      en: "4. The Parador · Eating on the Way"
     },
     type: "parador",
     hasTraffic: false,
     npcs: [
       {
         id: "nammi-parador",
-        name: { es: "Namegris", en: "Namegris" },
+        name: { es: "Nammigris", en: "Nammigris" },
         x: 565,
         y: 388,
         skin: "#ffe2ce",
@@ -230,20 +211,23 @@ const scenes = [
         }
       },
       {
-        id: "iri-parador",
-        name: { es: "Iri", en: "Iri" },
-        x: 365,
+        id: "mom-parador",
+        name: { es: "Madre", en: "Mom" },
+        x: 385,
         y: 390,
         skin: "#c98b5b",
-        hair: "#231914",
-        shirt: "#2b3a55",
-        wantsToTalk: false,
-        moodLabel: { es: "No habla nada en este punto", en: "Doesn't speak at all at this point" },
-        refusal: {
-          es: "Al final en este punto Iri no habla nada.",
-          en: "In the end at this point Iri doesn't speak at all."
-        },
-        dialogue: { es: [""], en: [""] }
+        hair: "#5c3822",
+        shirt: "#253149",
+        wantsToTalk: true,
+        moodLabel: { es: "En el parador", en: "At the parador" },
+        dialogue: {
+          es: [
+            "Comemos aquí tranquilos y luego seguimos directo hacia la casa de Steysy."
+          ],
+          en: [
+            "Let's eat here calmly and then head straight to Steysy's house."
+          ]
+        }
       }
     ]
   },
@@ -306,10 +290,10 @@ const scenes = [
         moodLabel: { es: "Recibiendo en casa", en: "Welcoming at home" },
         dialogue: {
           es: [
-            "¡Bienvenidos! Aquí estamos recibiendo a Namegris y a todos en casa de Steysy."
+            "¡Bienvenidos! Aquí estamos recibiendo a Nammigris y a todos en casa de Steysy."
           ],
           en: [
-            "Welcome! Here we are welcoming Namegris and everyone at Steysy's house."
+            "Welcome! Here we are welcoming Nammigris and everyone at Steysy's house."
           ]
         }
       }
@@ -326,7 +310,7 @@ const scenes = [
     npcs: [
       {
         id: "nammi-random",
-        name: { es: "Namegris", en: "Namegris" },
+        name: { es: "Nammigris", en: "Nammigris" },
         x: 520,
         y: 392,
         skin: "#ffe2ce",
@@ -439,7 +423,7 @@ function resetTttGame() {
   tttCells = Array(9).fill("");
   tttGameOver = false;
   tttStatusEl.textContent =
-    lang === "es" ? "Tu turno (X) contra Namegris (O)" : "Your turn (X) vs Namegris (O)";
+    lang === "es" ? "Tu turno (X) contra Nammigris (O)" : "Your turn (X) vs Nammigris (O)";
   renderTttBoard();
 }
 
@@ -462,7 +446,7 @@ function handleTttMove(idx) {
     if (result === "X") {
       tttStatusEl.textContent = lang === "es" ? "¡Ganaste esta ronda! 🎉" : "You won this round! 🎉";
     } else if (result === "O") {
-      tttStatusEl.textContent = lang === "es" ? "¡Namegris ganó esta vez! 😄" : "Namegris won this time! 😄";
+      tttStatusEl.textContent = lang === "es" ? "¡Nammigris ganó esta vez! 😄" : "Nammigris won this time! 😄";
     } else {
       tttStatusEl.textContent = lang === "es" ? "¡Empate en 0 Mata 0!" : "It's a tie!";
     }
@@ -506,8 +490,8 @@ function applyLanguage() {
 
   document.getElementById("photo-caption").textContent =
     lang === "es"
-      ? "La tomó una empleada de allá: tú a la izquierda del todo, a tu lado, tu madre al lado de Namegris, y tu padre al otro lado, con sus maletas y su mochila negra."
-      : "Taken by an employee there: you on the far left, beside you, your mom beside Namegris, and your dad on the other side, with her suitcases and black backpack.";
+      ? "La tomó una empleada de allá: tú a la izquierda del todo, tu madre al lado de Nammigris, y tu padre al otro lado, con sus maletas y su mochila negra."
+      : "Taken by an employee there: you on the far left, your mom beside Nammigris, and your dad on the other side, with her suitcases and black backpack.";
   btnClosePhoto.textContent =
     lang === "es" ? "Guardar foto y tomar maleta" : "Save photo & take suitcase";
 
@@ -609,14 +593,12 @@ function renderDialogueBox() {
 function triggerInteract() {
   const scene = scenes[currentSceneIdx];
 
-  // Avanzar del edificio a cruzar la calle
   if (scene.type === "building" && player.x > 840 && dialogueCard.classList.contains("hidden")) {
     storyFlags.carryingSuitcase = true;
     enterGame(1);
     return;
   }
 
-  // Avanzar del parador hacia la llegada a casa de Steysy
   if (scene.type === "parador" && player.x > 840 && dialogueCard.classList.contains("hidden")) {
     enterGame(4);
     return;
@@ -659,7 +641,6 @@ function triggerInteract() {
 /* ================= DIBUJO DE MALETAS Y VEHÍCULOS ================= */
 function drawLuggageSet(x, y, includeBig = true) {
   if (includeBig) {
-    // Maleta grande: arriba rosa, abajo blanca
     ctx.fillStyle = "#f472b6";
     ctx.beginPath();
     ctx.roundRect(x, y - 44, 26, 22, 4);
@@ -675,7 +656,6 @@ function drawLuggageSet(x, y, includeBig = true) {
     ctx.strokeRect(x + 8, y - 54, 10, 10);
   }
 
-  // Maleta pequeña negra
   const blackX = includeBig ? x + 31 : x;
   ctx.fillStyle = "#0f172a";
   ctx.beginPath();
@@ -886,7 +866,6 @@ function drawSteysyArrivalScene() {
   ctx.fillStyle = "#201a2c";
   ctx.fillRect(0, 0, canvas.width, 320);
 
-  // Casa de Steysy
   ctx.fillStyle = "#475569";
   ctx.fillRect(485, 125, 340, 205);
   ctx.fillStyle = "#1e293b";
@@ -937,7 +916,6 @@ function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = fa
   ctx.ellipse(x, y + 42, 23, 7, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Mochila NEGRA en la espalda de Namegris
   if (hasBlackBackpack) {
     ctx.fillStyle = "#090d16";
     ctx.beginPath();

@@ -121,44 +121,40 @@
       <div id="photo-modal" class="overlay-modal hidden">
         <div class="photo-polaroid">
           <div class="polaroid-art">
+            <!-- Orden de izquierda a derecha: Tú, Madre, Nammigris, Padre -->
             <svg viewBox="0 0 360 195">
               <rect width="360" height="195" fill="#1e293b" />
               <rect x="0" y="150" width="360" height="45" fill="#334155" />
 
               <!-- Maleta grande rosa arriba / blanca abajo -->
-              <rect x="16" y="96" width="24" height="27" rx="3" fill="#f472b6" />
-              <rect x="16" y="123" width="24" height="27" rx="3" fill="#f8fafc" />
-              <rect x="23" y="85" width="10" height="11" fill="none" stroke="#94a3b8" stroke-width="2" />
+              <rect x="18" y="96" width="24" height="27" rx="3" fill="#f472b6" />
+              <rect x="18" y="123" width="24" height="27" rx="3" fill="#f8fafc" />
+              <rect x="25" y="85" width="10" height="11" fill="none" stroke="#94a3b8" stroke-width="2" />
 
               <!-- Maleta pequeña negra -->
-              <rect x="44" y="118" width="17" height="32" rx="3" fill="#0f172a" />
-              <rect x="49" y="109" width="7" height="9" fill="none" stroke="#94a3b8" stroke-width="1.8" />
+              <rect x="46" y="118" width="17" height="32" rx="3" fill="#0f172a" />
+              <rect x="51" y="109" width="7" height="9" fill="none" stroke="#94a3b8" stroke-width="1.8" />
 
               <!-- 1. Tú (izquierda del todo) -->
-              <rect x="74" y="98" width="26" height="52" rx="7" fill="#181c26" />
-              <circle cx="87" cy="80" r="14" fill="#d59868" />
-              <path d="M73 78 C73 63 101 63 101 78 Z" fill="#171413" />
+              <rect x="82" y="98" width="28" height="52" rx="7" fill="#181c26" />
+              <circle cx="96" cy="80" r="15" fill="#d59868" />
+              <path d="M81 78 C81 62 111 62 111 78 Z" fill="#171413" />
 
-              <!-- 2. A tu lado -->
-              <rect x="114" y="98" width="26" height="52" rx="7" fill="#2b3a55" />
-              <circle cx="127" cy="80" r="14" fill="#c98b5b" />
-              <path d="M113 78 C113 63 141 63 141 78 Z" fill="#231914" />
+              <!-- 2. Madre (al lado de Nammigris) -->
+              <rect x="134" y="98" width="28" height="52" rx="7" fill="#253149" />
+              <circle cx="148" cy="80" r="15" fill="#c98b5b" />
+              <path d="M133 78 C133 62 163 62 163 78 Z" fill="#5c3822" />
 
-              <!-- 3. Madre (al lado de Namegris) -->
-              <rect x="156" y="98" width="26" height="52" rx="7" fill="#253149" />
-              <circle cx="169" cy="80" r="14" fill="#c98b5b" />
-              <path d="M155 78 C155 62 183 62 183 78 Z" fill="#5c3822" />
+              <!-- 3. Nammigris (con mochila NEGRA en la espalda) -->
+              <rect x="206" y="98" width="11" height="28" rx="4" fill="#090d16" />
+              <rect x="180" y="100" width="28" height="50" rx="7" fill="#24324d" />
+              <circle cx="194" cy="81" r="15" fill="#ffe2ce" />
+              <path d="M179 79 C179 62 209 62 209 79 L211 122 L204 122 L204 84 L184 84 L184 122 L177 122 Z" fill="#e5be53" />
 
-              <!-- 4. Namegris (con mochila NEGRA en la espalda) -->
-              <rect x="220" y="98" width="11" height="28" rx="4" fill="#090d16" />
-              <rect x="196" y="100" width="26" height="50" rx="7" fill="#24324d" />
-              <circle cx="209" cy="81" r="14" fill="#ffe2ce" />
-              <path d="M195 79 C195 63 223 63 223 79 L225 122 L218 122 L218 84 L200 84 L200 122 L193 122 Z" fill="#e5be53" />
-
-              <!-- 5. Padre (al otro lado, a la derecha) -->
-              <rect x="252" y="96" width="28" height="54" rx="7" fill="#1f2937" />
-              <circle cx="266" cy="78" r="15" fill="#c98b5b" />
-              <path d="M251 76 C251 60 281 60 281 76 Z" fill="#171413" />
+              <!-- 4. Padre (al otro lado, a la derecha) -->
+              <rect x="246" y="96" width="30" height="54" rx="7" fill="#1f2937" />
+              <circle cx="261" cy="78" r="16" fill="#c98b5b" />
+              <path d="M245 76 C245 60 277 60 277 76 Z" fill="#171413" />
 
               <text x="180" y="34" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="700">
                 ♥ 7 Sep 2026 · Foto con una empleada ♥
@@ -166,7 +162,7 @@
             </svg>
           </div>
           <p id="photo-caption" class="polaroid-caption">
-            La tomó una empleada de allá: tú a la izquierda del todo, a tu lado, tu madre al lado de Namegris, y tu padre al otro lado, con sus maletas y su mochila negra.
+            La tomó una empleada de allá: tú a la izquierda del todo, tu madre al lado de Nammigris, y tu padre al otro lado, con sus maletas y su mochila negra.
           </p>
           <button id="btn-close-photo" class="dlg-next-btn" type="button">Guardar foto y tomar maleta</button>
         </div>
@@ -179,7 +175,7 @@
             <strong id="ttt-title">Teléfono · 0 Mata 0</strong>
             <button id="btn-close-ttt" class="dlg-close" type="button">✕</button>
           </div>
-          <p id="ttt-status" class="ttt-status">Tu turno (X) contra Namegris (O)</p>
+          <p id="ttt-status" class="ttt-status">Tu turno (X) contra Nammigris (O)</p>
           <div id="ttt-board" class="ttt-board"></div>
           <div class="ttt-actions">
             <button id="btn-ttt-reset" class="hud-btn" type="button">Nueva partida</button>
