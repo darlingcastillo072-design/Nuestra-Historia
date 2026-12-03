@@ -221,4 +221,222 @@ body {
     bottom: -30px;
     left: 12px;
   }
+}* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: #0b0e14;
+  color: #f4f6fb;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#game-shell {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px;
+  gap: 10px;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.brand-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.status-note {
+  font-size: 0.78rem;
+  color: #9fb0c7;
+}
+
+.top-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.chip-btn {
+  background: #171d29;
+  color: #f4f6fb;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip-btn:active {
+  transform: scale(0.97);
+}
+
+.stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#world-canvas {
+  width: 100%;
+  height: 100%;
+  max-width: 1120px;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #121824;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.prompt-badge {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 20, 30, 0.9);
+  border: 1px solid rgba(255, 214, 102, 0.45);
+  color: #ffe28a;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.dialogue-panel {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: min(92%, 680px);
+  background: rgba(13, 17, 26, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  padding: 14px 16px;
+  z-index: 10;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+.dialogue-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  color: #ffd666;
+  font-size: 0.95rem;
+}
+
+.dialogue-body {
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: #eef2f8;
+}
+
+.mini-close {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.touch-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 2px 6px 6px;
+}
+
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 50px);
+  grid-template-rows: repeat(2, 46px);
+  gap: 6px;
+}
+
+.pad-btn {
+  background: #182030;
+  color: #f4f6fb;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+
+.pad-btn:active,
+.pad-btn.pressed {
+  background: #2b3954;
+  transform: scale(0.96);
+}
+
+.pad-btn.up    { grid-column: 2; grid-row: 1; }
+.pad-btn.left  { grid-column: 1; grid-row: 2; }
+.pad-btn.down  { grid-column: 2; grid-row: 2; }
+.pad-btn.right { grid-column: 3; grid-row: 2; }
+
+.interact-btn {
+  min-width: 132px;
+  height: 54px;
+  padding: 0 20px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #e05a70, #b83b56);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(224, 90, 112, 0.3);
+}
+
+.interact-btn:active {
+  transform: scale(0.97);
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (min-width: 900px) {
+  .dpad {
+    grid-template-columns: repeat(3, 56px);
+    grid-template-rows: repeat(2, 48px);
+  }
+  .interact-btn {
+    min-width: 150px;
+    height: 56px;
+  }
 }

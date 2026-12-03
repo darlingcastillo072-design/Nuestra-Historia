@@ -985,4 +985,470 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-updateLanguageUI();
+updateLanguageUI();const canvas = document.getElementById("world-canvas");
+const ctx = canvas.getContext("2d");
+
+const scenePill = document.getElementById("scene-pill");
+const statusNote = document.getElementById("status-note");
+const promptBadge = document.getElementById("prompt-badge");
+const dialoguePanel = document.getElementById("dialogue-panel");
+const speakerLabel = document.getElementById("speaker-label");
+const dialogueBody = document.getElementById("dialogue-body");
+const btnCloseDialogue = document.getElementById("btn-close-dialogue");
+const btnInteract = document.getElementById("btn-interact");
+const btnLang = document.getElementById("btn-lang");
+const btnNextScene = document.getElementById("btn-next-scene");
+
+let lang = "es";
+let sceneIndex = 0;
+
+const scenes = [
+  {
+    id: "santo-domingo",
+    label: { es: "Santo Domingo · 7 Sep 2026", en: "Santo Domingo · Sep 7, 2026" },
+    hasTraffic: true,
+    trafficIntervalMs: 2000,
+    npcs: [
+      {
+        id: "nammi",
+        name: { es: "Nammigris", en: "Nammigris" },
+        x: 560,
+        y: 385,
+        color: "#e6be5a",
+        canTalk: true,
+        refusalText: {
+          es: "Nammigris mira hacia los edificios y prefiere quedarse callada un momento.",
+          en: "Nammigris looks toward the buildings and prefers staying quiet for a moment."
+        },
+        lines: {
+          es: [
+            "Hola... eh, perdón, mi español todavía es muy poquito.",
+            "Es la primera vez que nos vemos aquí en Santo Domingo... estoy un poco nerviosa, pero contenta."
+          ],
+          en: [
+            "Hi... uh, sorry, my Spanish is still very little.",
+            "It's our first time meeting here in Santo Domingo... a bit nervous, but happy."
+          ]
+        },
+        lineIdx: 0
+      },
+      {
+        id: "mom",
+        name: { es: "Madre", en: "Mom" },
+        x: 360,
+        y: 385,
+        color: "#5c3822",
+        canTalk: true,
+        refusalText: {
+          es: "Madre está pendiente al tránsito: 'Espera un segundito, hijo, mira cómo está este tapón'.",
+          en: "Mom is watching traffic: 'Wait a second, son, look at this traffic jam'."
+        },
+        lines: {
+          es: [
+            "¡Qué emoción este primer encuentro! Ve hablándole con calma que ella está aprendiendo español poco a poco."
+          ],
+          en: [
+            "How exciting this first meeting is! Talk to her calmly since she's learning Spanish little by little."
+          ]
+        },
+        lineIdx: 0
+      },
+      {
+        id: "dad",
+        name: { es: "Padre", en: "Dad" },
+        x: 720,
+        y: 385,
+        color: "#2b3545",
+        canTalk: false,
+        refusalText: {
+          es: "Padre está concentrado en la calle y no quiere hablar ahora mismo.",
+          en: "Dad is focused on the street and doesn't want to talk right now."
+        },
+        lines: {
+          es: ["Todo tranquilo por aquí."],
+          en: ["All calm over here."]
+        },
+        lineIdx: 0
+      }
+    ]
+  },
+  {
+    id: "casa-camry",
+    label: { es: "Higüey · Tarde & Camry 2010", en: "Higüey · Afternoon & 2010 Camry" },
+    hasTraffic: false,
+    trafficIntervalMs: 2000,
+    npcs: [
+      {
+        id: "nammi-home",
+        name: { es: "Nammigris", en: "Nammigris" },
+        x: 540,
+        y: 385,
+        color: "#e6be5a",
+        canTalk: true,
+        refusalText: {
+          es: "Nammigris se ríe bajito concentrada en el juego y no quiere hablar ahora.",
+          en: "Nammigris chuckles quietly focused on the game and doesn't want to talk right now."
+        },
+        lines: {
+          es: [
+            "Ya entiendo mucho más español que el primer día... ¿vamos a buscar el Camry 2010 e ir a Wendy's?"
+          ],
+          en: [
+            "I understand way more Spanish than the first day... should we get the 2010 Camry and go to Wendy's?"
+          ]
+        },
+        lineIdx: 0
+      },
+      {
+        id: "steysy",
+        name: { es: "Steysy", en: "Steysy" },
+        x: 270,
+        y: 385,
+        color: "#4a2e38",
+        canTalk: false,
+        refusalText: {
+          es: "Steysy está molesta y no quiere hablar contigo en este momento.",
+          en: "Steysy is upset and doesn't want to talk to you right now."
+        },
+        lines: {
+          es: ["..."],
+          en: ["..."]
+        },
+        lineIdx: 0
+      }
+    ]
+  }
+];
+
+const player = {
+  x: 180,
+  y: 390,
+  speed: 4.2,
+  color: "#d49868"
+};
+
+const keys = {
+  up: false,
+  down: false,
+  left: false,
+  right: false
+};
+
+const trafficCars = [];
+const carColors = ["#d9534f", "#f0ad4e", "#5bc0de", "#9b59b6", "#2ecc71", "#e67e22"];
+
+function spawnTrafficCar() {
+  const currentScene = scenes[sceneIndex];
+  if (!currentScene || !currentScene.hasTraffic) return;
+
+  // Evita apilar demasiados autos encima uno del otro
+  const tooClose = trafficCars.some((c) => c.x < 150);
+  if (tooClose) return;
+
+  trafficCars.push({
+    x: -95,
+    y: 306,
+    w: 78,
+    h: 34,
+    speed: 1.35 + Math.random() * 0.5,
+    color: carColors[Math.floor(Math.random() * carColors.length)]
+  });
+}
+
+setInterval(() => {
+  spawnTrafficCar();
+  if (statusNote) {
+    const currentScene = scenes[sceneIndex];
+    if (currentScene && currentScene.hasTraffic) {
+      statusNote.textContent =
+        lang === "es"
+          ? `Tapón cada 2s · Autos: ${trafficCars.length}`
+          : `Traffic every 2s · Cars: ${trafficCars.length}`;
+    } else {
+      statusNote.textContent = lang === "es" ? "Ambiente tranquilo" : "Quiet setting";
+    }
+  }
+}, 2000);
+
+function getNearestNpc() {
+  const currentScene = scenes[sceneIndex];
+  let nearest = null;
+  let bestDist = 78;
+
+  for (const npc of currentScene.npcs) {
+    const dx = npc.x - player.x;
+    const dy = npc.y - player.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < bestDist) {
+      bestDist = dist;
+      nearest = npc;
+    }
+  }
+  return nearest;
+}
+
+function interact() {
+  const npc = getNearestNpc();
+  if (!npc) {
+    dialoguePanel.classList.remove("hidden");
+    speakerLabel.textContent = lang === "es" ? "Sistema" : "System";
+    dialogueBody.textContent =
+      lang === "es"
+        ? "Acércate a alguien para intentar hablar."
+        : "Walk closer to someone to try talking.";
+    return;
+  }
+
+  dialoguePanel.classList.remove("hidden");
+  speakerLabel.textContent = npc.name[lang];
+
+  if (!npc.canTalk) {
+    dialogueBody.textContent = npc.refusalText[lang];
+    return;
+  }
+
+  const list = npc.lines[lang];
+  dialogueBody.textContent = list[npc.lineIdx % list.length];
+  npc.lineIdx += 1;
+}
+
+function updateTopBar() {
+  const currentScene = scenes[sceneIndex];
+  scenePill.textContent = currentScene.label[lang];
+  btnInteract.textContent = lang === "es" ? "Interactuar" : "Interact";
+  btnNextScene.textContent = lang === "es" ? "Siguiente lugar" : "Next place";
+}
+
+function switchScene() {
+  sceneIndex = (sceneIndex + 1) % scenes.length;
+  trafficCars.length = 0;
+  player.x = 180;
+  player.y = 390;
+  dialoguePanel.classList.add("hidden");
+  updateTopBar();
+  if (scenes[sceneIndex].hasTraffic) {
+    spawnTrafficCar();
+  }
+}
+
+function drawSantoDomingoBg() {
+  // Cielo urbano
+  const sky = ctx.createLinearGradient(0, 0, 0, 260);
+  sky.addColorStop(0, "#182438");
+  sky.addColorStop(1, "#2f4868");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, canvas.width, 260);
+
+  // Edificios de Santo Domingo
+  const buildings = [
+    { x: 25, y: 75, w: 95, h: 185, c: "#233044" },
+    { x: 135, y: 45, w: 110, h: 215, c: "#1c2638" },
+    { x: 265, y: 95, w: 85, h: 165, c: "#28374e" },
+    { x: 375, y: 35, w: 125, h: 225, c: "#192232" },
+    { x: 525, y: 80, w: 100, h: 180, c: "#243248" },
+    { x: 650, y: 55, w: 115, h: 205, c: "#1d283a" },
+    { x: 785, y: 90, w: 140, h: 170, c: "#26354c" }
+  ];
+
+  buildings.forEach((b) => {
+    ctx.fillStyle = b.c;
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+
+    ctx.fillStyle = "rgba(255, 224, 130, 0.25)";
+    for (let wy = b.y + 16; wy < b.y + b.h - 24; wy += 28) {
+      for (let wx = b.x + 14; wx < b.x + b.w - 22; wx += 26) {
+        ctx.fillRect(wx, wy, 10, 14);
+      }
+    }
+  });
+
+  // Calle y tapón
+  ctx.fillStyle = "#2b303a";
+  ctx.fillRect(0, 260, canvas.width, 95);
+
+  ctx.strokeStyle = "#f2c94c";
+  ctx.setLineDash([22, 18]);
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, 308);
+  ctx.lineTo(canvas.width, 308);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Autos del tapón
+  trafficCars.forEach((car) => {
+    ctx.fillStyle = car.color;
+    ctx.beginPath();
+    ctx.roundRect(car.x, car.y, car.w, car.h, 7);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(255,255,255,0.25)";
+    ctx.fillRect(car.x + 12, car.y + 6, car.w - 24, 10);
+
+    // Faros traseros / delanteros
+    ctx.fillStyle = "#ffe58f";
+    ctx.fillRect(car.x + car.w - 5, car.y + 7, 5, 7);
+    ctx.fillStyle = "#ff7875";
+    ctx.fillRect(car.x, car.y + 7, 5, 7);
+  });
+
+  // Acera donde caminan los personajes
+  ctx.fillStyle = "#4b5262";
+  ctx.fillRect(0, 355, canvas.width, canvas.height - 355);
+}
+
+function drawHomeBg() {
+  ctx.fillStyle = "#241c1a";
+  ctx.fillRect(0, 0, canvas.width, 340);
+
+  ctx.fillStyle = "#3b2c27";
+  ctx.fillRect(0, 340, canvas.width, canvas.height - 340);
+
+  // Silueta sencilla del Camry 2010 estacionado
+  ctx.fillStyle = "#8c96a6";
+  ctx.beginPath();
+  ctx.roundRect(670, 290, 175, 52, 12);
+  ctx.fill();
+  ctx.fillStyle = "#202630";
+  ctx.beginPath();
+  ctx.arc(708, 344, 16, 0, Math.PI * 2);
+  ctx.arc(808, 344, 16, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawCharacter(x, y, color, labelText, highlight = false, canTalk = true) {
+  // Sombra
+  ctx.fillStyle = "rgba(0,0,0,0.35)";
+  ctx.beginPath();
+  ctx.ellipse(x, y + 36, 22, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Cuerpo
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(x - 14, y - 6, 28, 40, 8);
+  ctx.fill();
+
+  // Cabeza
+  ctx.fillStyle = "#f2c6a0";
+  ctx.beginPath();
+  ctx.arc(x, y - 20, 15, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (highlight) {
+    ctx.strokeStyle = "#ffd666";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(x - 22, y - 42, 44, 84);
+  }
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "600 13px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  const statusTag = canTalk ? "" : " · ✕";
+  ctx.fillText(`${labelText}${statusTag}`, x, y - 48);
+}
+
+function update() {
+  if (keys.left) player.x -= player.speed;
+  if (keys.right) player.x += player.speed;
+  if (keys.up) player.y -= player.speed * 0.7;
+  if (keys.down) player.y += player.speed * 0.7;
+
+  player.x = Math.max(35, Math.min(canvas.width - 35, player.x));
+  player.y = Math.max(372, Math.min(canvas.height - 45, player.y));
+
+  for (let i = trafficCars.length - 1; i >= 0; i--) {
+    const car = trafficCars[i];
+    // Si hay otro auto adelante cerca, frena formando tapón
+    const carAhead = trafficCars.some(
+      (other) => other !== car && other.x > car.x && other.x - car.x < car.w + 18
+    );
+    if (!carAhead) {
+      car.x += car.speed;
+    }
+    if (car.x > canvas.width + 120) {
+      trafficCars.splice(i, 1);
+    }
+  }
+
+  const nearest = getNearestNpc();
+  if (nearest) {
+    promptBadge.classList.remove("hidden");
+    promptBadge.textContent =
+      lang === "es"
+        ? `[E] Interactuar con ${nearest.name.es}`
+        : `[E] Interact with ${nearest.name.en}`;
+  } else {
+    promptBadge.classList.add("hidden");
+  }
+}
+
+function render() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (scenes[sceneIndex].hasTraffic) {
+    drawSantoDomingoBg();
+  } else {
+    drawHomeBg();
+  }
+
+  const nearest = getNearestNpc();
+  scenes[sceneIndex].npcs.forEach((npc) => {
+    drawCharacter(npc.x, npc.y, npc.color, npc.name[lang], nearest && nearest.id === npc.id, npc.canTalk);
+  });
+
+  drawCharacter(player.x, player.y, player.color, lang === "es" ? "Tú" : "You", false, true);
+}
+
+function loop() {
+  update();
+  render();
+  requestAnimationFrame(loop);
+}
+
+// Controles teclado
+window.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") keys.up = true;
+  if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") keys.down = true;
+  if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") keys.left = true;
+  if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") keys.right = true;
+  if (e.key.toLowerCase() === "e" || e.key === "Enter") interact();
+});
+
+window.addEventListener("keyup", (e) => {
+  if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") keys.up = false;
+  if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") keys.down = false;
+  if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") keys.left = false;
+  if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") keys.right = false;
+});
+
+// Controles táctiles
+document.querySelectorAll(".pad-btn").forEach((btn) => {
+  const dir = btn.dataset.dir;
+  const press = (e) => {
+    e.preventDefault();
+    keys[dir] = true;
+    btn.classList.add("pressed");
+  };
+  const release = (e) => {
+    e.preventDefault();
+    keys[dir] = false;
+    btn.classList.remove("pressed");
+  };
+  btn.addEventListener("pointerdown", press);
+  btn.addEventListener("pointerup", release);
+  btn.addEventListener("pointerleave", release);
+  btn.addEventListener("pointercancel", release);
+});
+
+btnInteract.addEventListener("click", interact);
+btnCloseDialogue.addEventListener("click", () => dialoguePanel.classList.add("hidden"));
+btnLang.addEventListener("click", () => {
+  lang = lang === "es" ? "en" : "es";
+  updateTopBar();
+});
+btnNextScene.addEventListener("click", switchScene);
+
+updateTopBar();
+spawnTrafficCar();
+loop();

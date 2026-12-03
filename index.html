@@ -113,4 +113,55 @@
 
   <script src="app.js"></script>
 </body>
+</html><!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nuestra Historia · 2D</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <header class="top-bar">
+      <div class="brand-info">
+        <span id="scene-pill" class="pill">Santo Domingo · 7 Sep 2026</span>
+        <span id="status-note" class="status-note">Tapón cada 2s activo</span>
+      </div>
+      <div class="top-controls">
+        <button id="btn-lang" class="chip-btn" type="button">ES / EN</button>
+        <button id="btn-next-scene" class="chip-btn" type="button">Siguiente lugar</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="world-canvas" width="960" height="540"></canvas>
+
+      <div id="prompt-badge" class="prompt-badge hidden"></div>
+
+      <div id="dialogue-panel" class="dialogue-panel hidden">
+        <div class="dialogue-header">
+          <strong id="speaker-label">Personaje</strong>
+          <button id="btn-close-dialogue" class="mini-close" type="button">✕</button>
+        </div>
+        <p id="dialogue-body" class="dialogue-body"></p>
+      </div>
+    </main>
+
+    <footer class="touch-controls">
+      <div class="dpad" aria-label="Mover">
+        <button class="pad-btn up" data-dir="up" type="button">▲</button>
+        <button class="pad-btn left" data-dir="left" type="button">◀</button>
+        <button class="pad-btn right" data-dir="right" type="button">▶</button>
+        <button class="pad-btn down" data-dir="down" type="button">▼</button>
+      </div>
+
+      <button id="btn-interact" class="interact-btn" type="button">
+        Interactuar
+      </button>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
 </html>
