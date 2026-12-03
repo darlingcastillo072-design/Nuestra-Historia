@@ -17,6 +17,10 @@ const riverDayState = {
   unlockedActivities: false
 };
 
+// Carros en vía contraria para esquivar en la escena final de motos
+const oncomingCars = [];
+let oncomingSpawnCooldown = 0;
+
 // Progreso de la historia principal
 const storyFlags = {
   photoTaken: false,
@@ -631,6 +635,26 @@ function spawnTrafficCar() {
 
 setInterval(spawnTrafficCar, 2000);
 
+/* ================= CARROS EN VÍA CONTRARIA (ESCENA FINAL DE MOTOS) ================= */
+function resetMotoRunTraffic() {
+  oncomingCars.length = 0;
+  oncomingSpawnCooldown = 35;
+}
+
+function spawnOncomingCar() {
+  const laneYOptions = [278, 332, 388, 444];
+  const y = laneYOptions[Math.floor(Math.random() * laneYOptions.length)];
+  const colors = ["#ef4444", "#f97316", "#eab308", "#a855f7", "#ec4899", "#14b8a6"];
+  oncomingCars.push({
+    x: canvas.width + 95,
+    y,
+    w: 88,
+    h: 34,
+    speed: 5.4 + Math.random() * 1.8,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  });
+}
+
 /* ================= MINIJUEGO 0 MATA 0 (TIC-TAC-TOE) ================= */
 let tttCells = Array(9).fill("");
 let tttGameOver = false;
@@ -902,6 +926,7 @@ function applyLanguage() {
 function enterGame(sceneIdx) {
   currentSceneIdx = sceneIdx;
   cars.length = 0;
+  resetMotoRunTraffic();
   riverSplashTimer = 0;
   closeDialogue();
   photoModal.classList.add("hidden");
@@ -918,7 +943,7 @@ function enterGame(sceneIdx) {
     player.y = 395;
     initRiverDayScene();
   } else if (scene.type === "moto-run") {
-    player.x = 470;
+    player.x = 540;
     player.y = 345;
   } else {
     player.x = 150;
@@ -1167,7 +1192,6 @@ function drawMotoPaired(
   ctx.ellipse(0, 24, 34, 6, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Rueda trasera y delantera
   ctx.strokeStyle = "#0f172a";
   ctx.lineWidth = 4.5;
   ctx.beginPath();
@@ -1175,13 +1199,11 @@ function drawMotoPaired(
   ctx.arc(20, 15, 9, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Moto
   ctx.fillStyle = bikeColor;
   ctx.beginPath();
   ctx.roundRect(-18, 1, 36, 10, 4);
   ctx.fill();
 
-  // Acompañante atrás (si aplica)
   if (passengerShirt) {
     ctx.fillStyle = passengerShirt;
     ctx.beginPath();
@@ -1197,7 +1219,6 @@ function drawMotoPaired(
     ctx.fill();
   }
 
-  // Conductor adelante
   ctx.fillStyle = driverShirt;
   ctx.beginPath();
   ctx.roundRect(-4, -18, 16, 21, 5);
@@ -1442,7 +1463,8 @@ function drawSteysyArrivalScene() {
 function drawRiverDayScene() {
   const p = riverDayState.introProgress;
   const isBadRoadPhase = !riverDayState.introDone && p >= 0.45;
-  const scroll = (Date.now() * 0.25) % 160;
+  // Solo se mueve el paisaje durante la animación de llegada; ya en el río queda quieto
+  const scroll = !riverDayState.introDone ? (Date.now() * 0.25) % 160 : 0;
 
   const sky = ctx.createLinearGradient(0, 0, 0, 190);
   sky.addColorStop(0, "#1e3a5f");
@@ -1450,7 +1472,6 @@ function drawRiverDayScene() {
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, canvas.width, 190);
 
-  // Árboles y casitas pasando por el camino
   for (let x = -160; x < canvas.width + 160; x += 160) {
     const px = x - scroll;
     ctx.fillStyle = "#78350f";
@@ -1471,14 +1492,24 @@ function drawRiverDayScene() {
     ctx.fill();
   }
 
-  // Río al fondo
   const water = ctx.createLinearGradient(0, 160, 0, 275);
   water.addColorStop(0, "#0284c7");
   water.addColorStop(1, "#0369a1");
   ctx.fillStyle = water;
   ctx.fillRect(0, 160, canvas.width, 115);
 
-  // Camino: primero asfaltado, luego calle mala con baches
+  const ripple = Math.sin(Date.now() * 0.003) * 8;
+  ctx.strokeStyle = "rgba(224, 242, 254, 0.35)";
+  ctx.lineWidth = 2;
+  for (let y = 182; y < 262; y += 24) {
+    for (let x = 40; x < canvas.width - 40; x += 110) {
+      ctx.beginPath();
+      ctx.moveTo(x + ripple, y);
+      ctx.quadraticCurveTo(x + ripple + 18, y - 4, x + ripple + 36, y);
+      ctx.stroke();
+    }
+  }
+
   if (!isBadRoadPhase) {
     ctx.fillStyle = "#293241";
     ctx.fillRect(0, 275, canvas.width, canvas.height - 275);
@@ -1504,7 +1535,6 @@ function drawRiverDayScene() {
     }
   }
 
-  // Animación de llegada (~12–13s): rebase en calle mala + Ian levantando goma en moto azul
   if (!riverDayState.introDone) {
     const suvX = -110 + p * 540;
     const bikesX = -40 + p * 840;
@@ -1588,13 +1618,14 @@ function drawRiverDayScene() {
 }
 
 function drawMotoRunScene() {
+  const t = Date.now() * 0.0022;
   const sky = ctx.createLinearGradient(0, 0, 0, 235);
   sky.addColorStop(0, "#0f172a");
   sky.addColorStop(1, "#334155");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, canvas.width, 235);
 
-  const roadScroll = (Date.now() * 0.45) % 90;
+  const roadScroll = (Date.now() * 0.52) % 90;
   ctx.fillStyle = "#1e293b";
   ctx.fillRect(0, 235, canvas.width, canvas.height - 235);
 
@@ -1607,6 +1638,60 @@ function drawMotoRunScene() {
   ctx.lineTo(canvas.width, 355);
   ctx.stroke();
   ctx.setLineDash([]);
+
+  // Carros viniendo en vía contraria (de derecha a izquierda)
+  oncomingCars.forEach((car) => {
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.beginPath();
+    ctx.ellipse(car.x + car.w / 2, car.y + car.h + 4, car.w / 2, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = car.color;
+    ctx.beginPath();
+    ctx.roundRect(car.x, car.y, car.w, car.h, 8);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(255,255,255,0.28)";
+    ctx.fillRect(car.x + 12, car.y + 6, car.w - 24, 11);
+
+    ctx.fillStyle = "#fef08a";
+    ctx.fillRect(car.x - 3, car.y + 6, 5, 8);
+    ctx.fillRect(car.x - 3, car.y + car.h - 14, 5, 8);
+  });
+
+  // Ian + Steysy moviéndose en moto azul
+  const ianBikeX = 335 + Math.sin(t * 1.1) * 65;
+  const ianBikeY = 365 + Math.cos(t * 1.6) * 28;
+  drawMotoPaired(
+    ianBikeX,
+    ianBikeY,
+    "#2563eb",
+    "#172554",
+    "#231f1e",
+    "#c98b5b",
+    "#3b2336",
+    "#2c1f18",
+    "#d49e76",
+    "Ian + Steysy (Azul)",
+    0
+  );
+
+  // Chiquito + Esterling moviéndose en moto negra
+  const chiquitoBikeX = 215 + Math.cos(t * 1.25) * 60;
+  const chiquitoBikeY = 435 + Math.sin(t * 1.4) * 26;
+  drawMotoPaired(
+    chiquitoBikeX,
+    chiquitoBikeY,
+    "#111827",
+    "#1f2937",
+    "#1e1b18",
+    "#c48456",
+    "#1e222b",
+    "#1c1918",
+    "#6e442b",
+    "Chiquito + Esterling (Negra)",
+    0
+  );
 
   // Tú + Nammigris en moto verde (controlable por el jugador)
   drawMotoPaired(
@@ -1623,43 +1708,13 @@ function drawMotoRunScene() {
     0
   );
 
-  // Ian + Steysy en moto azul
-  drawMotoPaired(
-    330,
-    395,
-    "#2563eb",
-    "#172554",
-    "#231f1e",
-    "#c98b5b",
-    "#3b2336",
-    "#2c1f18",
-    "#d49e76",
-    "Ian + Steysy (Azul)",
-    0
-  );
-
-  // Chiquito + Esterling en moto negra
-  drawMotoPaired(
-    200,
-    455,
-    "#111827",
-    "#1f2937",
-    "#1e1b18",
-    "#c48456",
-    "#1e222b",
-    "#1c1918",
-    "#6e442b",
-    "Chiquito + Esterling (Negra)",
-    0
-  );
-
   ctx.fillStyle = "#fde68a";
   ctx.font = "800 16px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(
     lang === "es"
-      ? "¡Up! Controla tu moto verde con Nammigris mientras avanza el camino"
-      : "Up! Steer your green bike with Nammigris as the road scrolls",
+      ? "¡Up! Esquiva los carros en vía contraria con Nammigris"
+      : "Up! Dodge oncoming cars with Nammigris",
     canvas.width / 2,
     80
   );
@@ -1876,6 +1931,30 @@ function updateWorld() {
     player.y = Math.max(265, Math.min(canvas.height - 55, player.y));
   } else {
     player.y = Math.max(365, Math.min(canvas.height - 52, player.y));
+  }
+
+  if (scene.type === "moto-run") {
+    oncomingSpawnCooldown -= 1;
+    if (oncomingSpawnCooldown <= 0) {
+      spawnOncomingCar();
+      oncomingSpawnCooldown = 55 + Math.floor(Math.random() * 35);
+    }
+
+    for (let i = oncomingCars.length - 1; i >= 0; i--) {
+      const car = oncomingCars[i];
+      car.x -= car.speed;
+
+      const hitX = player.x + 22 > car.x && player.x - 22 < car.x + car.w;
+      const hitY = player.y + 16 > car.y && player.y - 24 < car.y + car.h;
+      if (hitX && hitY) {
+        player.x = 560;
+        player.y = 305;
+      }
+
+      if (car.x < -140) {
+        oncomingCars.splice(i, 1);
+      }
+    }
   }
 
   for (let i = cars.length - 1; i >= 0; i--) {
