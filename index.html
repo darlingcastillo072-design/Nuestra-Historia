@@ -2,55 +2,52 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Nuestra Historia</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main id="app">
-    <div class="hero-wrapper">
-      <!-- Corazón decorativo sutil de fondo -->
-      <svg class="bg-heart" viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M100 165C100 165 18 112 18 56C18 30 38 12 62 12C78 12 92 21 100 34C108 21 122 12 138 12C162 12 182 30 182 56C182 112 100 165 100 165Z"
-              stroke="rgba(234, 197, 79, 0.24)" stroke-width="2.5" stroke-linecap="round" />
+  <!-- PANTALLA DE INICIO -->
+  <section id="start-screen" class="start-screen">
+    <div class="hero-stage">
+      <!-- Corazón SVG central -->
+      <svg class="center-heart" viewBox="0 0 320 290" aria-hidden="true">
+        <path
+          d="M160 264 C160 264 26 178 26 88 C26 44 60 16 98 16 C126 16 148 32 160 54 C172 32 194 16 222 16 C260 16 294 44 294 88 C294 178 160 264 160 264 Z"
+          fill="none"
+          stroke="rgba(226, 184, 87, 0.34)"
+          stroke-width="3"
+        />
       </svg>
 
       <!-- Personaje Izquierda (Tú) -->
-      <div class="character char-left" aria-hidden="true">
-        <svg viewBox="0 0 120 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M26 155C26 124 40 112 60 112C80 112 94 124 94 155" fill="#1e293b" stroke="#eac54f" stroke-width="2" />
-          <path d="M48 114L60 130L72 114" stroke="#eac54f" stroke-width="1.8" stroke-linecap="round" />
-          <rect x="52" y="96" width="16" height="18" rx="6" fill="#d9a077" />
-          <rect x="36" y="46" width="48" height="56" rx="24" fill="#e2ab83" />
-          <path d="M34 68C32 42 46 30 62 30C78 30 88 42 86 68C84 54 76 48 60 48C44 48 36 54 34 68Z" fill="#1a1a1a" />
-          <path d="M40 42C45 33 58 30 70 34C78 36 83 43 84 50C75 43 52 42 40 42Z" fill="#262626" />
-          <circle cx="49" cy="72" r="3.2" fill="#1a1a1a" />
-          <circle cx="71" cy="72" r="3.2" fill="#1a1a1a" />
-          <circle cx="50" cy="71" r="1" fill="#ffffff" />
-          <circle cx="72" cy="71" r="1" fill="#ffffff" />
-          <path d="M53 84C56 88 64 88 67 84" stroke="#7c4a32" stroke-width="2.2" stroke-linecap="round" />
+      <div class="hero-char left-char" aria-hidden="true">
+        <svg viewBox="0 0 180 240">
+          <ellipse cx="90" cy="222" rx="44" ry="10" fill="rgba(0,0,0,0.35)" />
+          <path d="M46 144 C52 122 72 114 90 114 C108 114 128 122 134 144 L130 220 L50 220 Z" fill="#181c26" />
+          <rect x="78" y="96" width="24" height="24" rx="8" fill="#c98b5b" />
+          <circle cx="90" cy="72" r="32" fill="#d59868" />
+          <path d="M58 68 C58 40 74 30 90 30 C106 30 122 40 122 68 C114 54 104 48 90 48 C76 48 66 54 58 68 Z" fill="#171413" />
+          <circle cx="79" cy="72" r="4" fill="#231709" />
+          <circle cx="101" cy="72" r="4" fill="#231709" />
+          <path d="M82 86 Q90 92 98 86" fill="none" stroke="#7d3b2c" stroke-width="2.5" stroke-linecap="round" />
         </svg>
       </div>
 
-      <!-- Tarjeta Principal -->
-      <div class="story-card">
-        <!-- Búho blanco con bufanda (esquina superior derecha) -->
-        <svg class="mascot mascot-owl" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="45" cy="52" rx="24" ry="28" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-          <path d="M25 32L22 20L34 27Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
-          <path d="M65 32L68 20L56 27Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
-          <circle cx="36" cy="44" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
-          <circle cx="54" cy="44" r="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
-          <circle cx="36" cy="44" r="3.5" fill="#1e293b" />
-          <circle cx="54" cy="44" r="3.5" fill="#1e293b" />
-          <circle cx="37.2" cy="42.8" r="1.2" fill="#ffffff" />
-          <circle cx="55.2" cy="42.8" r="1.2" fill="#ffffff" />
-          <path d="M42 49L48 49L45 55Z" fill="#eab308" />
-          <rect x="24" y="58" width="42" height="8" rx="4" fill="#dc2626" />
-          <rect x="31" y="58" width="5" height="8" fill="#fef08a" />
-          <rect x="43" y="58" width="5" height="8" fill="#fef08a" />
-          <rect x="55" y="58" width="5" height="8" fill="#fef08a" />
-          <path d="M54 65L60 79L52 80L48 66Z" fill="#dc2626" />
+      <!-- Tarjeta Central -->
+      <div class="start-card">
+        <!-- Mascota Búho Blanco con Bufanda -->
+        <svg class="mascot owl-mascot" viewBox="0 0 90 90" aria-hidden="true">
+          <ellipse cx="45" cy="52" rx="24" ry="26" fill="#f7f9fc" />
+          <polygon points="27,32 33,20 39,32" fill="#f7f9fc" />
+          <polygon points="51,32 57,20 63,32" fill="#f7f9fc" />
+          <circle cx="37" cy="44" r="6" fill="#1e293b" />
+          <circle cx="53" cy="44" r="6" fill="#1e293b" />
+          <circle cx="38" cy="43" r="2" fill="#ffffff" />
+          <circle cx="54" cy="43" r="2" fill="#ffffff" />
+          <polygon points="45,49 41,54 49,54" fill="#f59e0b" />
+          <rect x="24" y="58" width="42" height="9" rx="4.5" fill="#d94862" />
+          <rect x="52" y="64" width="8" height="16" rx="3" fill="#d94862" />
         </svg>
 
         <div class="lang-switch">
@@ -58,109 +55,101 @@
           <button id="btn-en" class="lang-btn" type="button">English</button>
         </div>
 
-        <p class="date-range">7 DE SEPTIEMBRE – 25 DE NOVIEMBRE, 2026</p>
-        <h1 class="main-title">Nuestra Historia</h1>
-        <p id="hero-subtitle" class="subtitle">
-          Nuestros momentos favoritos, las risas en Higüey y cada pequeño detalle que convirtió días normales en recuerdos inolvidables.
+        <p id="ui-date" class="date-tag">7 DE SEPTIEMBRE – 25 DE NOVIEMBRE, 2026</p>
+        <h1 id="ui-title" class="main-title">Nuestra Historia</h1>
+        <p id="ui-desc" class="main-desc">
+          Desde el primer encuentro en Santo Domingo hasta cada tarde juntos en Higüey, camina por nuestros recuerdos e interactúa con cada momento.
         </p>
 
-        <div class="actions">
-          <button id="start-btn" class="btn-primary" type="button">Iniciar Nuestra Historia</button>
-          <button id="random-btn" class="btn-secondary" type="button">Historias Aparte / Días Randoms</button>
+        <div class="start-actions">
+          <button id="btn-start-main" class="btn-primary" type="button">Iniciar Nuestra Historia</button>
+          <button id="btn-start-side" class="btn-secondary" type="button">Historias Aparte / Días Randoms</button>
         </div>
 
-        <!-- Panda con trébol de 4 hojas (esquina inferior izquierda) -->
-        <svg class="mascot mascot-panda" viewBox="0 0 100 95" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="26" cy="26" r="10" fill="#1e293b" />
-          <circle cx="66" cy="26" r="10" fill="#1e293b" />
-          <ellipse cx="46" cy="68" rx="22" ry="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
-          <circle cx="46" cy="42" r="22" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
-          <ellipse cx="37" cy="41" rx="6" ry="5" transform="rotate(-15 37 41)" fill="#1e293b" />
-          <ellipse cx="55" cy="41" rx="6" ry="5" transform="rotate(15 55 41)" fill="#1e293b" />
-          <circle cx="38" cy="40" r="2" fill="#ffffff" />
-          <circle cx="54" cy="40" r="2" fill="#ffffff" />
-          <ellipse cx="46" cy="48" rx="3.5" ry="2.2" fill="#1e293b" />
-          <path d="M42 52C44 54.5 48 54.5 50 52" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" />
-          <ellipse cx="31" cy="66" rx="6" ry="9" fill="#1e293b" />
-          <ellipse cx="62" cy="64" rx="6" ry="9" fill="#1e293b" />
-          <path d="M74 56C74 66 70 74 66 78" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" />
-          <circle cx="71" cy="46" r="5.5" fill="#22c55e" />
-          <circle cx="81" cy="46" r="5.5" fill="#22c55e" />
-          <circle cx="71" cy="55" r="5.5" fill="#22c55e" />
-          <circle cx="81" cy="55" r="5.5" fill="#22c55e" />
+        <!-- Mascota Panda con Trébol -->
+        <svg class="mascot panda-mascot" viewBox="0 0 96 90" aria-hidden="true">
+          <circle cx="26" cy="28" r="10" fill="#18181b" />
+          <circle cx="64" cy="28" r="10" fill="#18181b" />
+          <circle cx="45" cy="48" r="24" fill="#ffffff" />
+          <ellipse cx="36" cy="45" rx="6" ry="7" fill="#18181b" />
+          <ellipse cx="54" cy="45" rx="6" ry="7" fill="#18181b" />
+          <circle cx="37" cy="44" r="2" fill="#ffffff" />
+          <circle cx="55" cy="44" r="2" fill="#ffffff" />
+          <ellipse cx="45" cy="53" rx="4" ry="2.5" fill="#18181b" />
+          <path d="M40 58 Q45 62 50 58" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round" />
+          <!-- Trébol -->
+          <path d="M74 68 L74 48" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="71" cy="44" r="4.5" fill="#22c55e" />
+          <circle cx="78" cy="44" r="4.5" fill="#22c55e" />
+          <circle cx="74.5" cy="39" r="4.5" fill="#4ade80" />
         </svg>
       </div>
 
-      <!-- Personaje Derecha (Ella) -->
-      <div class="character char-right" aria-hidden="true">
-        <svg viewBox="0 0 120 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M30 62C28 95 26 122 34 134H86C94 122 92 95 90 62Z" fill="#c89d6c" />
-          <path d="M28 155C28 125 42 113 60 113C78 113 92 125 92 155" fill="#334155" stroke="#eac54f" stroke-width="2" />
-          <rect x="53" y="96" width="14" height="18" rx="6" fill="#f3c6a5" />
-          <rect x="37" y="47" width="46" height="54" rx="23" fill="#fad2b4" />
-          <path d="M36 66C36 42 47 31 60 31C73 31 84 42 84 66C78 52 68 47 60 47C52 47 42 52 36 66Z" fill="#d4a76a" />
-          <circle cx="49" cy="72" r="3.2" fill="#2b3a4a" />
-          <circle cx="71" cy="72" r="3.2" fill="#2b3a4a" />
-          <circle cx="50" cy="71" r="1" fill="#ffffff" />
-          <circle cx="72" cy="71" r="1" fill="#ffffff" />
-          <ellipse cx="43" cy="78" rx="3.5" ry="2" fill="rgba(244, 114, 182, 0.35)" />
-          <ellipse cx="77" cy="78" rx="3.5" ry="2" fill="rgba(244, 114, 182, 0.35)" />
-          <path d="M54 84C57 87.5 63 87.5 66 84" stroke="#9d5c46" stroke-width="2.2" stroke-linecap="round" />
+      <!-- Personaje Derecha (Nammigris) -->
+      <div class="hero-char right-char" aria-hidden="true">
+        <svg viewBox="0 0 180 240">
+          <ellipse cx="90" cy="222" rx="42" ry="10" fill="rgba(0,0,0,0.35)" />
+          <path d="M54 68 C52 38 72 28 90 28 C108 28 128 38 126 68 C132 108 130 148 120 176 L60 176 C50 148 48 108 54 68 Z" fill="#e5be53" />
+          <path d="M52 146 C58 124 74 116 90 116 C106 116 122 124 128 146 L124 220 L56 220 Z" fill="#24324d" />
+          <rect x="80" y="96" width="20" height="24" rx="8" fill="#f5cdb2" />
+          <circle cx="90" cy="72" r="30" fill="#ffe2ce" />
+          <path d="M60 66 C60 40 74 30 90 30 C106 30 120 40 120 66 C112 52 102 46 90 46 C78 46 68 52 60 66 Z" fill="#e5be53" />
+          <circle cx="79" cy="72" r="4" fill="#287a42" />
+          <circle cx="101" cy="72" r="4" fill="#287a42" />
+          <path d="M83 86 Q90 92 97 86" fill="none" stroke="#b5545c" stroke-width="2.5" stroke-linecap="round" />
         </svg>
       </div>
     </div>
-  </main>
+  </section>
 
-  <script src="app.js"></script>
-</body>
-</html><!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Nuestra Historia · 2D</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <div id="game-shell">
-    <header class="top-bar">
-      <div class="brand-info">
-        <span id="scene-pill" class="pill">Santo Domingo · 7 Sep 2026</span>
-        <span id="status-note" class="status-note">Tapón cada 2s activo</span>
+  <!-- PANTALLA DEL JUEGO 2D A PANTALLA COMPLETA -->
+  <section id="game-screen" class="game-screen hidden">
+    <header class="game-topbar">
+      <div class="topbar-left">
+        <button id="btn-back-menu" class="hud-btn" type="button">← Menú</button>
+        <span id="scene-title-pill" class="scene-pill">Santo Domingo · AFS International</span>
       </div>
-      <div class="top-controls">
-        <button id="btn-lang" class="chip-btn" type="button">ES / EN</button>
-        <button id="btn-next-scene" class="chip-btn" type="button">Siguiente lugar</button>
+      <div class="topbar-right">
+        <button id="btn-game-lang" class="hud-btn" type="button">ES / EN</button>
+        <button id="btn-switch-scene" class="hud-btn accent" type="button">Cambiar escena</button>
       </div>
     </header>
 
-    <main class="stage-wrap">
-      <canvas id="world-canvas" width="960" height="540"></canvas>
+    <div class="canvas-container">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
 
-      <div id="prompt-badge" class="prompt-badge hidden"></div>
+      <div id="nearby-hint" class="nearby-hint hidden"></div>
 
-      <div id="dialogue-panel" class="dialogue-panel hidden">
-        <div class="dialogue-header">
-          <strong id="speaker-label">Personaje</strong>
-          <button id="btn-close-dialogue" class="mini-close" type="button">✕</button>
+      <div id="dialogue-card" class="dialogue-card hidden">
+        <div class="dialogue-top">
+          <span id="dlg-speaker" class="dlg-speaker">Personaje</span>
+          <span id="dlg-mood" class="dlg-mood"></span>
+          <button id="btn-close-dlg" class="dlg-close" type="button">✕</button>
         </div>
-        <p id="dialogue-body" class="dialogue-body"></p>
+        <p id="dlg-text" class="dlg-text"></p>
+        <div class="dlg-footer">
+          <button id="btn-next-line" class="dlg-next-btn" type="button">Continuar</button>
+        </div>
       </div>
-    </main>
+    </div>
 
-    <footer class="touch-controls">
-      <div class="dpad" aria-label="Mover">
-        <button class="pad-btn up" data-dir="up" type="button">▲</button>
-        <button class="pad-btn left" data-dir="left" type="button">◀</button>
-        <button class="pad-btn right" data-dir="right" type="button">▶</button>
-        <button class="pad-btn down" data-dir="down" type="button">▼</button>
+    <footer class="controls-bar">
+      <div class="dpad" aria-label="Controles de movimiento">
+        <button class="dpad-btn up" data-dir="up" type="button">▲</button>
+        <button class="dpad-btn left" data-dir="left" type="button">◀</button>
+        <button class="dpad-btn right" data-dir="right" type="button">▶</button>
+        <button class="dpad-btn down" data-dir="down" type="button">▼</button>
+      </div>
+
+      <div class="controls-help">
+        <span id="controls-tip">Muévete con WASD / Flechas o botones · Interactúa con E</span>
       </div>
 
       <button id="btn-interact" class="interact-btn" type="button">
         Interactuar
       </button>
     </footer>
-  </div>
+  </section>
 
   <script src="app.js"></script>
 </body>
