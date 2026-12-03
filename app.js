@@ -17,9 +17,23 @@ const riverDayState = {
   unlockedActivities: false
 };
 
-// Carros en vía contraria para esquivar en la escena final de motos
+// Carros en vía contraria y temporizador de 30s sin chocar en la escena final de motos
 const oncomingCars = [];
 let oncomingSpawnCooldown = 0;
+const MOTO_SURVIVAL_SECONDS = 30;
+let motoSurvivalTimer = MOTO_SURVIVAL_SECONDS;
+let motoLastTickTime = 0;
+let motoCrashBannerTimer = 0;
+
+// Estado de despedida en casa de Steysy y pantalla negra final para Nammigris
+const farewellState = {
+  talkedTo: {},
+  noteShown: false,
+  noteOpen: false
+};
+
+const FAREWELL_BLACK_SCREEN_TEXT =
+  "Estoy en proceso mi hermosa Nammigris aun me falta muchas anecdotas para tenerlas presentes al menos en este juego, se que estamos pasando por una situacion y espero que seas fuerte te amo mucho por siempre, para siempre.";
 
 // Progreso de la historia principal
 const storyFlags = {
@@ -45,6 +59,7 @@ const uiStrings = {
     openC4Btn: "🟡 Jugar 4 en Raya",
     swimRiverBtn: "💦 Nadar en el río",
     rideMotosBtn: "🏍️ ¡Up! Vamos en moto",
+    goToKikoBtn: "🏡 Ir a la Villa de Kiko →",
     tip: "WASD / Flechas para moverte · E para interactuar",
     noOneNear: "Camina cerca de alguien para interactuar."
   },
@@ -64,6 +79,7 @@ const uiStrings = {
     openC4Btn: "🟡 Play Connect 4",
     swimRiverBtn: "💦 Swim in the river",
     rideMotosBtn: "🏍️ Up! Ride the bikes",
+    goToKikoBtn: "🏡 Go to Kiko's Villa →",
     tip: "WASD / Arrows to move · E to interact",
     noOneNear: "Walk closer to someone to interact."
   }
@@ -521,12 +537,163 @@ const scenes = [
   {
     id: "moto-ride-run",
     title: {
-      es: "7. ¡Up! En moto — Tú + Nammigris (Verde), Ian + Steysy (Azul), Chiquito + Esterling (Negra)",
-      en: "7. Up! On Bikes — You + Nammigris (Green), Ian + Steysy (Blue), Chiquito + Esterling (Black)"
+      es: "7. ¡Up! En moto (30s sin chocar) — Tú + Nammigris (Verde), Ian + Steysy (Azul), Chiquito + Esterling (Negra)",
+      en: "7. Up! On Bikes (30s No Crash) — You + Nammigris (Green), Ian + Steysy (Blue), Chiquito + Esterling (Black)"
     },
     type: "moto-run",
     hasTraffic: false,
     npcs: []
+  },
+  {
+    id: "steysy-farewell-kiko",
+    title: {
+      es: "8. Llegando a casa de Steysy · Despedida de todos rumbo a la Villa de Kiko",
+      en: "8. Arriving at Steysy's House · Goodbye with Everyone Heading to Kiko's Villa"
+    },
+    type: "steysy-farewell",
+    hasTraffic: false,
+    npcs: [
+      {
+        id: "nammi-farewell",
+        name: { es: "Nammigris", en: "Nammigris" },
+        x: 360,
+        y: 392,
+        skin: "#ffe2ce",
+        hair: "#e5be53",
+        shirt: "#24324d",
+        hasBlackBackpack: true,
+        wantsToTalk: false,
+        moodLabel: { es: "No habla · Lista para ir a la Villa de Kiko", en: "Doesn't speak · Ready to head to Kiko's Villa" },
+        refusal: {
+          es: "(Nammigris no habla; se despide con su sonrisa tranquila lista para seguir contigo hacia la Villa de Kiko).",
+          en: "(Nammigris doesn't speak; she says goodbye with a calm smile ready to head with you to Kiko's Villa)."
+        },
+        dialogue: { es: [""], en: [""] }
+      },
+      {
+        id: "steysy-farewell",
+        name: { es: "Steysy", en: "Steysy" },
+        x: 470,
+        y: 392,
+        skin: "#d49e76",
+        hair: "#2c1f18",
+        shirt: "#3b2336",
+        wantsToTalk: true,
+        moodLabel: { es: "Despidiéndose en casa", en: "Saying goodbye at home" },
+        dialogue: {
+          es: ["¡Qué bueno que llegaron bien después de esos 30 segundos esquivando en moto! Cuídense mucho y pásenla súper en la Villa de Kiko."],
+          en: ["So glad you made it after those 30 seconds dodging on the bikes! Take good care and have a great time at Kiko's Villa."]
+        }
+      },
+      {
+        id: "esterling-farewell",
+        name: { es: "Esterling", en: "Esterling" },
+        x: 575,
+        y: 392,
+        skin: "#6e442b",
+        hair: "#1c1918",
+        shirt: "#1e222b",
+        wantsToTalk: true,
+        moodLabel: { es: "Despidiéndose", en: "Saying goodbye" },
+        dialogue: {
+          es: ["¡Nos vemos, bro! Buena ruta para la Villa de Kiko, ahí seguimos en contacto."],
+          en: ["See you, bro! Safe ride to Kiko's Villa, we'll stay in touch."]
+        }
+      },
+      {
+        id: "brailing-farewell",
+        name: { es: "Brailing", en: "Brailing" },
+        x: 675,
+        y: 414,
+        skin: "#5a3721",
+        hair: "#18181b",
+        shirt: "#283645",
+        isChild: true,
+        childScale: 0.72,
+        paceMinX: 640,
+        paceMaxX: 730,
+        paceSpeed: 1.35,
+        wantsToTalk: true,
+        moodLabel: { es: "7 años · Despidiéndose", en: "7 years old · Saying goodbye" },
+        dialogue: {
+          es: ["¡Adiós Darlyng, adiós! ¡Que les vaya bien en la Villa de Kiko!"],
+          en: ["Bye Darlyng, bye! Have fun at Kiko's Villa!"]
+        }
+      },
+      {
+        id: "chiquito-farewell",
+        name: { es: "Chiquito", en: "Chiquito" },
+        x: 780,
+        y: 394,
+        skin: "#c48456",
+        hair: "#1e1b18",
+        shirt: "#1f2937",
+        wantsToTalk: true,
+        moodLabel: { es: "Despidiéndose", en: "Saying goodbye" },
+        dialogue: {
+          es: ["¡Nos vemos ahorita! Dale suave para la Villa de Kiko."],
+          en: ["See you in a bit! Take it smooth to Kiko's Villa."]
+        }
+      },
+      {
+        id: "ian-farewell",
+        name: { es: "Ian", en: "Ian" },
+        x: 875,
+        y: 394,
+        skin: "#c98b5b",
+        hair: "#231f1e",
+        shirt: "#172554",
+        wantsToTalk: true,
+        moodLabel: { es: "Despidiéndose", en: "Saying goodbye" },
+        dialogue: {
+          es: ["¡Chequeamos! Buena vibra allá en la Villa de Kiko."],
+          en: ["Catch you later! Good vibes over at Kiko's Villa."]
+        }
+      }
+    ]
+  },
+  {
+    id: "kiko-villa",
+    title: {
+      es: "9. La Villa de Kiko · Llegada después de despedirse en casa de Steysy",
+      en: "9. Kiko's Villa · Arriving After Saying Goodbye at Steysy's House"
+    },
+    type: "kiko-villa",
+    hasTraffic: false,
+    npcs: [
+      {
+        id: "kiko-host",
+        name: { es: "Kiko", en: "Kiko" },
+        x: 650,
+        y: 392,
+        skin: "#b07246",
+        hair: "#1f1b18",
+        shirt: "#0f766e",
+        wantsToTalk: true,
+        moodLabel: { es: "Recibiendo en La Villa de Kiko", en: "Welcoming at Kiko's Villa" },
+        dialogue: {
+          es: ["¡Bienvenidos a La Villa de Kiko! Qué bueno tenerlos por aquí después de la despedida en casa de Steysy."],
+          en: ["Welcome to Kiko's Villa! Great having you here after saying goodbye at Steysy's house."]
+        }
+      },
+      {
+        id: "nammi-kiko",
+        name: { es: "Nammigris", en: "Nammigris" },
+        x: 475,
+        y: 392,
+        skin: "#ffe2ce",
+        hair: "#e5be53",
+        shirt: "#24324d",
+        hasBlackBackpack: true,
+        wantsToTalk: false,
+        moodLabel: { es: "No habla · En La Villa de Kiko", en: "Doesn't speak · At Kiko's Villa" },
+        refusal: {
+          es: "(Nammigris no habla; está aquí contigo disfrutando de la llegada a La Villa de Kiko).",
+          en: "(Nammigris doesn't speak; she's right here with you enjoying arriving at Kiko's Villa)."
+        },
+        dialogue: { es: [""], en: [""] }
+      }
+    ]
   },
   {
     id: "side-randoms",
@@ -639,6 +806,9 @@ setInterval(spawnTrafficCar, 2000);
 function resetMotoRunTraffic() {
   oncomingCars.length = 0;
   oncomingSpawnCooldown = 35;
+  motoSurvivalTimer = MOTO_SURVIVAL_SECONDS;
+  motoLastTickTime = performance.now();
+  motoCrashBannerTimer = 0;
 }
 
 function spawnOncomingCar() {
@@ -653,6 +823,72 @@ function spawnOncomingCar() {
     speed: 5.4 + Math.random() * 1.8,
     color: colors[Math.floor(Math.random() * colors.length)]
   });
+}
+
+function goToSteysyFarewell() {
+  const idx = scenes.findIndex((s) => s.type === "steysy-farewell");
+  if (idx !== -1) enterGame(idx);
+}
+
+function goToKikoVilla() {
+  const idx = scenes.findIndex((s) => s.type === "kiko-villa");
+  if (idx !== -1) enterGame(idx);
+}
+
+/* ================= DESPEDIDA EN CASA DE STEYSY Y PANTALLA NEGRA FINAL ================= */
+function checkAllFarewellTalked() {
+  const scene = scenes.find((s) => s.type === "steysy-farewell");
+  if (!scene) return false;
+  const talkableIds = scene.npcs.filter((n) => n.wantsToTalk).map((n) => n.id);
+  return talkableIds.every((id) => Boolean(farewellState.talkedTo[id]));
+}
+
+function drawWrappedText(text, x, y, maxWidth, lineHeight) {
+  const words = text.split(" ");
+  let line = "";
+  let currentY = y;
+
+  for (let i = 0; i < words.length; i++) {
+    const testLine = line ? `${line} ${words[i]}` : words[i];
+    if (ctx.measureText(testLine).width > maxWidth && line) {
+      ctx.fillText(line, x, currentY);
+      line = words[i];
+      currentY += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  if (line) {
+    ctx.fillText(line, x, currentY);
+  }
+}
+
+function drawFarewellBlackScreen() {
+  ctx.save();
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "600 18px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  drawWrappedText(
+    FAREWELL_BLACK_SCREEN_TEXT,
+    canvas.width / 2,
+    canvas.height / 2 - 42,
+    canvas.width - 140,
+    30
+  );
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+  ctx.font = "500 13px system-ui, sans-serif";
+  ctx.fillText(
+    lang === "es"
+      ? "Presiona [E] o haz clic para continuar a La Villa de Kiko →"
+      : "Press [E] or click to continue to Kiko's Villa →",
+    canvas.width / 2,
+    canvas.height - 36
+  );
+  ctx.restore();
 }
 
 /* ================= MINIJUEGO 0 MATA 0 (TIC-TAC-TOE) ================= */
@@ -927,6 +1163,9 @@ function enterGame(sceneIdx) {
   currentSceneIdx = sceneIdx;
   cars.length = 0;
   resetMotoRunTraffic();
+  farewellState.talkedTo = {};
+  farewellState.noteShown = false;
+  farewellState.noteOpen = false;
   riverSplashTimer = 0;
   closeDialogue();
   photoModal.classList.add("hidden");
@@ -945,6 +1184,9 @@ function enterGame(sceneIdx) {
   } else if (scene.type === "moto-run") {
     player.x = 540;
     player.y = 345;
+  } else if (scene.type === "steysy-farewell") {
+    player.x = 240;
+    player.y = 395;
   } else {
     player.x = 150;
     player.y = 395;
@@ -988,6 +1230,7 @@ function closeDialogue() {
 
 function renderDialogueBox() {
   const t = uiStrings[lang];
+  const scene = scenes[currentSceneIdx];
   if (!activeDialogueNpc) return;
 
   dlgSpeaker.textContent = activeDialogueNpc.name[lang];
@@ -1005,6 +1248,9 @@ function renderDialogueBox() {
       btnActionExtra.textContent = t.openPhoneBtn;
       btnActionExtra2.classList.remove("hidden");
       btnActionExtra2.textContent = t.openC4Btn;
+    } else if (scene && scene.type === "steysy-farewell") {
+      btnActionExtra.classList.remove("hidden");
+      btnActionExtra.textContent = t.goToKikoBtn;
     }
     btnNextLine.textContent = t.closeBtn;
     return;
@@ -1028,6 +1274,9 @@ function renderDialogueBox() {
     btnActionExtra.textContent = t.swimRiverBtn;
     btnActionExtra2.classList.remove("hidden");
     btnActionExtra2.textContent = t.rideMotosBtn;
+  } else if (scene && scene.type === "steysy-farewell") {
+    btnActionExtra.classList.remove("hidden");
+    btnActionExtra.textContent = t.goToKikoBtn;
   }
 }
 
@@ -1035,6 +1284,12 @@ function triggerInteract() {
   const scene = scenes[currentSceneIdx];
 
   if (scene.type === "river-day" && !riverDayState.introDone) {
+    return;
+  }
+
+  if (scene.type === "steysy-farewell" && farewellState.noteOpen) {
+    farewellState.noteOpen = false;
+    goToKikoVilla();
     return;
   }
 
@@ -1046,6 +1301,11 @@ function triggerInteract() {
 
   if (scene.type === "parador" && player.x > 840 && dialogueCard.classList.contains("hidden")) {
     enterGame(4);
+    return;
+  }
+
+  if (scene.type === "steysy-farewell" && player.x > 840 && dialogueCard.classList.contains("hidden")) {
+    goToKikoVilla();
     return;
   }
 
@@ -1074,6 +1334,16 @@ function triggerInteract() {
       activeDialogueNpc.x = 215;
     }
 
+    if (scene.type === "steysy-farewell" && activeDialogueNpc) {
+      farewellState.talkedTo[activeDialogueNpc.id] = true;
+      if (checkAllFarewellTalked() && !farewellState.noteShown) {
+        farewellState.noteShown = true;
+        farewellState.noteOpen = true;
+        closeDialogue();
+        return;
+      }
+    }
+
     closeDialogue();
     return;
   }
@@ -1092,6 +1362,9 @@ function triggerInteract() {
       btnActionExtra.textContent = uiStrings[lang].swimRiverBtn;
       btnActionExtra2.classList.remove("hidden");
       btnActionExtra2.textContent = uiStrings[lang].rideMotosBtn;
+    } else if (scene.type === "steysy-farewell") {
+      btnActionExtra.classList.remove("hidden");
+      btnActionExtra.textContent = uiStrings[lang].goToKikoBtn;
     }
     btnNextLine.textContent = uiStrings[lang].closeBtn;
     return;
@@ -1100,6 +1373,9 @@ function triggerInteract() {
   activeDialogueNpc = npc;
   activeDialogueStep = 0;
   riverDayState.talkedTo[npc.id] = true;
+  if (scene.type === "steysy-farewell") {
+    farewellState.talkedTo[npc.id] = true;
+  }
   dialogueCard.classList.remove("hidden");
   renderDialogueBox();
 }
@@ -1460,10 +1736,78 @@ function drawSteysyArrivalScene() {
   drawLuggageSet(395, 430, true);
 }
 
+function drawSteysyFarewellScene() {
+  ctx.fillStyle = "#231c30";
+  ctx.fillRect(0, 0, canvas.width, 320);
+
+  ctx.fillStyle = "#475569";
+  ctx.fillRect(445, 125, 420, 205);
+  ctx.fillStyle = "#1e293b";
+  ctx.beginPath();
+  ctx.moveTo(425, 125);
+  ctx.lineTo(655, 68);
+  ctx.lineTo(885, 125);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "700 13px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(
+    lang === "es"
+      ? "Casa de Steysy · Despedida rumbo a la Villa de Kiko (Salida →)"
+      : "Steysy's House · Goodbye toward Kiko's Villa (Exit →)",
+    655,
+    152
+  );
+
+  ctx.fillStyle = "#333842";
+  ctx.fillRect(0, 330, canvas.width, canvas.height - 330);
+}
+
+function drawKikoVillaScene() {
+  const sky = ctx.createLinearGradient(0, 0, 0, 320);
+  sky.addColorStop(0, "#134e4a");
+  sky.addColorStop(1, "#1e293b");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, canvas.width, 320);
+
+  ctx.fillStyle = "#f1f5f9";
+  ctx.fillRect(520, 125, 310, 195);
+  ctx.fillStyle = "#0f766e";
+  ctx.beginPath();
+  ctx.moveTo(500, 125);
+  ctx.lineTo(675, 62);
+  ctx.lineTo(850, 125);
+  ctx.closePath();
+  ctx.fill();
+
+  [120, 225].forEach((tx) => {
+    ctx.fillStyle = "#78350f";
+    ctx.fillRect(tx, 175, 12, 145);
+    ctx.fillStyle = "#15803d";
+    ctx.beginPath();
+    ctx.ellipse(tx + 6, 172, 34, 10, -0.25, 0, Math.PI * 2);
+    ctx.ellipse(tx + 6, 172, 34, 10, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "800 15px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(
+    lang === "es" ? "LA VILLA DE KIKO" : "KIKO'S VILLA",
+    675,
+    152
+  );
+
+  ctx.fillStyle = "#2d3a3a";
+  ctx.fillRect(0, 320, canvas.width, canvas.height - 320);
+}
+
 function drawRiverDayScene() {
   const p = riverDayState.introProgress;
   const isBadRoadPhase = !riverDayState.introDone && p >= 0.45;
-  // Solo se mueve el paisaje durante la animación de llegada; ya en el río queda quieto
   const scroll = !riverDayState.introDone ? (Date.now() * 0.25) % 160 : 0;
 
   const sky = ctx.createLinearGradient(0, 0, 0, 190);
@@ -1639,7 +1983,6 @@ function drawMotoRunScene() {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Carros viniendo en vía contraria (de derecha a izquierda)
   oncomingCars.forEach((car) => {
     ctx.fillStyle = "rgba(0,0,0,0.35)";
     ctx.beginPath();
@@ -1659,7 +2002,6 @@ function drawMotoRunScene() {
     ctx.fillRect(car.x - 3, car.y + car.h - 14, 5, 8);
   });
 
-  // Ian + Steysy moviéndose en moto azul
   const ianBikeX = 335 + Math.sin(t * 1.1) * 65;
   const ianBikeY = 365 + Math.cos(t * 1.6) * 28;
   drawMotoPaired(
@@ -1676,7 +2018,6 @@ function drawMotoRunScene() {
     0
   );
 
-  // Chiquito + Esterling moviéndose en moto negra
   const chiquitoBikeX = 215 + Math.cos(t * 1.25) * 60;
   const chiquitoBikeY = 435 + Math.sin(t * 1.4) * 26;
   drawMotoPaired(
@@ -1693,7 +2034,6 @@ function drawMotoRunScene() {
     0
   );
 
-  // Tú + Nammigris en moto verde (controlable por el jugador)
   drawMotoPaired(
     player.x,
     player.y,
@@ -1708,16 +2048,29 @@ function drawMotoRunScene() {
     0
   );
 
+  const secsLeft = Math.max(0, Math.ceil(motoSurvivalTimer));
   ctx.fillStyle = "#fde68a";
   ctx.font = "800 16px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(
     lang === "es"
-      ? "¡Up! Esquiva los carros en vía contraria con Nammigris"
-      : "Up! Dodge oncoming cars with Nammigris",
+      ? `¡Up! Esquiva sin chocar (${secsLeft}s) para llegar a casa de Steysy`
+      : `Up! Dodge without crashing (${secsLeft}s) to reach Steysy's house`,
     canvas.width / 2,
-    80
+    78
   );
+
+  if (motoCrashBannerTimer > 0) {
+    ctx.fillStyle = "#fca5a5";
+    ctx.font = "800 14px system-ui, sans-serif";
+    ctx.fillText(
+      lang === "es"
+        ? "¡Te chocó un carro! Reiniciando los 30s..."
+        : "Hit by a car! Resetting the 30s timer...",
+      canvas.width / 2,
+      104
+    );
+  }
 }
 
 function drawRandomDayScene() {
@@ -1870,7 +2223,12 @@ function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = fa
 
 /* ================= BUCLE PRINCIPAL ================= */
 function updateWorld() {
+  const now = performance.now();
+  const dt = Math.min(0.1, (now - (motoLastTickTime || now)) / 1000);
+  motoLastTickTime = now;
+
   if (riverSplashTimer > 0) riverSplashTimer -= 1;
+  if (motoCrashBannerTimer > 0) motoCrashBannerTimer -= 1;
   if (gameScreen.classList.contains("hidden")) return;
   if (
     !photoModal.classList.contains("hidden") ||
@@ -1888,6 +2246,11 @@ function updateWorld() {
       riverDayState.introProgress = 1;
       riverDayState.introDone = true;
     }
+    nearbyHint.classList.add("hidden");
+    return;
+  }
+
+  if (scene.type === "steysy-farewell" && farewellState.noteOpen) {
     nearbyHint.classList.add("hidden");
     return;
   }
@@ -1934,6 +2297,13 @@ function updateWorld() {
   }
 
   if (scene.type === "moto-run") {
+    motoSurvivalTimer -= dt;
+    if (motoSurvivalTimer <= 0) {
+      motoSurvivalTimer = 0;
+      goToSteysyFarewell();
+      return;
+    }
+
     oncomingSpawnCooldown -= 1;
     if (oncomingSpawnCooldown <= 0) {
       spawnOncomingCar();
@@ -1949,6 +2319,10 @@ function updateWorld() {
       if (hitX && hitY) {
         player.x = 560;
         player.y = 305;
+        motoSurvivalTimer = MOTO_SURVIVAL_SECONDS;
+        motoCrashBannerTimer = 90;
+        oncomingCars.splice(i, 1);
+        continue;
       }
 
       if (car.x < -140) {
@@ -1995,6 +2369,10 @@ function updateWorld() {
     nearbyHint.classList.remove("hidden");
     nearbyHint.textContent =
       lang === "es" ? "[E] Ir a casa de Steysy →" : "[E] Go to Steysy's house →";
+  } else if (scene.type === "steysy-farewell" && player.x > 820) {
+    nearbyHint.classList.remove("hidden");
+    nearbyHint.textContent =
+      lang === "es" ? "[E] Ir a La Villa de Kiko →" : "[E] Go to Kiko's Villa →";
   } else {
     nearbyHint.classList.add("hidden");
   }
@@ -2011,6 +2389,8 @@ function renderWorld() {
   else if (scene.type === "steysy-arrival") drawSteysyArrivalScene();
   else if (scene.type === "river-day") drawRiverDayScene();
   else if (scene.type === "moto-run") drawMotoRunScene();
+  else if (scene.type === "steysy-farewell") drawSteysyFarewellScene();
+  else if (scene.type === "kiko-villa") drawKikoVillaScene();
   else drawRandomDayScene();
 
   if (scene.type === "river-day" && !riverDayState.introDone) {
@@ -2073,6 +2453,11 @@ function renderWorld() {
       storyFlags.carryingSuitcase && (scene.type === "building" || scene.type === "crossing");
     drawPerson(player, lang === "es" ? "Tú" : "You", false, true, showSuitcaseInHand);
   }
+
+  if (scene.type === "steysy-farewell" && farewellState.noteOpen) {
+    drawFarewellBlackScreen();
+    nearbyHint.classList.add("hidden");
+  }
 }
 
 function gameLoop() {
@@ -2082,6 +2467,14 @@ function gameLoop() {
 }
 
 /* ================= EVENTOS ================= */
+canvas.addEventListener("click", () => {
+  const scene = scenes[currentSceneIdx];
+  if (scene && scene.type === "steysy-farewell" && farewellState.noteOpen) {
+    farewellState.noteOpen = false;
+    goToKikoVilla();
+  }
+});
+
 btnEs.addEventListener("click", () => {
   lang = "es";
   applyLanguage();
@@ -2098,7 +2491,10 @@ btnGameLang.addEventListener("click", () => {
 });
 
 btnStartMain.addEventListener("click", () => enterGame(0));
-btnStartSide.addEventListener("click", () => enterGame(8));
+btnStartSide.addEventListener("click", () => {
+  const sideIdx = scenes.findIndex((s) => s.type === "random-day");
+  enterGame(sideIdx !== -1 ? sideIdx : scenes.length - 1);
+});
 btnBackMenu.addEventListener("click", returnToMenu);
 
 btnSwitchScene.addEventListener("click", () => {
@@ -2110,6 +2506,11 @@ btnNextLine.addEventListener("click", triggerInteract);
 btnCloseDlg.addEventListener("click", closeDialogue);
 
 btnActionExtra.addEventListener("click", () => {
+  const scene = scenes[currentSceneIdx];
+  if (scene && scene.type === "steysy-farewell") {
+    goToKikoVilla();
+    return;
+  }
   if (!activeDialogueNpc && riverDayState.unlockedActivities) {
     riverSplashTimer = 60;
     dlgText.textContent =
