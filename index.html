@@ -19,7 +19,7 @@
         />
       </svg>
 
-      <!-- Darlyng (Izquierda) -->
+      <!-- Izquierda (Portada) -->
       <div class="hero-char left-char" aria-hidden="true">
         <svg viewBox="0 0 180 240">
           <ellipse cx="90" cy="222" rx="44" ry="10" fill="rgba(0,0,0,0.35)" />
@@ -56,7 +56,7 @@
         <p id="ui-date" class="date-tag">7 DE SEPTIEMBRE – 25 DE NOVIEMBRE, 2026</p>
         <h1 id="ui-title" class="main-title">Nuestra Historia</h1>
         <p id="ui-desc" class="main-desc">
-          Desde el primer momento en que Darlyng vio a la chica más linda del mundo dentro del edificio en Santo Domingo, hasta cada kilómetro rumbo a Higüey.
+          Desde el encuentro en el edificio en Santo Domingo, cruzando la calle, jugando 0 Mata 0 en la RAV4 blanca, el parador y la llegada a casa de Steysy.
         </p>
 
         <div class="start-actions">
@@ -81,7 +81,7 @@
         </svg>
       </div>
 
-      <!-- Nammigris (Derecha) -->
+      <!-- Derecha (Portada) -->
       <div class="hero-char right-char" aria-hidden="true">
         <svg viewBox="0 0 180 240">
           <ellipse cx="90" cy="222" rx="42" ry="10" fill="rgba(0,0,0,0.35)" />
@@ -107,7 +107,7 @@
       </div>
       <div class="topbar-right">
         <button id="btn-game-lang" class="hud-btn" type="button">ES / EN</button>
-        <button id="btn-switch-scene" class="hud-btn accent" type="button">Siguiente escena</button>
+        <button id="btn-switch-scene" class="hud-btn accent" type="button">Siguiente escena →</button>
       </div>
     </header>
 
@@ -121,33 +121,54 @@
       <div id="photo-modal" class="overlay-modal hidden">
         <div class="photo-polaroid">
           <div class="polaroid-art">
-            <svg viewBox="0 0 320 190">
-              <rect width="320" height="190" fill="#1e293b" />
-              <rect x="0" y="145" width="320" height="45" fill="#334155" />
+            <svg viewBox="0 0 360 195">
+              <rect width="360" height="195" fill="#1e293b" />
+              <rect x="0" y="150" width="360" height="45" fill="#334155" />
+
               <!-- Maleta grande rosa arriba / blanca abajo -->
-              <rect x="34" y="88" width="34" height="32" rx="4" fill="#f472b6" />
-              <rect x="34" y="120" width="34" height="34" rx="4" fill="#f8fafc" />
-              <rect x="45" y="74" width="12" height="14" fill="none" stroke="#94a3b8" stroke-width="2.5" />
+              <rect x="16" y="96" width="24" height="27" rx="3" fill="#f472b6" />
+              <rect x="16" y="123" width="24" height="27" rx="3" fill="#f8fafc" />
+              <rect x="23" y="85" width="10" height="11" fill="none" stroke="#94a3b8" stroke-width="2" />
+
               <!-- Maleta pequeña negra -->
-              <rect x="76" y="114" width="24" height="40" rx="4" fill="#18181b" />
-              <rect x="83" y="102" width="10" height="12" fill="none" stroke="#94a3b8" stroke-width="2" />
-              <!-- Darlyng -->
-              <rect x="122" y="96" width="32" height="58" rx="8" fill="#181c26" />
-              <circle cx="138" cy="76" r="18" fill="#d59868" />
-              <path d="M120 73 C120 55 156 55 156 73 Z" fill="#171413" />
-              <!-- Nammigris con su mochila -->
-              <rect x="192" y="96" width="14" height="34" rx="5" fill="#be185d" />
-              <rect x="166" y="98" width="30" height="56" rx="8" fill="#24324d" />
-              <circle cx="181" cy="78" r="17" fill="#ffe2ce" />
-              <path d="M163 75 C163 56 199 56 199 75 L202 124 L194 124 L194 82 L168 82 L168 124 L160 124 Z" fill="#e5be53" />
-              <!-- Corazón -->
-              <text x="160" y="42" text-anchor="middle" fill="#facc15" font-size="18">♥ 7 Sep 2026 ♥</text>
+              <rect x="44" y="118" width="17" height="32" rx="3" fill="#0f172a" />
+              <rect x="49" y="109" width="7" height="9" fill="none" stroke="#94a3b8" stroke-width="1.8" />
+
+              <!-- 1. Tú (izquierda del todo) -->
+              <rect x="74" y="98" width="26" height="52" rx="7" fill="#181c26" />
+              <circle cx="87" cy="80" r="14" fill="#d59868" />
+              <path d="M73 78 C73 63 101 63 101 78 Z" fill="#171413" />
+
+              <!-- 2. A tu lado -->
+              <rect x="114" y="98" width="26" height="52" rx="7" fill="#2b3a55" />
+              <circle cx="127" cy="80" r="14" fill="#c98b5b" />
+              <path d="M113 78 C113 63 141 63 141 78 Z" fill="#231914" />
+
+              <!-- 3. Madre (al lado de Namegris) -->
+              <rect x="156" y="98" width="26" height="52" rx="7" fill="#253149" />
+              <circle cx="169" cy="80" r="14" fill="#c98b5b" />
+              <path d="M155 78 C155 62 183 62 183 78 Z" fill="#5c3822" />
+
+              <!-- 4. Namegris (con mochila NEGRA en la espalda) -->
+              <rect x="220" y="98" width="11" height="28" rx="4" fill="#090d16" />
+              <rect x="196" y="100" width="26" height="50" rx="7" fill="#24324d" />
+              <circle cx="209" cy="81" r="14" fill="#ffe2ce" />
+              <path d="M195 79 C195 63 223 63 223 79 L225 122 L218 122 L218 84 L200 84 L200 122 L193 122 Z" fill="#e5be53" />
+
+              <!-- 5. Padre (al otro lado, a la derecha) -->
+              <rect x="252" y="96" width="28" height="54" rx="7" fill="#1f2937" />
+              <circle cx="266" cy="78" r="15" fill="#c98b5b" />
+              <path d="M251 76 C251 60 281 60 281 76 Z" fill="#171413" />
+
+              <text x="180" y="34" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="700">
+                ♥ 7 Sep 2026 · Foto con una empleada ♥
+              </text>
             </svg>
           </div>
           <p id="photo-caption" class="polaroid-caption">
-            Nuestra primera foto juntos con sus maletas: la grande rosa y blanca, la negra pequeña y su mochila.
+            La tomó una empleada de allá: tú a la izquierda del todo, a tu lado, tu madre al lado de Namegris, y tu padre al otro lado, con sus maletas y su mochila negra.
           </p>
-          <button id="btn-close-photo" class="dlg-next-btn" type="button">Guardar recuerdo y tomar maleta</button>
+          <button id="btn-close-photo" class="dlg-next-btn" type="button">Guardar foto y tomar maleta</button>
         </div>
       </div>
 
@@ -155,10 +176,10 @@
       <div id="ttt-modal" class="overlay-modal hidden">
         <div class="ttt-card">
           <div class="ttt-header">
-            <strong id="ttt-title">Teléfono de Darlyng · 0 Mata 0</strong>
+            <strong id="ttt-title">Teléfono · 0 Mata 0</strong>
             <button id="btn-close-ttt" class="dlg-close" type="button">✕</button>
           </div>
-          <p id="ttt-status" class="ttt-status">Tu turno (X) contra Nammigris (O)</p>
+          <p id="ttt-status" class="ttt-status">Tu turno (X) contra Namegris (O)</p>
           <div id="ttt-board" class="ttt-board"></div>
           <div class="ttt-actions">
             <button id="btn-ttt-reset" class="hud-btn" type="button">Nueva partida</button>

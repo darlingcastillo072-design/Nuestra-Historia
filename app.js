@@ -4,13 +4,10 @@ let currentSceneIdx = 0;
 let activeDialogueNpc = null;
 let activeDialogueStep = 0;
 
-// Progreso de la historia del 7 de septiembre
+// Progreso de la historia principal
 const storyFlags = {
-  sawNammi: false,
   photoTaken: false,
-  carryingSuitcase: false,
-  crossedStreet: false,
-  playedPhoneGame: false
+  carryingSuitcase: false
 };
 
 /* ================= TEXTOS DE INTERFAZ ================= */
@@ -18,7 +15,7 @@ const uiStrings = {
   es: {
     date: "7 DE SEPTIEMBRE – 25 DE NOVIEMBRE, 2026",
     title: "Nuestra Historia",
-    desc: "Desde el primer momento en que Darlyng vio a la chica más linda del mundo dentro del edificio en Santo Domingo, hasta cada kilómetro rumbo a Higüey.",
+    desc: "Desde el encuentro en el edificio en Santo Domingo, cruzando la calle, jugando 0 Mata 0 en la RAV4 blanca, el parador y la llegada a casa de Steysy.",
     startMain: "Iniciar Nuestra Historia",
     startSide: "Historias Aparte / Días Randoms",
     backMenu: "← Menú",
@@ -26,16 +23,15 @@ const uiStrings = {
     interact: "Interactuar",
     continueBtn: "Continuar",
     closeBtn: "Cerrar",
-    takePhotoBtn: "📸 Tomar foto con maletas",
+    takePhotoBtn: "📸 Foto con la empleada",
     openPhoneBtn: "📱 Jugar 0 Mata 0",
-    nextChapterBtn: "Iniciar lo próximo (Higüey) →",
     tip: "WASD / Flechas para moverte · E para interactuar",
     noOneNear: "Camina cerca de alguien o de la salida a la derecha para interactuar."
   },
   en: {
     date: "SEPTEMBER 7 – NOVEMBER 25, 2026",
     title: "Our Story",
-    desc: "From the very first moment Darlyng saw the prettiest girl in the world inside the building in Santo Domingo, to every mile toward Higüey.",
+    desc: "From meeting inside the building in Santo Domingo, crossing the street, playing Tic-Tac-Toe in the white RAV4, the parador, and arriving at Steysy's house.",
     startMain: "Start Our Story",
     startSide: "Side Stories / Random Days",
     backMenu: "← Menu",
@@ -43,66 +39,103 @@ const uiStrings = {
     interact: "Interact",
     continueBtn: "Continue",
     closeBtn: "Close",
-    takePhotoBtn: "📸 Take photo with luggage",
+    takePhotoBtn: "📸 Photo with employee",
     openPhoneBtn: "📱 Play Tic-Tac-Toe",
-    nextChapterBtn: "Start what's next (Higüey) →",
     tip: "WASD / Arrows to move · E to interact",
     noOneNear: "Walk closer to someone or the right exit to interact."
   }
 };
 
-/* ================= ESCENAS (6 ETAPAS JUGABLES) ================= */
+/* ================= ESCENAS (CRONOLOGÍA PRINCIPAL + HISTORIAS APARTE) ================= */
 const scenes = [
   {
     id: "afs-building",
     title: {
-      es: "1. Santo Domingo · Dentro del edificio AFS",
-      en: "1. Santo Domingo · Inside AFS Building"
+      es: "1. Santo Domingo · Edificio AFS (Tú, Madre, Padre, Iri y Namegris)",
+      en: "1. Santo Domingo · AFS Building (You, Mom, Dad, Iri & Namegris)"
     },
     type: "building",
     hasTraffic: false,
     npcs: [
       {
         id: "nammi-building",
-        name: { es: "Nammigris", en: "Nammigris" },
-        x: 520,
+        name: { es: "Namegris", en: "Namegris" },
+        x: 615,
         y: 392,
         skin: "#ffe2ce",
         hair: "#e5be53",
         shirt: "#24324d",
-        hasBackpack: true,
+        hasBlackBackpack: true,
         wantsToTalk: true,
         moodLabel: {
-          es: "Primera vez que nos vimos · Casi no sabía español",
-          en: "First time we met · Barely knew Spanish"
+          es: "No dice ni una sola palabra al llegar",
+          en: "Doesn't say a single word upon arrival"
         },
         dialogue: {
           es: [
-            "En ese momento Darlyng vio a la chica más linda del mundo. Allí estaba Nammigris con su mochila puesta, su maleta grande rosa arriba y blanca abajo, y su maleta pequeña negra.",
-            "Nammigris: «Hola... eh...» (Sonríe con timidez; todavía no sabía hablar español y se comunicaban con gestos y palabras sueltas). Ahora tómense la foto de recuerdo y lleva su maleta hacia la derecha."
+            "En ese momento viste a la chica más linda del mundo, con su mochila negra puesta, su maleta grande rosa arriba y blanca abajo, y su maleta pequeña negra.",
+            "(Namegris no dice ni una sola palabra; está ahí tranquila mientras todos los acompañan. Tómense la foto con una empleada de allá y lleva su maleta hacia la salida)."
           ],
           en: [
-            "In that moment Darlyng saw the prettiest girl in the world. There stood Nammigris wearing her backpack, with her large pink-top & white-bottom suitcase and her small black suitcase.",
-            "Nammigris: 'Hola... uh...' (She smiles shyly; she didn't know how to speak Spanish yet, so they communicated with gestures and single words). Now take a photo together and carry her suitcase to the right."
+            "In that moment you saw the prettiest girl in the world, wearing her black backpack, with her large pink-top & white-bottom suitcase and her small black suitcase.",
+            "(Namegris doesn't say a single word; she stays calm while everyone is there. Take the photo with an employee there and carry her suitcase toward the exit)."
           ]
         }
       },
       {
         id: "mom-building",
         name: { es: "Madre", en: "Mom" },
-        x: 340,
+        x: 455,
         y: 395,
         skin: "#c98b5b",
         hair: "#5c3822",
         shirt: "#253149",
         wantsToTalk: true,
-        moodLabel: { es: "Feliz por conocerla", en: "Happy to meet her" },
+        moodLabel: { es: "Presente desde el inicio", en: "Present from the start" },
         dialogue: {
           es: [
-            "¡Qué hermosa es! Tómense la foto aquí con sus maletas antes de salir a cruzar la calle hacia la RAV4 blanca."
+            "Aquí estamos todos juntos: tú, tu padre, Iri y yo. Vamos a tomarnos la foto y luego cruzamos hacia la RAV4 blanca."
           ],
           en: [
-            "She's so lovely! Take a photo here with her luggage before heading out to cross the street to the white RAV4."
+            "We're all here together: you, your dad, Iri, and me. Let's take the photo and then cross toward the white RAV4."
+          ]
+        }
+      },
+      {
+        id: "dad-building",
+        name: { es: "Padre", en: "Dad" },
+        x: 745,
+        y: 395,
+        skin: "#c98b5b",
+        hair: "#171413",
+        shirt: "#1f2937",
+        wantsToTalk: true,
+        moodLabel: { es: "Presente desde el inicio", en: "Present from the start" },
+        dialogue: {
+          es: [
+            "Estoy aquí con ustedes. Cuando salgamos, cruzamos con cuidado hacia la RAV4 blanca."
+          ],
+          en: [
+            "I'm right here with you all. When we head out, we'll cross carefully toward the white RAV4."
+          ]
+        }
+      },
+      {
+        id: "iri-building",
+        name: { es: "Iri", en: "Iri" },
+        x: 325,
+        y: 395,
+        skin: "#c98b5b",
+        hair: "#231914",
+        shirt: "#2b3a55",
+        wantsToTalk: true,
+        moodLabel: { es: "Presente desde el inicio", en: "Present from the start" },
+        dialogue: {
+          es: [
+            "¡Qué momento! Aquí estamos todos juntos desde el primer instante."
+          ],
+          en: [
+            "What a moment! Here we are all together from the very first instant."
           ]
         }
       }
@@ -111,8 +144,8 @@ const scenes = [
   {
     id: "cross-street",
     title: {
-      es: "2. Minijuego · Cruza hacia la RAV4 blanca",
-      en: "2. Minigame · Cross to the White RAV4"
+      es: "2. Cruzando la calle con Padre y Madre hacia la RAV4 blanca",
+      en: "2. Crossing with Dad & Mom toward the White RAV4"
     },
     type: "crossing",
     hasTraffic: true,
@@ -124,13 +157,13 @@ const scenes = [
         y: 192,
         isVehicle: true,
         wantsToTalk: true,
-        moodLabel: { es: "Lista para salir rumbo a Higüey", en: "Ready to head to Higüey" },
+        moodLabel: { es: "Esperándolos al otro lado", en: "Waiting across the street" },
         dialogue: {
           es: [
-            "¡Lograron cruzar el tapón de Santo Domingo con las maletas! Suban a la Toyota RAV4 blanca."
+            "Cruzaron la calle junto con tu padre y tu madre. Suban a la RAV4 blanca para seguir el camino."
           ],
           en: [
-            "You made it across the Santo Domingo traffic with the luggage! Hop into the white Toyota RAV4."
+            "You crossed the street together with your dad and mom. Get into the white RAV4 to continue the trip."
           ]
         }
       }
@@ -139,207 +172,177 @@ const scenes = [
   {
     id: "inside-rav4",
     title: {
-      es: "3. En ruta · Dentro de la RAV4 blanca",
-      en: "3. On the Road · Inside the White RAV4"
+      es: "3. Dentro de la RAV4 blanca · 0 Mata 0 en el teléfono",
+      en: "3. Inside the White RAV4 · Tic-Tac-Toe on the Phone"
     },
     type: "car-interior",
     hasTraffic: false,
     npcs: [
       {
         id: "nammi-car",
-        name: { es: "Nammigris", en: "Nammigris" },
+        name: { es: "Namegris", en: "Namegris" },
         x: 560,
         y: 375,
         skin: "#ffe2ce",
         hair: "#e5be53",
         shirt: "#24324d",
+        hasBlackBackpack: true,
         wantsToTalk: true,
-        moodLabel: { es: "Jugando en el teléfono en el viaje", en: "Playing on the phone during the ride" },
+        moodLabel: { es: "En el viaje dentro de la RAV4", en: "On the ride inside the RAV4" },
         dialogue: {
           es: [
-            "Como todavía no hablábamos mucho español en ese primer viaje, sacaste tu teléfono para jugar juntos «0 Mata 0» mientras tu madre manejaba la RAV4."
+            "Dentro de la RAV4 blanca juegan en tu teléfono 0 Mata 0 mientras avanzan hacia el parador."
           ],
           en: [
-            "Since we still didn't speak much Spanish on that first ride, you pulled out your phone to play Tic-Tac-Toe together while your mom drove the RAV4."
+            "Inside the white RAV4 you play Tic-Tac-Toe on your phone while heading toward the parador."
           ]
         }
-      },
-      {
-        id: "dad-car",
-        name: { es: "Padre", en: "Dad" },
-        x: 340,
-        y: 375,
-        skin: "#c98b5b",
-        hair: "#171413",
-        shirt: "#1f2937",
-        wantsToTalk: false,
-        moodLabel: { es: "Pendiente a la carretera", en: "Watching the highway" },
-        refusal: {
-          es: "Tu padre va atento a la carretera mirando hacia adelante y prefiere no hablar ahora mismo.",
-          en: "Your dad is focused on the highway ahead and prefers not to talk right now."
-        },
-        dialogue: { es: ["..."], en: ["..."] }
       }
     ]
   },
   {
     id: "parador",
     title: {
-      es: "4. Parada en el camino · Comiendo en el Parador",
-      en: "4. Road Stop · Eating at the Parador"
+      es: "4. El Parador · Al final Iri no habla nada",
+      en: "4. The Parador · In the End Iri Doesn't Speak"
     },
     type: "parador",
     hasTraffic: false,
     npcs: [
       {
         id: "nammi-parador",
-        name: { es: "Nammigris", en: "Nammigris" },
+        name: { es: "Namegris", en: "Namegris" },
         x: 565,
         y: 388,
         skin: "#ffe2ce",
         hair: "#e5be53",
         shirt: "#24324d",
+        hasBlackBackpack: true,
         wantsToTalk: true,
-        moodLabel: { es: "Probando comida dominicana", en: "Trying Dominican food" },
+        moodLabel: { es: "En el parador", en: "At the parador" },
         dialogue: {
           es: [
-            "Nammigris señala el plato con una sonrisa: «Rico... muy bueno». Poco a poco iba aprendiendo sus primeras palabras en español mientras comíamos juntos."
+            "Llegamos al parador a comer y descansar un rato antes de seguir hasta la casa de Steysy."
           ],
           en: [
-            "Nammigris points at the plate with a smile: 'Rico... muy bueno.' Little by little she was learning her first Spanish words while we ate together."
+            "We arrived at the parador to eat and rest a bit before heading to Steysy's house."
           ]
         }
       },
       {
-        id: "mom-parador",
-        name: { es: "Madre", en: "Mom" },
+        id: "iri-parador",
+        name: { es: "Iri", en: "Iri" },
         x: 365,
         y: 390,
         skin: "#c98b5b",
-        hair: "#5c3822",
-        shirt: "#253149",
-        wantsToTalk: true,
-        moodLabel: { es: "En la mesa del parador", en: "At the parador table" },
-        dialogue: {
-          es: [
-            "Cuando terminemos de comer aquí en el parador, seguimos directo a dejarla en casa de Steysy."
-          ],
-          en: [
-            "Once we finish eating here at the parador, we'll head straight to drop her off at Steysy's house."
-          ]
-        }
+        hair: "#231914",
+        shirt: "#2b3a55",
+        wantsToTalk: false,
+        moodLabel: { es: "No habla nada en este punto", en: "Doesn't speak at all at this point" },
+        refusal: {
+          es: "Al final en este punto Iri no habla nada.",
+          en: "In the end at this point Iri doesn't speak at all."
+        },
+        dialogue: { es: [""], en: [""] }
       }
     ]
   },
   {
     id: "steysy-house",
     title: {
-      es: "5. Llegada · Casa de Steysy (Higüey)",
-      en: "5. Arrival · Steysy's House (Higüey)"
+      es: "5. Final del día · Casa de Steysy (Reciben Steysy, Esterling y Brailing)",
+      en: "5. End of the Day · Steysy's House (Steysy, Esterling & Brailing Welcome)"
     },
     type: "steysy-arrival",
     hasTraffic: false,
     npcs: [
       {
-        id: "nammi-steysy",
-        name: { es: "Nammigris", en: "Nammigris" },
-        x: 540,
-        y: 392,
-        skin: "#ffe2ce",
-        hair: "#e5be53",
-        shirt: "#24324d",
-        hasBackpack: true,
-        wantsToTalk: true,
-        moodLabel: { es: "Con sus maletas en casa de Steysy", en: "With her luggage at Steysy's house" },
-        dialogue: {
-          es: [
-            "Bajamos su maleta grande rosa y blanca, la negra pequeña y su mochila. La dejamos instalada en casa de Steysy... y ahí apenas comenzaba nuestra historia."
-          ],
-          en: [
-            "We unloaded her big pink-and-white suitcase, the small black one, and her backpack. We got her settled at Steysy's house... and our story was just beginning."
-          ]
-        }
-      },
-      {
-        id: "steysy-door",
+        id: "steysy-welcome",
         name: { es: "Steysy", en: "Steysy" },
-        x: 695,
+        x: 545,
         y: 392,
         skin: "#d49e76",
         hair: "#2c1f18",
         shirt: "#3b2336",
         wantsToTalk: true,
-        moodLabel: { es: "Recibiéndola en la casa", en: "Welcoming her at the house" },
+        moodLabel: { es: "Recibiendo en casa · Fin del día", en: "Welcoming at home · End of day" },
         dialogue: {
           es: [
-            "Aquí ya se queda instalada. ¡Ahora sí empieza todo lo que viene después en Higüey!"
+            "¡Llegaron! Aquí los recibimos Steysy, Esterling y Brailing en la casa. Así termina este día tan especial de nuestra historia."
           ],
           en: [
-            "She's all settled in here now. Everything that comes next in Higüey starts right here!"
+            "You made it! Steysy, Esterling, and Brailing are welcoming you here at the house. That wraps up this special day of our story."
+          ]
+        }
+      },
+      {
+        id: "esterling-welcome",
+        name: { es: "Esterling", en: "Esterling" },
+        x: 645,
+        y: 392,
+        skin: "#6e442b",
+        hair: "#1c1918",
+        shirt: "#1e222b",
+        wantsToTalk: true,
+        moodLabel: { es: "Recibiendo en casa", en: "Welcoming at home" },
+        dialogue: {
+          es: [
+            "Todo bien por aquí, los recibimos en casa de Steysy."
+          ],
+          en: [
+            "All good over here, welcoming you all at Steysy's house."
+          ]
+        }
+      },
+      {
+        id: "brailing-welcome",
+        name: { es: "Brailing", en: "Brailing" },
+        x: 745,
+        y: 392,
+        skin: "#b87a52",
+        hair: "#18181b",
+        shirt: "#283645",
+        wantsToTalk: true,
+        moodLabel: { es: "Recibiendo en casa", en: "Welcoming at home" },
+        dialogue: {
+          es: [
+            "¡Bienvenidos! Aquí estamos recibiendo a Namegris y a todos en casa de Steysy."
+          ],
+          en: [
+            "Welcome! Here we are welcoming Namegris and everyone at Steysy's house."
           ]
         }
       }
     ]
   },
   {
-    id: "higuey-next",
+    id: "side-randoms",
     title: {
-      es: "6. Lo Próximo · Tarde en Higüey, Camry 2010 y Wendy's",
-      en: "6. What's Next · Afternoon in Higüey, 2010 Camry & Wendy's"
+      es: "Historias Aparte / Días Randoms",
+      en: "Side Stories / Random Days"
     },
-    type: "higuey-camry",
+    type: "random-day",
     hasTraffic: false,
     npcs: [
       {
-        id: "nammi-higuey",
-        name: { es: "Nammigris", en: "Nammigris" },
-        x: 560,
+        id: "nammi-random",
+        name: { es: "Namegris", en: "Namegris" },
+        x: 520,
         y: 392,
         skin: "#ffe2ce",
         hair: "#e5be53",
         shirt: "#24324d",
+        hasBlackBackpack: true,
         wantsToTalk: true,
-        moodLabel: { es: "Ya habla mucho más español", en: "Speaks way more Spanish now" },
+        moodLabel: { es: "Historias aparte", en: "Side stories" },
         dialogue: {
           es: [
-            "¡Mira cuánto español aprendí desde aquel primer día en el edificio! ¿Vamos en el Camry 2010 de Óscar a Wendy's?"
+            "Espacio reservado para historias fuera de la cronología principal (como el cumpleaños en la villa de la familia de Kiko cuando digas la fecha y los detalles)."
           ],
           en: [
-            "Look how much Spanish I've learned since that first day in the building! Shall we take Óscar's 2010 Camry to Wendy's?"
+            "Space reserved for stories outside the main timeline (like the birthday at Kiko's family villa once you share the date and details)."
           ]
         }
-      },
-      {
-        id: "steysy-angry",
-        name: { es: "Steysy", en: "Steysy" },
-        x: 280,
-        y: 395,
-        skin: "#d49e76",
-        hair: "#2c1f18",
-        shirt: "#3b2336",
-        wantsToTalk: false,
-        moodLabel: { es: "No quiere hablar", en: "Doesn't want to talk" },
-        refusal: {
-          es: "Steysy está molesta y no quiere hablar contigo en este momento.",
-          en: "Steysy is upset and doesn't want to talk to you right now."
-        },
-        dialogue: { es: ["..."], en: ["..."] }
-      },
-      {
-        id: "esterling-angry",
-        name: { es: "Esterling", en: "Esterling" },
-        x: 355,
-        y: 398,
-        skin: "#6e442b",
-        hair: "#1c1918",
-        shirt: "#1e222b",
-        wantsToTalk: false,
-        moodLabel: { es: "No quiere hablar", en: "Doesn't want to talk" },
-        refusal: {
-          es: "Esterling se queda serio y tampoco quiere hablar ahora.",
-          en: "Esterling stays serious and doesn't want to talk either."
-        },
-        dialogue: { es: ["..."], en: ["..."] }
       }
     ]
   }
@@ -381,7 +384,7 @@ const btnCloseDlg = document.getElementById("btn-close-dlg");
 const btnNextLine = document.getElementById("btn-next-line");
 const btnActionExtra = document.getElementById("btn-action-extra");
 
-/* ================= JUGADOR (DARLYNG) Y CONTROLES ================= */
+/* ================= JUGADOR Y CONTROLES ================= */
 const player = {
   x: 150,
   y: 395,
@@ -436,7 +439,7 @@ function resetTttGame() {
   tttCells = Array(9).fill("");
   tttGameOver = false;
   tttStatusEl.textContent =
-    lang === "es" ? "Tu turno (X) contra Nammigris (O)" : "Your turn (X) vs Nammigris (O)";
+    lang === "es" ? "Tu turno (X) contra Namegris (O)" : "Your turn (X) vs Namegris (O)";
   renderTttBoard();
 }
 
@@ -456,11 +459,10 @@ function handleTttMove(idx) {
 
   if (result) {
     tttGameOver = true;
-    storyFlags.playedPhoneGame = true;
     if (result === "X") {
       tttStatusEl.textContent = lang === "es" ? "¡Ganaste esta ronda! 🎉" : "You won this round! 🎉";
     } else if (result === "O") {
-      tttStatusEl.textContent = lang === "es" ? "¡Nammigris ganó esta vez! 😄" : "Nammigris won this time! 😄";
+      tttStatusEl.textContent = lang === "es" ? "¡Namegris ganó esta vez! 😄" : "Namegris won this time! 😄";
     } else {
       tttStatusEl.textContent = lang === "es" ? "¡Empate en 0 Mata 0!" : "It's a tie!";
     }
@@ -504,13 +506,13 @@ function applyLanguage() {
 
   document.getElementById("photo-caption").textContent =
     lang === "es"
-      ? "Nuestra primera foto juntos con sus maletas: la grande rosa y blanca, la negra pequeña y su mochila."
-      : "Our first photo together with her luggage: the big pink-and-white one, the small black one, and her backpack.";
+      ? "La tomó una empleada de allá: tú a la izquierda del todo, a tu lado, tu madre al lado de Namegris, y tu padre al otro lado, con sus maletas y su mochila negra."
+      : "Taken by an employee there: you on the far left, beside you, your mom beside Namegris, and your dad on the other side, with her suitcases and black backpack.";
   btnClosePhoto.textContent =
-    lang === "es" ? "Guardar recuerdo y tomar maleta" : "Save memory & grab suitcase";
+    lang === "es" ? "Guardar foto y tomar maleta" : "Save photo & take suitcase";
 
   document.getElementById("ttt-title").textContent =
-    lang === "es" ? "Teléfono de Darlyng · 0 Mata 0" : "Darlyng's Phone · Tic-Tac-Toe";
+    lang === "es" ? "Teléfono · 0 Mata 0" : "Phone · Tic-Tac-Toe";
   btnTttReset.textContent = lang === "es" ? "Nueva partida" : "New game";
   btnTttDriveOn.textContent = lang === "es" ? "Llegar al Parador →" : "Arrive at Parador →";
 
@@ -534,7 +536,6 @@ function enterGame(sceneIdx) {
 
   const scene = scenes[currentSceneIdx];
   if (scene.type === "crossing") {
-    // Empieza abajo en la acera para cruzar la calle hacia arriba (RAV4 blanca)
     player.x = 220;
     player.y = 445;
     spawnTrafficCar();
@@ -594,17 +595,12 @@ function renderDialogueBox() {
   const lines = activeDialogueNpc.dialogue[lang];
   dlgText.textContent = lines[activeDialogueStep] || lines[0];
 
-  // Botones especiales según la escena
   if (activeDialogueNpc.id === "nammi-building") {
-    storyFlags.sawNammi = true;
     btnActionExtra.classList.remove("hidden");
     btnActionExtra.textContent = t.takePhotoBtn;
   } else if (activeDialogueNpc.id === "nammi-car") {
     btnActionExtra.classList.remove("hidden");
     btnActionExtra.textContent = t.openPhoneBtn;
-  } else if (activeDialogueNpc.id === "steysy-door" || activeDialogueNpc.id === "nammi-steysy") {
-    btnActionExtra.classList.remove("hidden");
-    btnActionExtra.textContent = t.nextChapterBtn;
   }
 
   btnNextLine.textContent = activeDialogueStep < lines.length - 1 ? t.continueBtn : t.closeBtn;
@@ -613,14 +609,14 @@ function renderDialogueBox() {
 function triggerInteract() {
   const scene = scenes[currentSceneIdx];
 
-  // Si estamos en el edificio y llegamos a la salida derecha después de verla
+  // Avanzar del edificio a cruzar la calle
   if (scene.type === "building" && player.x > 840 && dialogueCard.classList.contains("hidden")) {
     storyFlags.carryingSuitcase = true;
-    enterGame(1); // Pasa al minijuego de cruzar la calle
+    enterGame(1);
     return;
   }
 
-  // Si estamos en el parador y vamos a la derecha, pasamos a la casa de Steysy
+  // Avanzar del parador hacia la llegada a casa de Steysy
   if (scene.type === "parador" && player.x > 840 && dialogueCard.classList.contains("hidden")) {
     enterGame(4);
     return;
@@ -628,7 +624,7 @@ function triggerInteract() {
 
   if (!dialogueCard.classList.contains("hidden")) {
     if (activeDialogueNpc && activeDialogueNpc.id === "rav4-target") {
-      enterGame(2); // Entra a la RAV4 blanca
+      enterGame(2);
       return;
     }
     if (activeDialogueNpc && activeDialogueNpc.wantsToTalk) {
@@ -674,7 +670,6 @@ function drawLuggageSet(x, y, includeBig = true) {
     ctx.roundRect(x, y - 22, 26, 24, 4);
     ctx.fill();
 
-    // Asa
     ctx.strokeStyle = "#94a3b8";
     ctx.lineWidth = 2;
     ctx.strokeRect(x + 8, y - 54, 10, 10);
@@ -682,7 +677,7 @@ function drawLuggageSet(x, y, includeBig = true) {
 
   // Maleta pequeña negra
   const blackX = includeBig ? x + 31 : x;
-  ctx.fillStyle = "#18181b";
+  ctx.fillStyle = "#0f172a";
   ctx.beginPath();
   ctx.roundRect(blackX, y - 28, 19, 30, 4);
   ctx.fill();
@@ -696,30 +691,25 @@ function drawWhiteRav4(x, y, scale = 1) {
   ctx.translate(x, y);
   ctx.scale(scale, scale);
 
-  // Sombra
   ctx.fillStyle = "rgba(0,0,0,0.35)";
   ctx.beginPath();
   ctx.ellipse(90, 62, 88, 10, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Carrocería SUV blanca (Toyota RAV4)
   ctx.fillStyle = "#f8fafc";
   ctx.beginPath();
   ctx.roundRect(0, 16, 180, 40, 12);
   ctx.fill();
 
-  // Cabina SUV
   ctx.fillStyle = "#e2e8f0";
   ctx.beginPath();
   ctx.roundRect(22, -4, 126, 26, 10);
   ctx.fill();
 
-  // Ventanas polarizadas
   ctx.fillStyle = "#1e293b";
   ctx.fillRect(32, 1, 46, 16);
   ctx.fillRect(84, 1, 52, 16);
 
-  // Ruedas
   ctx.fillStyle = "#0f172a";
   ctx.beginPath();
   ctx.arc(38, 56, 16, 0, Math.PI * 2);
@@ -742,11 +732,9 @@ function drawWhiteRav4(x, y, scale = 1) {
 
 /* ================= DIBUJO DE ESCENARIOS ================= */
 function drawBuildingInterior() {
-  // Paredes interiores del edificio AFS
   ctx.fillStyle = "#1e2638";
   ctx.fillRect(0, 0, canvas.width, 355);
 
-  // Ventanales panorámicos con edificios de Santo Domingo afuera
   ctx.fillStyle = "#294166";
   ctx.fillRect(70, 45, 580, 210);
   ctx.fillStyle = "#162033";
@@ -755,7 +743,6 @@ function drawBuildingInterior() {
   ctx.fillRect(335, 95, 80, 160);
   ctx.fillRect(445, 70, 110, 185);
 
-  // Marcos de ventana
   ctx.strokeStyle = "#475569";
   ctx.lineWidth = 6;
   ctx.strokeRect(70, 45, 580, 210);
@@ -766,7 +753,6 @@ function drawBuildingInterior() {
   ctx.lineTo(455, 255);
   ctx.stroke();
 
-  // Letrero AFS International
   ctx.fillStyle = "#0f172a";
   ctx.fillRect(685, 75, 195, 54);
   ctx.strokeStyle = "#e2b857";
@@ -780,23 +766,19 @@ function drawBuildingInterior() {
   ctx.font = "600 11px system-ui, sans-serif";
   ctx.fillText("Santo Domingo", 782, 117);
 
-  // Puerta de salida a la derecha
   ctx.fillStyle = "#334155";
   ctx.fillRect(855, 165, 85, 190);
   ctx.fillStyle = "#fde68a";
   ctx.font = "700 12px system-ui, sans-serif";
   ctx.fillText(lang === "es" ? "SALIDA →" : "EXIT →", 897, 154);
 
-  // Piso interior
   ctx.fillStyle = "#2d3548";
   ctx.fillRect(0, 355, canvas.width, canvas.height - 355);
 
-  // Maletas junto a Nammigris (si Darlyng aún no las lleva)
-  drawLuggageSet(562, 430, !storyFlags.carryingSuitcase);
+  drawLuggageSet(645, 430, !storyFlags.carryingSuitcase);
 }
 
 function drawCrossingStreetScene() {
-  // Edificios al fondo
   ctx.fillStyle = "#182338";
   ctx.fillRect(0, 0, canvas.width, 165);
   ctx.fillStyle = "#22314d";
@@ -805,12 +787,10 @@ function drawCrossingStreetScene() {
   ctx.fillRect(360, 30, 130, 135);
   ctx.fillRect(520, 15, 150, 150);
 
-  // Acera superior (donde está parqueada la RAV4 blanca de Madre)
   ctx.fillStyle = "#475569";
   ctx.fillRect(0, 165, canvas.width, 75);
   drawWhiteRav4(710, 162, 0.95);
 
-  // Calle con tapón de vehículos
   ctx.fillStyle = "#1f242e";
   ctx.fillRect(0, 240, canvas.width, 135);
   ctx.strokeStyle = "#facc15";
@@ -822,13 +802,11 @@ function drawCrossingStreetScene() {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Paso peatonal
   ctx.fillStyle = "rgba(255,255,255,0.22)";
   for (let y = 248; y < 368; y += 22) {
     ctx.fillRect(755, y, 64, 11);
   }
 
-  // Carros del tapón cada 2s
   cars.forEach((c) => {
     ctx.fillStyle = c.color;
     ctx.beginPath();
@@ -842,20 +820,17 @@ function drawCrossingStreetScene() {
     ctx.fillRect(c.x, c.y + 7, 5, 7);
   });
 
-  // Acera inferior (punto de partida)
   ctx.fillStyle = "#3f4656";
   ctx.fillRect(0, 375, canvas.width, canvas.height - 375);
 }
 
 function drawRav4InteriorScene() {
-  // Paisaje de carretera pasando por la ventana de la RAV4
   const sky = ctx.createLinearGradient(0, 0, 0, 270);
   sky.addColorStop(0, "#1d3557");
   sky.addColorStop(1, "#457b9d");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, canvas.width, 270);
 
-  // Montañas / palmas en movimiento
   const shift = (Date.now() * 0.08) % 320;
   ctx.fillStyle = "#2d6a4f";
   for (let x = -320; x < canvas.width + 320; x += 320) {
@@ -864,14 +839,12 @@ function drawRav4InteriorScene() {
     ctx.fill();
   }
 
-  // Marco interior de la Toyota RAV4 blanca
   ctx.fillStyle = "#e2e8f0";
   ctx.fillRect(0, 0, canvas.width, 36);
   ctx.fillRect(0, 0, 44, canvas.height);
   ctx.fillRect(canvas.width - 44, 0, 44, canvas.height);
   ctx.fillRect(465, 0, 26, 270);
 
-  // Asientos interiores
   ctx.fillStyle = "#1e293b";
   ctx.fillRect(0, 270, canvas.width, canvas.height - 270);
   ctx.fillStyle = "#334155";
@@ -882,11 +855,9 @@ function drawRav4InteriorScene() {
 }
 
 function drawParadorScene() {
-  // Cielo de carretera
   ctx.fillStyle = "#2b3a55";
   ctx.fillRect(0, 0, canvas.width, 310);
 
-  // Estructura del Parador
   ctx.fillStyle = "#7c2d12";
   ctx.fillRect(180, 95, 580, 42);
   ctx.fillStyle = "#fef3c7";
@@ -894,19 +865,16 @@ function drawParadorScene() {
   ctx.fillStyle = "#9a3412";
   ctx.font = "800 20px system-ui, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("PARADOR · COMIDA EN RUTA", 470, 123);
+  ctx.fillText("PARADOR", 470, 123);
 
-  // RAV4 blanca estacionada afuera
   drawWhiteRav4(30, 265, 0.85);
 
-  // Suelo y mesa con platos
   ctx.fillStyle = "#3f3835";
   ctx.fillRect(0, 322, canvas.width, canvas.height - 322);
 
   ctx.fillStyle = "#92400e";
   ctx.fillRect(435, 385, 120, 14);
   ctx.fillRect(488, 399, 14, 42);
-  // Platos
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.ellipse(465, 382, 14, 5, 0, 0, Math.PI * 2);
@@ -915,72 +883,41 @@ function drawParadorScene() {
 }
 
 function drawSteysyArrivalScene() {
-  ctx.fillStyle = "#261c2c";
+  ctx.fillStyle = "#201a2c";
   ctx.fillRect(0, 0, canvas.width, 320);
 
-  // Casa de Steysy en Higüey
+  // Casa de Steysy
   ctx.fillStyle = "#475569";
-  ctx.fillRect(470, 125, 340, 205);
+  ctx.fillRect(485, 125, 340, 205);
   ctx.fillStyle = "#1e293b";
   ctx.beginPath();
-  ctx.moveTo(450, 125);
-  ctx.lineTo(640, 68);
-  ctx.lineTo(830, 125);
+  ctx.moveTo(465, 125);
+  ctx.lineTo(655, 68);
+  ctx.lineTo(845, 125);
   ctx.closePath();
   ctx.fill();
 
   ctx.fillStyle = "#fde68a";
   ctx.font = "700 13px system-ui, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("Casa de Steysy · Higüey", 640, 152);
+  ctx.fillText(lang === "es" ? "Casa de Steysy · Fin del día" : "Steysy's House · End of Day", 655, 152);
 
-  // RAV4 blanca estacionada
   drawWhiteRav4(45, 270, 0.9);
 
-  // Suelo y todas las maletas descargadas
   ctx.fillStyle = "#333842";
   ctx.fillRect(0, 330, canvas.width, canvas.height - 330);
-  drawLuggageSet(585, 430, true);
+  drawLuggageSet(420, 430, true);
 }
 
-function drawHigueyCamryScene() {
-  const sky = ctx.createLinearGradient(0, 0, 0, 280);
-  sky.addColorStop(0, "#2b1d2e");
-  sky.addColorStop(1, "#5c3842");
+function drawRandomDayScene() {
+  const sky = ctx.createLinearGradient(0, 0, 0, 320);
+  sky.addColorStop(0, "#182236");
+  sky.addColorStop(1, "#334155");
   ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, canvas.width, 280);
+  ctx.fillRect(0, 0, canvas.width, 320);
 
-  ctx.fillStyle = "#33292a";
-  ctx.fillRect(110, 140, 260, 190);
-  ctx.fillStyle = "#7c2d12";
-  ctx.beginPath();
-  ctx.moveTo(95, 140);
-  ctx.lineTo(240, 82);
-  ctx.lineTo(385, 140);
-  ctx.closePath();
-  ctx.fill();
-
-  // Camry 2010
-  ctx.fillStyle = "#94a3b8";
-  ctx.beginPath();
-  ctx.roundRect(680, 282, 195, 54, 14);
-  ctx.fill();
-  ctx.fillStyle = "#cbd5e1";
-  ctx.beginPath();
-  ctx.roundRect(712, 260, 125, 28, 10);
-  ctx.fill();
-  ctx.fillStyle = "#0f172a";
-  ctx.beginPath();
-  ctx.arc(722, 338, 17, 0, Math.PI * 2);
-  ctx.arc(834, 338, 17, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "700 12px system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("Camry 2010", 778, 312);
-
-  ctx.fillStyle = "#3a3234";
-  ctx.fillRect(0, 330, canvas.width, canvas.height - 330);
+  ctx.fillStyle = "#3f4656";
+  ctx.fillRect(0, 320, canvas.width, canvas.height - 320);
 }
 
 function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = false) {
@@ -993,41 +930,36 @@ function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = fa
     return;
   }
 
-  const { x, y, skin, hair, shirt, hasBackpack } = person;
+  const { x, y, skin, hair, shirt, hasBlackBackpack } = person;
 
-  // Sombra
   ctx.fillStyle = "rgba(0,0,0,0.36)";
   ctx.beginPath();
   ctx.ellipse(x, y + 42, 23, 7, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Mochila puesta en la espalda (Nammigris)
-  if (hasBackpack) {
-    ctx.fillStyle = "#be185d";
+  // Mochila NEGRA en la espalda de Namegris
+  if (hasBlackBackpack) {
+    ctx.fillStyle = "#090d16";
     ctx.beginPath();
     ctx.roundRect(x + 11, y - 2, 12, 28, 5);
     ctx.fill();
   }
 
-  // Cuerpo
   ctx.fillStyle = shirt;
   ctx.beginPath();
   ctx.roundRect(x - 16, y - 4, 32, 44, 9);
   ctx.fill();
 
-  // Cabeza
   ctx.fillStyle = skin;
   ctx.beginPath();
   ctx.arc(x, y - 20, 16, 0, Math.PI * 2);
   ctx.fill();
 
-  // Cabello
   ctx.fillStyle = hair;
   ctx.beginPath();
   ctx.arc(x, y - 24, 16, Math.PI, 0);
   ctx.fill();
 
-  // Si Darlyng lleva la maleta grande rosa/blanca
   if (carryingSuitcase) {
     ctx.fillStyle = "#f472b6";
     ctx.fillRect(x + 20, y + 6, 20, 17);
@@ -1063,13 +995,11 @@ function updateWorld() {
   player.x = Math.max(38, Math.min(canvas.width - 38, player.x));
 
   if (scene.type === "crossing") {
-    // Permite subir cruzando toda la calle hasta la acera de la RAV4 blanca
     player.y = Math.max(195, Math.min(canvas.height - 45, player.y));
   } else {
     player.y = Math.max(365, Math.min(canvas.height - 52, player.y));
   }
 
-  // Tráfico y colisión en el minijuego de cruzar la calle
   for (let i = cars.length - 1; i >= 0; i--) {
     const car = cars[i];
     const blockedAhead = cars.some(
@@ -1083,7 +1013,6 @@ function updateWorld() {
       const hitX = player.x + 14 > car.x && player.x - 14 < car.x + car.w;
       const hitY = player.y + 34 > car.y && player.y - 10 < car.y + car.h;
       if (hitX && hitY) {
-        // Vuelve a la acera inferior si un carro lo toca
         player.x = 220;
         player.y = 445;
       }
@@ -1094,7 +1023,6 @@ function updateWorld() {
     }
   }
 
-  // Pistas de cercanía
   const near = findNearestNpc();
   if (near) {
     nearbyHint.classList.remove("hidden");
@@ -1102,10 +1030,14 @@ function updateWorld() {
       lang === "es"
         ? `[E] Interactuar con ${near.name.es}`
         : `[E] Interact with ${near.name.en}`;
-  } else if ((scene.type === "building" || scene.type === "parador") && player.x > 820) {
+  } else if (scene.type === "building" && player.x > 820) {
     nearbyHint.classList.remove("hidden");
     nearbyHint.textContent =
-      lang === "es" ? "[E] Avanzar al siguiente tramo →" : "[E] Continue to next part →";
+      lang === "es" ? "[E] Salir a cruzar la calle →" : "[E] Go out to cross the street →";
+  } else if (scene.type === "parador" && player.x > 820) {
+    nearbyHint.classList.remove("hidden");
+    nearbyHint.textContent =
+      lang === "es" ? "[E] Ir a casa de Steysy →" : "[E] Go to Steysy's house →";
   } else {
     nearbyHint.classList.add("hidden");
   }
@@ -1120,25 +1052,36 @@ function renderWorld() {
   else if (scene.type === "car-interior") drawRav4InteriorScene();
   else if (scene.type === "parador") drawParadorScene();
   else if (scene.type === "steysy-arrival") drawSteysyArrivalScene();
-  else drawHigueyCamryScene();
+  else drawRandomDayScene();
 
   const near = findNearestNpc();
   scene.npcs.forEach((npc) => {
     drawPerson(npc, npc.name[lang], near && near.id === npc.id, npc.wantsToTalk, false);
   });
 
-  // En el cruce de calle Nammigris camina justo al lado de Darlyng
   if (scene.type === "crossing") {
     drawPerson(
       {
-        x: player.x - 34,
+        x: player.x - 36,
         y: player.y + 4,
-        skin: "#ffe2ce",
-        hair: "#e5be53",
-        shirt: "#24324d",
-        hasBackpack: true
+        skin: "#c98b5b",
+        hair: "#5c3822",
+        shirt: "#253149"
       },
-      "Nammigris",
+      lang === "es" ? "Madre" : "Mom",
+      false,
+      true,
+      false
+    );
+    drawPerson(
+      {
+        x: player.x + 36,
+        y: player.y + 4,
+        skin: "#c98b5b",
+        hair: "#171413",
+        shirt: "#1f2937"
+      },
+      lang === "es" ? "Padre" : "Dad",
       false,
       true,
       false
@@ -1147,7 +1090,7 @@ function renderWorld() {
 
   const showSuitcaseInHand =
     storyFlags.carryingSuitcase && (scene.type === "building" || scene.type === "crossing");
-  drawPerson(player, "Darlyng", false, true, showSuitcaseInHand);
+  drawPerson(player, lang === "es" ? "Tú" : "You", false, true, showSuitcaseInHand);
 }
 
 function gameLoop() {
@@ -1193,8 +1136,6 @@ btnActionExtra.addEventListener("click", () => {
     photoModal.classList.remove("hidden");
   } else if (activeDialogueNpc.id === "nammi-car") {
     openTttModal();
-  } else if (activeDialogueNpc.id === "steysy-door" || activeDialogueNpc.id === "nammi-steysy") {
-    enterGame(5);
   }
 });
 
@@ -1208,7 +1149,7 @@ btnCloseTtt.addEventListener("click", () => tttModal.classList.add("hidden"));
 btnTttReset.addEventListener("click", resetTttGame);
 btnTttDriveOn.addEventListener("click", () => {
   tttModal.classList.add("hidden");
-  enterGame(3); // Llega al Parador
+  enterGame(3);
 });
 
 window.addEventListener("keydown", (e) => {
