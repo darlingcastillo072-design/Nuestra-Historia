@@ -53,8 +53,8 @@ const scenes = [
   {
     id: "afs-building",
     title: {
-      es: "1. Santo Domingo · Edificio AFS (Tú, Madre, Padre y Nammigris)",
-      en: "1. Santo Domingo · AFS Building (You, Mom, Dad & Nammigris)"
+      es: "1. Santo Domingo · Edificio AFS (Tú, Nammigris, Madre y Padre)",
+      en: "1. Santo Domingo · AFS Building (You, Nammigris, Mom & Dad)"
     },
     type: "building",
     hasTraffic: false,
@@ -225,7 +225,7 @@ const scenes = [
       {
         id: "mom-parador",
         name: { es: "Madre", en: "Mom" },
-        x: 385,
+        x: 345,
         y: 390,
         skin: "#c98b5b",
         hair: "#5c3822",
@@ -240,14 +240,34 @@ const scenes = [
             "Let's eat here calmly and then head straight to Steysy's house."
           ]
         }
+      },
+      {
+        id: "dad-parador",
+        name: { es: "Padre", en: "Dad" },
+        x: 245,
+        y: 390,
+        skin: "#c98b5b",
+        hair: "#2c2520",
+        shirt: "#f8fafc",
+        shirtOutline: "#cbd5e1",
+        wantsToTalk: true,
+        moodLabel: { es: "Polo blanco · En el parador", en: "White polo · At the parador" },
+        dialogue: {
+          es: [
+            "Tomamos un respiro aquí en el parador y seguimos rumbo a casa de Steysy."
+          ],
+          en: [
+            "Taking a quick break here at the parador before heading to Steysy's house."
+          ]
+        }
       }
     ]
   },
   {
     id: "steysy-house",
     title: {
-      es: "5. Final del día · Casa de Steysy (Nammigris, Steysy, Esterling y Brailing)",
-      en: "5. End of the Day · Steysy's House (Nammigris, Steysy, Esterling & Brailing)"
+      es: "5. Final del día · Casa de Steysy (Nammigris, Padre, Steysy, Esterling y Brailing)",
+      en: "5. End of the Day · Steysy's House (Nammigris, Dad, Steysy, Esterling & Brailing)"
     },
     type: "steysy-arrival",
     hasTraffic: false,
@@ -255,7 +275,7 @@ const scenes = [
       {
         id: "nammi-steysy-end",
         name: { es: "Nammigris", en: "Nammigris" },
-        x: 455,
+        x: 475,
         y: 392,
         skin: "#ffe2ce",
         hair: "#e5be53",
@@ -264,15 +284,35 @@ const scenes = [
         wantsToTalk: false,
         moodLabel: { es: "No habla · Llegando al final del día", en: "Doesn't speak · Arriving at the end of the day" },
         refusal: {
-          es: "(Nammigris no habla; está aquí al cierre del día junto a Steysy, Esterling y Brailing).",
-          en: "(Nammigris doesn't speak; she's here at the end of the day alongside Steysy, Esterling, and Brailing)."
+          es: "(Nammigris no habla; está aquí al cierre del día junto a Steysy, tu padre, Esterling y Brailing).",
+          en: "(Nammigris doesn't speak; she's here at the end of the day alongside Steysy, your dad, Esterling, and Brailing)."
         },
         dialogue: { es: [""], en: [""] }
       },
       {
+        id: "dad-steysy-end",
+        name: { es: "Padre", en: "Dad" },
+        x: 550,
+        y: 395,
+        skin: "#c98b5b",
+        hair: "#2c2520",
+        shirt: "#f8fafc",
+        shirtOutline: "#cbd5e1",
+        wantsToTalk: true,
+        moodLabel: { es: "Polo blanco · Acompañando al final del día", en: "White polo · Accompanying at the end of the day" },
+        dialogue: {
+          es: [
+            "Llegamos todos bien a casa de Steysy para cerrar el día en familia."
+          ],
+          en: [
+            "We all arrived safely at Steysy's house to wrap up the day together."
+          ]
+        }
+      },
+      {
         id: "steysy-welcome",
         name: { es: "Steysy", en: "Steysy" },
-        x: 545,
+        x: 635,
         y: 392,
         skin: "#d49e76",
         hair: "#2c1f18",
@@ -293,7 +333,7 @@ const scenes = [
       {
         id: "esterling-welcome",
         name: { es: "Esterling", en: "Esterling" },
-        x: 650,
+        x: 725,
         y: 392,
         skin: "#6e442b",
         hair: "#1c1918",
@@ -312,14 +352,14 @@ const scenes = [
       {
         id: "brailing-welcome",
         name: { es: "Brailing", en: "Brailing" },
-        x: 745,
+        x: 810,
         y: 414,
         skin: "#5a3721",
         hair: "#18181b",
         shirt: "#283645",
         isChild: true,
-        paceMinX: 675,
-        paceMaxX: 835,
+        paceMinX: 775,
+        paceMaxX: 895,
         paceSpeed: 1.45,
         wantsToTalk: true,
         moodLabel: { es: "Niño de 7 años · Moviéndose de un lado a otro", en: "7-year-old boy · Pacing side to side" },
@@ -649,8 +689,8 @@ function applyLanguage() {
 
   document.getElementById("photo-caption").textContent =
     lang === "es"
-      ? "Esa fue nuestra primera foto, yo salí con los ojos raros pero tú sales perfecta.......... justo ahí, entre el flashazo de la empleada, tus maletas y tu mochila negra, empezó a quedarse guardado un recuerdo que nadie nos borra."
-      : "That was our very first photo—I came out looking funny-eyed, but you look perfect.......... right there, between the employee's camera flash, your suitcases, and your black backpack, a memory started staying with us that nobody can erase.";
+      ? "Esa fue nuestra primera foto. Al verte por primera vez sentí algo tan hermoso en el corazón; tú saliste perfecta y hermosa, aunque yo haya salido con los ojos raros."
+      : "That was our first photo. Seeing you for the first time made my heart feel something so beautiful; you looked perfect and lovely, even if I ended up with funny-looking eyes.";
   btnClosePhoto.textContent =
     lang === "es" ? "Guardar foto y tomar maleta" : "Save photo & take suitcase";
 
@@ -1014,18 +1054,16 @@ function drawParadorScene() {
   ctx.textAlign = "center";
   ctx.fillText("PARADOR", 470, 123);
 
-  drawWhiteRav4(30, 265, 0.85);
-
   ctx.fillStyle = "#3f3835";
   ctx.fillRect(0, 322, canvas.width, canvas.height - 322);
 
   ctx.fillStyle = "#92400e";
-  ctx.fillRect(435, 385, 120, 14);
-  ctx.fillRect(488, 399, 14, 42);
+  ctx.fillRect(415, 385, 120, 14);
+  ctx.fillRect(468, 399, 14, 42);
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.ellipse(465, 382, 14, 5, 0, 0, Math.PI * 2);
-  ctx.ellipse(525, 382, 14, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(445, 382, 14, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(505, 382, 14, 5, 0, 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -1034,12 +1072,12 @@ function drawSteysyArrivalScene() {
   ctx.fillRect(0, 0, canvas.width, 320);
 
   ctx.fillStyle = "#475569";
-  ctx.fillRect(485, 125, 340, 205);
+  ctx.fillRect(445, 125, 420, 205);
   ctx.fillStyle = "#1e293b";
   ctx.beginPath();
-  ctx.moveTo(465, 125);
+  ctx.moveTo(425, 125);
   ctx.lineTo(655, 68);
-  ctx.lineTo(845, 125);
+  ctx.lineTo(885, 125);
   ctx.closePath();
   ctx.fill();
 
@@ -1052,7 +1090,7 @@ function drawSteysyArrivalScene() {
 
   ctx.fillStyle = "#333842";
   ctx.fillRect(0, 330, canvas.width, canvas.height - 330);
-  drawLuggageSet(420, 430, true);
+  drawLuggageSet(395, 430, true);
 }
 
 function drawRandomDayScene() {
@@ -1088,7 +1126,6 @@ function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = fa
     ctx.ellipse(0, 14 + hop, 15, 4.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Cola
     ctx.strokeStyle = "#f59e0b";
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -1096,19 +1133,16 @@ function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = fa
     ctx.quadraticCurveTo(-22 * paceDir, -10, -18 * paceDir, -16);
     ctx.stroke();
 
-    // Cuerpo del gato
     ctx.fillStyle = "#f59e0b";
     ctx.beginPath();
     ctx.ellipse(0, 2, 13, 8, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Cabeza
     const headX = 10 * paceDir;
     ctx.beginPath();
     ctx.arc(headX, -5, 8.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Orejas
     ctx.beginPath();
     ctx.moveTo(headX - 6, -10);
     ctx.lineTo(headX - 4, -17);
@@ -1123,7 +1157,6 @@ function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = fa
     ctx.closePath();
     ctx.fill();
 
-    // Ojos
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
     ctx.arc(headX + 2.5 * paceDir, -5, 1.5, 0, Math.PI * 2);
