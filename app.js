@@ -6,7 +6,7 @@ const uiText = {
   es: {
     subtitle: "7 de septiembre – 25 de noviembre, 2026",
     title: "Nuestra Historia",
-    desc: "Una novela visual sobre el primer encuentro, los días compartidos en Higüey y cada recuerdo que marcó nuestro camino.",
+    desc: "Nuestros momentos favoritos, las risas en Higüey y cada pequeño detalle que convirtió días normales en recuerdos inolvidables.",
     startMain: "Iniciar Nuestra Historia",
     openSide: "Historias Aparte / Días Randoms",
     sidePanelTitle: "Historias Aparte",
@@ -26,7 +26,7 @@ const uiText = {
   en: {
     subtitle: "September 7 – November 25, 2026",
     title: "Our Story",
-    desc: "A visual novel about our first meeting, the days we shared in Higüey, and every memory that shaped our journey.",
+    desc: "Our favorite moments, the laughs in Higüey, and every little detail that turned ordinary days into unforgettable memories.",
     startMain: "Start Our Story",
     openSide: "Side Stories / Random Days",
     sidePanelTitle: "Side Stories",
@@ -608,7 +608,7 @@ const stories = {
   ]
 };
 
-/* ELEMENTOS DOM */
+/* ELEMENTOS DOM (con protección si alguno no existe en el HTML actual) */
 const startScreen = document.getElementById("start-screen");
 const vnWrapper = document.getElementById("vn-wrapper");
 const vnFrame = document.getElementById("vn-frame");
@@ -627,25 +627,38 @@ const nextBtn = document.getElementById("next-btn");
 const restartBtn = document.getElementById("restart-btn");
 const dialogueBox = document.getElementById("dialogue-box");
 
-/* CREAR SLOTS DE PERSONAJES EN ESCENA */
-const spriteSlots = {};
-Object.keys(charactersSVG).forEach((key) => {
-  const slot = document.createElement("div");
-  slot.className = "sprite-slot";
-  slot.id = `slot-${key}`;
-  slot.innerHTML = charactersSVG[key].svg;
-  castLayer.appendChild(slot);
-  spriteSlots[key] = slot;
+const heroWrapper = document.querySelector(".hero-wrapper");
+const appContainer = document.getElementById("app");
+const subtitleEl = document.getElementById("hero-subtitle");
+const dateRangeEl = document.querySelector(".date-range");
+const titleEl = document.querySelector(".main-title");
+const btnEs = document.getElementById("btn-es");
+const btnEn = document.getElementById("btn-en");
+const startBtn = document.getElementById("start-btn");
+const randomBtn = document.getElementById("random-btn");
 
-  const scheduleBlink = () => {
-    slot.classList.add("is-blinking");
-    setTimeout(() => slot.classList.remove("is-blinking"), 140);
-    setTimeout(scheduleBlink, 2300 + Math.random() * 2700);
-  };
-  setTimeout(scheduleBlink, 1400 + Math.random() * 1800);
-});
+/* CREAR SLOTS DE PERSONAJES EN ESCENA SOLO SI EXISTE castLayer */
+const spriteSlots = {};
+if (castLayer) {
+  Object.keys(charactersSVG).forEach((key) => {
+    const slot = document.createElement("div");
+    slot.className = "sprite-slot";
+    slot.id = `slot-${key}`;
+    slot.innerHTML = charactersSVG[key].svg;
+    castLayer.appendChild(slot);
+    spriteSlots[key] = slot;
+
+    const scheduleBlink = () => {
+      slot.classList.add("is-blinking");
+      setTimeout(() => slot.classList.remove("is-blinking"), 140);
+      setTimeout(scheduleBlink, 2300 + Math.random() * 2700);
+    };
+    setTimeout(scheduleBlink, 1400 + Math.random() * 1800);
+  });
+}
 
 function applyExpression(slot, expr) {
+  if (!slot) return;
   const mouth = slot.querySelector(".mouth-path");
   const browL = slot.querySelector(".brow-left");
   const browR = slot.querySelector(".brow-right");
@@ -676,43 +689,64 @@ function applyExpression(slot, expr) {
   }
 }
 
+function setTextIfExists(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
 function updateLanguageUI() {
   const t = uiText[currentLang];
   document.documentElement.lang = currentLang;
-  document.getElementById("start-subtitle").textContent = t.subtitle;
-  document.getElementById("start-title").textContent = t.title;
-  document.getElementById("start-desc").textContent = t.desc;
-  document.getElementById("btn-start-main").textContent = t.startMain;
-  document.getElementById("btn-open-side").textContent = t.openSide;
-  document.getElementById("side-panel-title").textContent = t.sidePanelTitle;
-  document.getElementById("r01-tag").textContent = t.r01Tag;
-  document.getElementById("r01-name").textContent = t.r01Name;
-  document.getElementById("r01-desc").textContent = t.r01Desc;
-  document.getElementById("r02-tag").textContent = t.r02Tag;
-  document.getElementById("r02-name").textContent = t.r02Name;
-  document.getElementById("r02-desc").textContent = t.r02Desc;
-  document.getElementById("btn-back-menu").textContent = t.menuBtn;
-  document.getElementById("control-hint").textContent = t.hint;
-  prevBtn.textContent = t.prev;
-  restartBtn.textContent = t.restart;
+
+  setTextIfExists("start-subtitle", t.subtitle);
+  setTextIfExists("start-title", t.title);
+  setTextIfExists("start-desc", t.desc);
+  setTextIfExists("btn-start-main", t.startMain);
+  setTextIfExists("btn-open-side", t.openSide);
+  setTextIfExists("side-panel-title", t.sidePanelTitle);
+  setTextIfExists("r01-tag", t.r01Tag);
+  setTextIfExists("r01-name", t.r01Name);
+  setTextIfExists("r01-desc", t.r01Desc);
+  setTextIfExists("r02-tag", t.r02Tag);
+  setTextIfExists("r02-name", t.r02Name);
+  setTextIfExists("r02-desc", t.r02Desc);
+  setTextIfExists("btn-back-menu", t.menuBtn);
+  setTextIfExists("control-hint", t.hint);
+
+  if (dateRangeEl) dateRangeEl.textContent = t.subtitle.toUpperCase();
+  if (titleEl) titleEl.textContent = t.title;
+  if (subtitleEl) subtitleEl.textContent = t.desc;
+  if (startBtn) startBtn.textContent = t.startMain;
+  if (randomBtn) randomBtn.textContent = t.openSide;
+
+  if (btnEs && btnEn) {
+    btnEs.classList.toggle("active", currentLang === "es");
+    btnEn.classList.toggle("active", currentLang === "en");
+  }
+
+  if (prevBtn) prevBtn.textContent = t.prev;
+  if (restartBtn) restartBtn.textContent = t.restart;
 
   document.querySelectorAll(".lang-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.lang === currentLang);
+    if (btn.dataset.lang) {
+      btn.classList.toggle("active", btn.dataset.lang === currentLang);
+    }
   });
 
-  if (!vnWrapper.classList.contains("hidden")) {
+  if (vnWrapper && !vnWrapper.classList.contains("hidden")) {
     renderLine(currentLineIndex, false);
   }
 }
 
 function renderLine(index, allowFlash = true) {
   const script = stories[activeStoryKey];
+  if (!script) return;
   const line = script[index];
   if (!line) return;
 
   const t = uiText[currentLang];
 
-  if (allowFlash && line.flash) {
+  if (allowFlash && line.flash && flashOverlay) {
     flashOverlay.classList.add("pop");
     setTimeout(() => flashOverlay.classList.remove("pop"), 220);
   }
@@ -721,25 +755,27 @@ function renderLine(index, allowFlash = true) {
     bg.classList.toggle("active", bg.classList.contains(line.bg));
   });
 
-  vnFrame.classList.toggle("memory-active", Boolean(line.memory));
-  chapterBadge.textContent = line.chapter[currentLang];
-  locationBadge.textContent = line.location[currentLang];
+  if (vnFrame) vnFrame.classList.toggle("memory-active", Boolean(line.memory));
+  if (chapterBadge) chapterBadge.textContent = line.chapter[currentLang];
+  if (locationBadge) locationBadge.textContent = line.location[currentLang];
 
-  if (line.prop) {
-    propCard.classList.remove("hidden");
-    propLabel.textContent = line.prop.label[currentLang];
-    propCaption.textContent = line.prop.caption[currentLang];
-  } else {
-    propCard.classList.add("hidden");
+  if (propCard) {
+    if (line.prop) {
+      propCard.classList.remove("hidden");
+      if (propLabel) propLabel.textContent = line.prop.label[currentLang];
+      if (propCaption) propCaption.textContent = line.prop.caption[currentLang];
+    } else {
+      propCard.classList.add("hidden");
+    }
   }
 
-  speakerName.textContent = line.speaker[currentLang];
-  lineCounter.textContent = `${index + 1} / ${script.length}`;
-  dialogueText.textContent = line.text[currentLang];
+  if (speakerName) speakerName.textContent = line.speaker[currentLang];
+  if (lineCounter) lineCounter.textContent = `${index + 1} / ${script.length}`;
+  if (dialogueText) dialogueText.textContent = line.text[currentLang];
 
   Object.keys(spriteSlots).forEach((key) => {
     const slot = spriteSlots[key];
-    const state = line.chars[key];
+    const state = line.chars ? line.chars[key] : null;
     slot.classList.remove("pos-center", "pos-far-left", "pos-mid-left", "pos-mid-right", "pos-far-right", "speaking");
 
     if (state) {
@@ -753,25 +789,100 @@ function renderLine(index, allowFlash = true) {
     }
   });
 
-  prevBtn.disabled = index === 0;
-  nextBtn.textContent = index === script.length - 1 ? t.finish : t.next;
+  if (prevBtn) prevBtn.disabled = index === 0;
+  if (nextBtn) nextBtn.textContent = index === script.length - 1 ? t.finish : t.next;
+}
+
+function renderStoryCard(storyKey, lineIdx = 0) {
+  if (!appContainer) return;
+  const script = stories[storyKey] || stories.main;
+  const safeIdx = Math.max(0, Math.min(lineIdx, script.length - 1));
+  currentLineIndex = safeIdx;
+  const line = script[safeIdx];
+
+  let readerBox = document.getElementById("vn-reader-box");
+  if (!readerBox) {
+    readerBox = document.createElement("div");
+    readerBox.id = "vn-reader-box";
+    readerBox.className = "story-card";
+    readerBox.style.margin = "20px auto 0";
+    appContainer.appendChild(readerBox);
+  }
+
+  if (heroWrapper) heroWrapper.style.display = "none";
+  readerBox.style.display = "block";
+
+  const charSvg =
+    line.activeChar && charactersSVG[line.activeChar]
+      ? `<div style="width:120px;margin:0 auto 10px;">${charactersSVG[line.activeChar].svg}</div>`
+      : "";
+
+  const isEs = currentLang === "es";
+  const prevLabel = isEs ? "Anterior" : "Previous";
+  const nextLabel = safeIdx < script.length - 1 ? (isEs ? "Siguiente" : "Next") : (isEs ? "Volver al inicio" : "Back to start");
+  const menuLabel = isEs ? "Menú" : "Menu";
+
+  readerBox.innerHTML = `
+    <p class="date-range">${line.chapter[currentLang]} · ${line.location[currentLang]}</p>
+    ${charSvg}
+    <h2 class="main-title" style="font-size:1.45rem;margin-bottom:8px;">${line.speaker[currentLang]}</h2>
+    <p class="subtitle" style="margin-bottom:22px;">${line.text[currentLang]}</p>
+    <p class="date-range" style="margin-bottom:16px;opacity:0.8;">${safeIdx + 1} / ${script.length}</p>
+    <div class="actions">
+      <button id="reader-prev" class="btn-secondary" type="button" ${safeIdx === 0 ? "disabled" : ""}>${prevLabel}</button>
+      <button id="reader-next" class="btn-primary" type="button">${nextLabel}</button>
+      <button id="reader-menu" class="btn-secondary" type="button">${menuLabel}</button>
+    </div>
+  `;
+
+  const rPrev = document.getElementById("reader-prev");
+  const rNext = document.getElementById("reader-next");
+  const rMenu = document.getElementById("reader-menu");
+
+  if (rPrev) {
+    rPrev.addEventListener("click", () => renderStoryCard(storyKey, safeIdx - 1));
+  }
+  if (rNext) {
+    rNext.addEventListener("click", () => {
+      if (safeIdx < script.length - 1) {
+        renderStoryCard(storyKey, safeIdx + 1);
+      } else {
+        backToMenu();
+      }
+    });
+  }
+  if (rMenu) {
+    rMenu.addEventListener("click", backToMenu);
+  }
 }
 
 function startStory(storyKey) {
-  activeStoryKey = storyKey;
+  activeStoryKey = stories[storyKey] ? storyKey : "main";
   currentLineIndex = 0;
-  startScreen.classList.add("hidden");
-  vnWrapper.classList.remove("hidden");
-  renderLine(0, true);
+
+  if (startScreen && vnWrapper) {
+    startScreen.classList.add("hidden");
+    vnWrapper.classList.remove("hidden");
+    renderLine(0, true);
+  } else {
+    renderStoryCard(activeStoryKey, 0);
+  }
 }
 
 function backToMenu() {
-  vnWrapper.classList.add("hidden");
-  startScreen.classList.remove("hidden");
+  const readerBox = document.getElementById("vn-reader-box");
+  if (readerBox) readerBox.style.display = "none";
+  if (heroWrapper) heroWrapper.style.display = "flex";
+
+  if (vnWrapper && startScreen) {
+    vnWrapper.classList.add("hidden");
+    startScreen.classList.remove("hidden");
+  }
 }
 
 function goNext() {
   const script = stories[activeStoryKey];
+  if (!script) return;
   if (currentLineIndex < script.length - 1) {
     currentLineIndex += 1;
     renderLine(currentLineIndex, true);
@@ -787,40 +898,84 @@ function goPrev() {
   }
 }
 
-/* EVENTOS */
+/* EVENTOS (todos protegidos con if) */
 document.querySelectorAll(".lang-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
-    currentLang = btn.dataset.lang;
+    if (btn.dataset.lang) {
+      currentLang = btn.dataset.lang;
+    } else if (btn.id === "btn-en") {
+      currentLang = "en";
+    } else {
+      currentLang = "es";
+    }
     updateLanguageUI();
   });
 });
 
-document.getElementById("btn-toggle-lang").addEventListener("click", () => {
-  currentLang = currentLang === "es" ? "en" : "es";
-  updateLanguageUI();
-});
+if (btnEs) {
+  btnEs.addEventListener("click", () => {
+    currentLang = "es";
+    updateLanguageUI();
+  });
+}
 
-document.getElementById("btn-start-main").addEventListener("click", () => startStory("main"));
+if (btnEn) {
+  btnEn.addEventListener("click", () => {
+    currentLang = "en";
+    updateLanguageUI();
+  });
+}
 
-document.getElementById("btn-open-side").addEventListener("click", () => {
-  document.getElementById("side-stories-panel").classList.toggle("hidden");
-});
+const toggleLangBtn = document.getElementById("btn-toggle-lang");
+if (toggleLangBtn) {
+  toggleLangBtn.addEventListener("click", () => {
+    currentLang = currentLang === "es" ? "en" : "es";
+    updateLanguageUI();
+  });
+}
+
+const startMainBtn = document.getElementById("btn-start-main");
+if (startMainBtn) {
+  startMainBtn.addEventListener("click", () => startStory("main"));
+}
+
+if (startBtn) {
+  startBtn.addEventListener("click", () => startStory("main"));
+}
+
+const openSideBtn = document.getElementById("btn-open-side");
+if (openSideBtn) {
+  openSideBtn.addEventListener("click", () => {
+    const panel = document.getElementById("side-stories-panel");
+    if (panel) panel.classList.toggle("hidden");
+  });
+}
+
+if (randomBtn) {
+  randomBtn.addEventListener("click", () => startStory("random01"));
+}
 
 document.querySelectorAll(".side-item[data-story]").forEach((btn) => {
   btn.addEventListener("click", () => startStory(btn.dataset.story));
 });
 
-document.getElementById("btn-back-menu").addEventListener("click", backToMenu);
-nextBtn.addEventListener("click", goNext);
-prevBtn.addEventListener("click", goPrev);
-restartBtn.addEventListener("click", () => {
-  currentLineIndex = 0;
-  renderLine(0, true);
-});
-dialogueBox.addEventListener("click", goNext);
+const backMenuBtn = document.getElementById("btn-back-menu");
+if (backMenuBtn) {
+  backMenuBtn.addEventListener("click", backToMenu);
+}
+
+if (nextBtn) nextBtn.addEventListener("click", goNext);
+if (prevBtn) prevBtn.addEventListener("click", goPrev);
+if (restartBtn) {
+  restartBtn.addEventListener("click", () => {
+    currentLineIndex = 0;
+    renderLine(0, true);
+  });
+}
+if (dialogueBox) dialogueBox.addEventListener("click", goNext);
 
 document.addEventListener("keydown", (e) => {
-  if (vnWrapper.classList.contains("hidden")) return;
+  if (!vnWrapper || vnWrapper.classList.contains("hidden")) return;
   if (e.code === "Space" || e.code === "ArrowRight") {
     e.preventDefault();
     goNext();
@@ -830,135 +985,4 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-updateLanguageUI();(function () {
-  const subtitleEl = document.getElementById("hero-subtitle");
-  const dateRangeEl = document.querySelector(".date-range");
-  const titleEl = document.querySelector(".main-title");
-  const btnEs = document.getElementById("btn-es");
-  const btnEn = document.getElementById("btn-en");
-  const startBtn = document.getElementById("start-btn");
-  const randomBtn = document.getElementById("random-btn");
-  const heroWrapper = document.querySelector(".hero-wrapper");
-  const appContainer = document.getElementById("app");
-
-  const texts = {
-    es: {
-      dateRange: "7 DE SEPTIEMBRE – 25 DE NOVIEMBRE, 2026",
-      title: "Nuestra Historia",
-      subtitle:
-        "Nuestros momentos favoritos, las risas en Higüey y cada pequeño detalle que convirtió días normales en recuerdos inolvidables.",
-      startBtn: "Iniciar Nuestra Historia",
-      randomBtn: "Historias Aparte / Días Randoms",
-      storyTitle: "Capítulo 1 — Donde todo empezó",
-      storyBody:
-        "Cada conversación, cada vuelta por Higüey y cada momento compartido quedó guardado aquí para revivirlo cuando queramos.",
-      randomTitle: "Historias Aparte / Días Randoms",
-      randomBody:
-        "Pequeñas anécdotas, detalles espontáneos y días que no estaban planeados pero terminaron siendo de los mejores.",
-      backBtn: "Volver al inicio"
-    },
-    en: {
-      dateRange: "SEPTEMBER 7 – NOVEMBER 25, 2026",
-      title: "Our Story",
-      subtitle:
-        "Our favorite moments, the laughs in Higüey, and every little detail that turned ordinary days into unforgettable memories.",
-      startBtn: "Start Our Story",
-      randomBtn: "Side Stories / Random Days",
-      storyTitle: "Chapter 1 — Where it all began",
-      storyBody:
-        "Every conversation, every ride around Higüey, and every shared moment is saved here to relive whenever we want.",
-      randomTitle: "Side Stories / Random Days",
-      randomBody:
-        "Little anecdotes, spontaneous details, and unplanned days that ended up being some of the best.",
-      backBtn: "Back to start"
-    }
-  };
-
-  let currentLang = "es";
-
-  function applyLanguage(lang) {
-    currentLang = lang === "en" ? "en" : "es";
-    const t = texts[currentLang];
-
-    if (btnEs && btnEn) {
-      btnEs.classList.toggle("active", currentLang === "es");
-      btnEn.classList.toggle("active", currentLang === "en");
-    }
-    if (dateRangeEl) dateRangeEl.textContent = t.dateRange;
-    if (titleEl) titleEl.textContent = t.title;
-    if (subtitleEl) subtitleEl.textContent = t.subtitle;
-    if (startBtn) startBtn.textContent = t.startBtn;
-    if (randomBtn) randomBtn.textContent = t.randomBtn;
-
-    if (typeof window.setLanguage === "function") {
-      try { window.setLanguage(currentLang); } catch (_) {}
-    }
-  }
-
-  function showScene(mode) {
-    if (mode === "story" && typeof window.startStory === "function") {
-      try {
-        window.startStory();
-        return;
-      } catch (_) {}
-    }
-    if (mode === "random" && typeof window.openRandomStories === "function") {
-      try {
-        window.openRandomStories();
-        return;
-      } catch (_) {}
-    }
-
-    if (!appContainer) return;
-    const t = texts[currentLang];
-    const heading = mode === "story" ? t.storyTitle : t.randomTitle;
-    const body = mode === "story" ? t.storyBody : t.randomBody;
-
-    let sceneBox = document.getElementById("vn-scene-box");
-    if (!sceneBox) {
-      sceneBox = document.createElement("div");
-      sceneBox.id = "vn-scene-box";
-      sceneBox.className = "story-card";
-      sceneBox.style.margin = "24px auto 0";
-      appContainer.appendChild(sceneBox);
-    }
-
-    if (heroWrapper) {
-      heroWrapper.style.display = "none";
-    }
-    sceneBox.style.display = "block";
-    sceneBox.innerHTML = `
-      <p class="date-range">${t.dateRange}</p>
-      <h2 class="main-title" style="font-size: 1.8rem;">${heading}</h2>
-      <p class="subtitle">${body}</p>
-      <div class="actions">
-        <button id="back-home-btn" class="btn-secondary" type="button">${t.backBtn}</button>
-      </div>
-    `;
-
-    const backBtn = document.getElementById("back-home-btn");
-    if (backBtn) {
-      backBtn.addEventListener("click", () => {
-        sceneBox.style.display = "none";
-        if (heroWrapper) {
-          heroWrapper.style.display = "flex";
-        }
-      });
-    }
-  }
-
-  if (btnEs) {
-    btnEs.addEventListener("click", () => applyLanguage("es"));
-  }
-  if (btnEn) {
-    btnEn.addEventListener("click", () => applyLanguage("en"));
-  }
-  if (startBtn) {
-    startBtn.addEventListener("click", () => showScene("story"));
-  }
-  if (randomBtn) {
-    randomBtn.addEventListener("click", () => showScene("random"));
-  }
-
-  applyLanguage("es");
-})();
+updateLanguageUI();
