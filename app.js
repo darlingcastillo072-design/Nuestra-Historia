@@ -25,7 +25,7 @@ let motoSurvivalTimer = MOTO_SURVIVAL_SECONDS;
 let motoLastTickTime = 0;
 let motoCrashBannerTimer = 0;
 
-// Estado de despedida en casa de Steysy y pantalla negra final para Nammigris
+// Estado de despedida en casa de Steysy y pantalla negra con corazones cayendo
 const farewellState = {
   talkedTo: {},
   noteShown: false,
@@ -34,6 +34,16 @@ const farewellState = {
 
 const FAREWELL_BLACK_SCREEN_TEXT =
   "Estoy en proceso mi hermosa Nammigris aun me falta muchas anecdotas para tenerlas presentes al menos en este juego, se que estamos pasando por una situacion y espero que seas fuerte te amo mucho por siempre, para siempre.";
+
+// Corazones rojos cayendo como nieve sobre la pantalla negra
+const fallingHearts = Array.from({ length: 48 }, (_, i) => ({
+  x: ((i * 97) % 940) + 10,
+  y: ((i * 53) % 520) - 520,
+  size: 8 + (i % 7) * 1.8,
+  speedY: 1.05 + (i % 5) * 0.35,
+  swayOffset: i * 0.75,
+  swaySpeed: 0.0018 + (i % 4) * 0.0004
+}));
 
 // Progreso de la historia principal
 const storyFlags = {
@@ -59,7 +69,7 @@ const uiStrings = {
     openC4Btn: "🟡 Jugar 4 en Raya",
     swimRiverBtn: "💦 Nadar en el río",
     rideMotosBtn: "🏍️ ¡Up! Vamos en moto",
-    goToKikoBtn: "🏡 Ir a la Villa de Kiko →",
+    openFinalNoteBtn: "♥ Ver mensaje en negro ♥",
     tip: "WASD / Flechas para moverte · E para interactuar",
     noOneNear: "Camina cerca de alguien para interactuar."
   },
@@ -79,7 +89,7 @@ const uiStrings = {
     openC4Btn: "🟡 Play Connect 4",
     swimRiverBtn: "💦 Swim in the river",
     rideMotosBtn: "🏍️ Up! Ride the bikes",
-    goToKikoBtn: "🏡 Go to Kiko's Villa →",
+    openFinalNoteBtn: "♥ Open black screen note ♥",
     tip: "WASD / Arrows to move · E to interact",
     noOneNear: "Walk closer to someone to interact."
   }
@@ -545,10 +555,10 @@ const scenes = [
     npcs: []
   },
   {
-    id: "steysy-farewell-kiko",
+    id: "steysy-farewell-note",
     title: {
-      es: "8. Llegando a casa de Steysy · Despedida de todos rumbo a la Villa de Kiko",
-      en: "8. Arriving at Steysy's House · Goodbye with Everyone Heading to Kiko's Villa"
+      es: "8. Casa de Steysy · Hablar con todos y pantalla negra para Nammigris",
+      en: "8. Steysy's House · Talk with Everyone & Black Screen for Nammigris"
     },
     type: "steysy-farewell",
     hasTraffic: false,
@@ -563,10 +573,10 @@ const scenes = [
         shirt: "#24324d",
         hasBlackBackpack: true,
         wantsToTalk: false,
-        moodLabel: { es: "No habla · Lista para ir a la Villa de Kiko", en: "Doesn't speak · Ready to head to Kiko's Villa" },
+        moodLabel: { es: "No habla · Contigo en casa de Steysy", en: "Doesn't speak · With you at Steysy's house" },
         refusal: {
-          es: "(Nammigris no habla; se despide con su sonrisa tranquila lista para seguir contigo hacia la Villa de Kiko).",
-          en: "(Nammigris doesn't speak; she says goodbye with a calm smile ready to head with you to Kiko's Villa)."
+          es: "(Nammigris no habla; está aquí contigo mientras hablas con todos en casa de Steysy).",
+          en: "(Nammigris doesn't speak; she's right here with you while you talk with everyone at Steysy's house)."
         },
         dialogue: { es: [""], en: [""] }
       },
@@ -579,10 +589,10 @@ const scenes = [
         hair: "#2c1f18",
         shirt: "#3b2336",
         wantsToTalk: true,
-        moodLabel: { es: "Despidiéndose en casa", en: "Saying goodbye at home" },
+        moodLabel: { es: "En casa de Steysy", en: "At Steysy's house" },
         dialogue: {
-          es: ["¡Qué bueno que llegaron bien después de esos 30 segundos esquivando en moto! Cuídense mucho y pásenla súper en la Villa de Kiko."],
-          en: ["So glad you made it after those 30 seconds dodging on the bikes! Take good care and have a great time at Kiko's Villa."]
+          es: ["¡Llegaron bien después de los 30 segundos esquivando en moto! Qué bueno tenerlos aquí en casa."],
+          en: ["You made it safe after the 30 seconds dodging on the bikes! So good having you here at home."]
         }
       },
       {
@@ -594,10 +604,10 @@ const scenes = [
         hair: "#1c1918",
         shirt: "#1e222b",
         wantsToTalk: true,
-        moodLabel: { es: "Despidiéndose", en: "Saying goodbye" },
+        moodLabel: { es: "En casa de Steysy", en: "At Steysy's house" },
         dialogue: {
-          es: ["¡Nos vemos, bro! Buena ruta para la Villa de Kiko, ahí seguimos en contacto."],
-          en: ["See you, bro! Safe ride to Kiko's Villa, we'll stay in touch."]
+          es: ["¡Duro el viaje de hoy, bro! Qué buen cierre en casa de Steysy."],
+          en: ["Solid trip today, bro! Great wrapping up at Steysy's house."]
         }
       },
       {
@@ -614,10 +624,10 @@ const scenes = [
         paceMaxX: 730,
         paceSpeed: 1.35,
         wantsToTalk: true,
-        moodLabel: { es: "7 años · Despidiéndose", en: "7 years old · Saying goodbye" },
+        moodLabel: { es: "7 años · En casa de Steysy", en: "7 years old · At Steysy's house" },
         dialogue: {
-          es: ["¡Adiós Darlyng, adiós! ¡Que les vaya bien en la Villa de Kiko!"],
-          en: ["Bye Darlyng, bye! Have fun at Kiko's Villa!"]
+          es: ["¡Darlyng, qué bacano fue lo de los motores!"],
+          en: ["Darlyng, the bikes part was so cool!"]
         }
       },
       {
@@ -629,10 +639,10 @@ const scenes = [
         hair: "#1e1b18",
         shirt: "#1f2937",
         wantsToTalk: true,
-        moodLabel: { es: "Despidiéndose", en: "Saying goodbye" },
+        moodLabel: { es: "En casa de Steysy", en: "At Steysy's house" },
         dialogue: {
-          es: ["¡Nos vemos ahorita! Dale suave para la Villa de Kiko."],
-          en: ["See you in a bit! Take it smooth to Kiko's Villa."]
+          es: ["¡Buena esa vuelta en moto, nos vemos!"],
+          en: ["Good ride on the bikes, catch you later!"]
         }
       },
       {
@@ -644,54 +654,11 @@ const scenes = [
         hair: "#231f1e",
         shirt: "#172554",
         wantsToTalk: true,
-        moodLabel: { es: "Despidiéndose", en: "Saying goodbye" },
+        moodLabel: { es: "En casa de Steysy", en: "At Steysy's house" },
         dialogue: {
-          es: ["¡Chequeamos! Buena vibra allá en la Villa de Kiko."],
-          en: ["Catch you later! Good vibes over at Kiko's Villa."]
+          es: ["¡Tremenda rodada hoy! Cualquier cosa estamos ahí."],
+          en: ["Awesome ride today! We're always around."]
         }
-      }
-    ]
-  },
-  {
-    id: "kiko-villa",
-    title: {
-      es: "9. La Villa de Kiko · Llegada después de despedirse en casa de Steysy",
-      en: "9. Kiko's Villa · Arriving After Saying Goodbye at Steysy's House"
-    },
-    type: "kiko-villa",
-    hasTraffic: false,
-    npcs: [
-      {
-        id: "kiko-host",
-        name: { es: "Kiko", en: "Kiko" },
-        x: 650,
-        y: 392,
-        skin: "#b07246",
-        hair: "#1f1b18",
-        shirt: "#0f766e",
-        wantsToTalk: true,
-        moodLabel: { es: "Recibiendo en La Villa de Kiko", en: "Welcoming at Kiko's Villa" },
-        dialogue: {
-          es: ["¡Bienvenidos a La Villa de Kiko! Qué bueno tenerlos por aquí después de la despedida en casa de Steysy."],
-          en: ["Welcome to Kiko's Villa! Great having you here after saying goodbye at Steysy's house."]
-        }
-      },
-      {
-        id: "nammi-kiko",
-        name: { es: "Nammigris", en: "Nammigris" },
-        x: 475,
-        y: 392,
-        skin: "#ffe2ce",
-        hair: "#e5be53",
-        shirt: "#24324d",
-        hasBlackBackpack: true,
-        wantsToTalk: false,
-        moodLabel: { es: "No habla · En La Villa de Kiko", en: "Doesn't speak · At Kiko's Villa" },
-        refusal: {
-          es: "(Nammigris no habla; está aquí contigo disfrutando de la llegada a La Villa de Kiko).",
-          en: "(Nammigris doesn't speak; she's right here with you enjoying arriving at Kiko's Villa)."
-        },
-        dialogue: { es: [""], en: [""] }
       }
     ]
   },
@@ -830,17 +797,45 @@ function goToSteysyFarewell() {
   if (idx !== -1) enterGame(idx);
 }
 
-function goToKikoVilla() {
-  const idx = scenes.findIndex((s) => s.type === "kiko-villa");
-  if (idx !== -1) enterGame(idx);
-}
-
-/* ================= DESPEDIDA EN CASA DE STEYSY Y PANTALLA NEGRA FINAL ================= */
+/* ================= DESPEDIDA EN CASA DE STEYSY Y PANTALLA NEGRA CON CORAZONES ================= */
 function checkAllFarewellTalked() {
   const scene = scenes.find((s) => s.type === "steysy-farewell");
   if (!scene) return false;
   const talkableIds = scene.npcs.filter((n) => n.wantsToTalk).map((n) => n.id);
   return talkableIds.every((id) => Boolean(farewellState.talkedTo[id]));
+}
+
+function drawRedHeart(cx, cy, size, swayAngle = 0) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(swayAngle);
+  const s = size / 16;
+  ctx.scale(s, s);
+
+  ctx.fillStyle = "#ef4444";
+  ctx.beginPath();
+  ctx.moveTo(0, 6);
+  ctx.bezierCurveTo(-14, -6, -16, -18, -6, -18);
+  ctx.bezierCurveTo(-1, -18, 0, -13, 0, -11);
+  ctx.bezierCurveTo(0, -13, 1, -18, 6, -18);
+  ctx.bezierCurveTo(16, -18, 14, -6, 0, 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function updateAndDrawFallingHearts() {
+  const now = Date.now();
+  for (const h of fallingHearts) {
+    h.y += h.speedY;
+    const swayX = Math.sin(now * h.swaySpeed + h.swayOffset) * 14;
+    const swayAngle = Math.sin(now * h.swaySpeed + h.swayOffset) * 0.25;
+    if (h.y > canvas.height + 24) {
+      h.y = -24;
+      h.x = 20 + ((h.x * 37 + now) % (canvas.width - 40));
+    }
+    drawRedHeart(h.x + swayX, h.y, h.size, swayAngle);
+  }
 }
 
 function drawWrappedText(text, x, y, maxWidth, lineHeight) {
@@ -868,6 +863,8 @@ function drawFarewellBlackScreen() {
   ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+  updateAndDrawFallingHearts();
+
   ctx.fillStyle = "#f8fafc";
   ctx.font = "600 18px system-ui, sans-serif";
   ctx.textAlign = "center";
@@ -879,12 +876,12 @@ function drawFarewellBlackScreen() {
     30
   );
 
-  ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.58)";
   ctx.font = "500 13px system-ui, sans-serif";
   ctx.fillText(
     lang === "es"
-      ? "Presiona [E] o haz clic para continuar a La Villa de Kiko →"
-      : "Press [E] or click to continue to Kiko's Villa →",
+      ? "Presiona [E] o haz clic para cerrar la pantalla negra"
+      : "Press [E] or click to close the black screen",
     canvas.width / 2,
     canvas.height - 36
   );
@@ -1250,7 +1247,7 @@ function renderDialogueBox() {
       btnActionExtra2.textContent = t.openC4Btn;
     } else if (scene && scene.type === "steysy-farewell") {
       btnActionExtra.classList.remove("hidden");
-      btnActionExtra.textContent = t.goToKikoBtn;
+      btnActionExtra.textContent = t.openFinalNoteBtn;
     }
     btnNextLine.textContent = t.closeBtn;
     return;
@@ -1276,7 +1273,7 @@ function renderDialogueBox() {
     btnActionExtra2.textContent = t.rideMotosBtn;
   } else if (scene && scene.type === "steysy-farewell") {
     btnActionExtra.classList.remove("hidden");
-    btnActionExtra.textContent = t.goToKikoBtn;
+    btnActionExtra.textContent = t.openFinalNoteBtn;
   }
 }
 
@@ -1289,7 +1286,6 @@ function triggerInteract() {
 
   if (scene.type === "steysy-farewell" && farewellState.noteOpen) {
     farewellState.noteOpen = false;
-    goToKikoVilla();
     return;
   }
 
@@ -1301,11 +1297,6 @@ function triggerInteract() {
 
   if (scene.type === "parador" && player.x > 840 && dialogueCard.classList.contains("hidden")) {
     enterGame(4);
-    return;
-  }
-
-  if (scene.type === "steysy-farewell" && player.x > 840 && dialogueCard.classList.contains("hidden")) {
-    goToKikoVilla();
     return;
   }
 
@@ -1364,7 +1355,7 @@ function triggerInteract() {
       btnActionExtra2.textContent = uiStrings[lang].rideMotosBtn;
     } else if (scene.type === "steysy-farewell") {
       btnActionExtra.classList.remove("hidden");
-      btnActionExtra.textContent = uiStrings[lang].goToKikoBtn;
+      btnActionExtra.textContent = uiStrings[lang].openFinalNoteBtn;
     }
     btnNextLine.textContent = uiStrings[lang].closeBtn;
     return;
@@ -1755,54 +1746,14 @@ function drawSteysyFarewellScene() {
   ctx.textAlign = "center";
   ctx.fillText(
     lang === "es"
-      ? "Casa de Steysy · Despedida rumbo a la Villa de Kiko (Salida →)"
-      : "Steysy's House · Goodbye toward Kiko's Villa (Exit →)",
+      ? "Casa de Steysy · Habla con todos para ver el mensaje final"
+      : "Steysy's House · Talk with everyone to see the final message",
     655,
     152
   );
 
   ctx.fillStyle = "#333842";
   ctx.fillRect(0, 330, canvas.width, canvas.height - 330);
-}
-
-function drawKikoVillaScene() {
-  const sky = ctx.createLinearGradient(0, 0, 0, 320);
-  sky.addColorStop(0, "#134e4a");
-  sky.addColorStop(1, "#1e293b");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, canvas.width, 320);
-
-  ctx.fillStyle = "#f1f5f9";
-  ctx.fillRect(520, 125, 310, 195);
-  ctx.fillStyle = "#0f766e";
-  ctx.beginPath();
-  ctx.moveTo(500, 125);
-  ctx.lineTo(675, 62);
-  ctx.lineTo(850, 125);
-  ctx.closePath();
-  ctx.fill();
-
-  [120, 225].forEach((tx) => {
-    ctx.fillStyle = "#78350f";
-    ctx.fillRect(tx, 175, 12, 145);
-    ctx.fillStyle = "#15803d";
-    ctx.beginPath();
-    ctx.ellipse(tx + 6, 172, 34, 10, -0.25, 0, Math.PI * 2);
-    ctx.ellipse(tx + 6, 172, 34, 10, 0.25, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  ctx.fillStyle = "#fde68a";
-  ctx.font = "800 15px system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText(
-    lang === "es" ? "LA VILLA DE KIKO" : "KIKO'S VILLA",
-    675,
-    152
-  );
-
-  ctx.fillStyle = "#2d3a3a";
-  ctx.fillRect(0, 320, canvas.width, canvas.height - 320);
 }
 
 function drawRiverDayScene() {
@@ -2369,10 +2320,6 @@ function updateWorld() {
     nearbyHint.classList.remove("hidden");
     nearbyHint.textContent =
       lang === "es" ? "[E] Ir a casa de Steysy →" : "[E] Go to Steysy's house →";
-  } else if (scene.type === "steysy-farewell" && player.x > 820) {
-    nearbyHint.classList.remove("hidden");
-    nearbyHint.textContent =
-      lang === "es" ? "[E] Ir a La Villa de Kiko →" : "[E] Go to Kiko's Villa →";
   } else {
     nearbyHint.classList.add("hidden");
   }
@@ -2390,7 +2337,6 @@ function renderWorld() {
   else if (scene.type === "river-day") drawRiverDayScene();
   else if (scene.type === "moto-run") drawMotoRunScene();
   else if (scene.type === "steysy-farewell") drawSteysyFarewellScene();
-  else if (scene.type === "kiko-villa") drawKikoVillaScene();
   else drawRandomDayScene();
 
   if (scene.type === "river-day" && !riverDayState.introDone) {
@@ -2471,7 +2417,6 @@ canvas.addEventListener("click", () => {
   const scene = scenes[currentSceneIdx];
   if (scene && scene.type === "steysy-farewell" && farewellState.noteOpen) {
     farewellState.noteOpen = false;
-    goToKikoVilla();
   }
 });
 
@@ -2508,7 +2453,9 @@ btnCloseDlg.addEventListener("click", closeDialogue);
 btnActionExtra.addEventListener("click", () => {
   const scene = scenes[currentSceneIdx];
   if (scene && scene.type === "steysy-farewell") {
-    goToKikoVilla();
+    closeDialogue();
+    farewellState.noteShown = true;
+    farewellState.noteOpen = true;
     return;
   }
   if (!activeDialogueNpc && riverDayState.unlockedActivities) {
