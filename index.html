@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuestra Historia / Our Story</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- PANTALLA DE INICIO -->
+  <main class="start-screen" id="start-screen">
+    <div class="start-card">
+      <div class="lang-switch-group" role="group" aria-label="Language selector">
+        <button class="lang-btn active" data-lang="es">Español</button>
+        <button class="lang-btn" data-lang="en">English</button>
+      </div>
+
+      <p class="eyebrow" id="start-subtitle">7 de septiembre – 25 de noviembre, 2026</p>
+      <h1 class="main-title" id="start-title">Nuestra Historia</h1>
+      <p class="start-desc" id="start-desc">
+        Una novela visual sobre el primer encuentro, los días compartidos en Higüey y cada recuerdo que marcó nuestro camino.
+      </p>
+
+      <div class="start-actions">
+        <button class="btn-gold" id="btn-start-main">Iniciar Nuestra Historia</button>
+        <button class="btn-outline" id="btn-open-side">Historias Aparte / Días Randoms</button>
+      </div>
+
+      <!-- PANEL DE HISTORIAS APARTE -->
+      <section class="side-stories-panel hidden" id="side-stories-panel">
+        <h2 class="side-title" id="side-panel-title">Historias Aparte</h2>
+        <div class="side-list">
+          <button class="side-item" data-story="random01">
+            <span class="side-tag" id="r01-tag">Día Random 01</span>
+            <strong id="r01-name">Tarde tranquila, el Camry 2010 y Wendy's</strong>
+            <small id="r01-desc">Después de la escuela, la visita de Steysy y Esterling, y una salida en paz.</small>
+          </button>
+          <div class="side-item locked">
+            <span class="side-tag" id="r02-tag">Día Random 02</span>
+            <strong id="r02-name">Próximamente...</strong>
+            <small id="r02-desc">Espacio reservado para el próximo recuerdo suelto.</small>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ESCENARIO PRINCIPAL DE LA NOVELA VISUAL -->
+  <section class="vn-wrapper hidden" id="vn-wrapper">
+    <div class="vn-frame" id="vn-frame">
+      <!-- Fondos -->
+      <div class="scene-bg bg-phone"></div>
+      <div class="scene-bg bg-santo-domingo"></div>
+      <div class="scene-bg bg-home-warm"></div>
+      <div class="scene-bg bg-wendys"></div>
+
+      <div class="memory-vignette"></div>
+      <div class="flash-overlay" id="flash-overlay"></div>
+
+      <!-- Barra superior -->
+      <header class="top-hud">
+        <div class="hud-left">
+          <button class="hud-btn" id="btn-back-menu">Menú</button>
+          <span class="badge" id="chapter-badge">Cap. 1 · 7 de septiembre, 2026</span>
+        </div>
+        <div class="hud-right">
+          <span class="badge" id="location-badge">Santana, Higüey</span>
+          <button class="hud-btn lang-toggle-ingame" id="btn-toggle-lang">ES / EN</button>
+        </div>
+      </header>
+
+      <!-- Detalle visual flotante (teléfono / objetos) -->
+      <aside class="prop-card hidden" id="prop-card">
+        <div class="prop-visual" id="prop-visual">
+          <span id="prop-label">Galería · Recuerdo</span>
+        </div>
+        <p class="prop-caption" id="prop-caption">Revisando fotos antiguas en el teléfono...</p>
+      </aside>
+
+      <!-- Capa de personajes SVG -->
+      <div class="cast-layer" id="cast-layer"></div>
+
+      <!-- Cuadro de diálogo inferior -->
+      <footer class="dialogue-box" id="dialogue-box">
+        <div class="speaker-row">
+          <span class="speaker-name" id="speaker-name">Tú</span>
+          <span class="line-counter" id="line-counter">1 / 1</span>
+        </div>
+        <div class="dialogue-text" id="dialogue-text"></div>
+        <div class="dialogue-footer">
+          <span class="hint" id="control-hint">Clic o Barra espaciadora para continuar</span>
+          <div class="vn-actions" onclick="event.stopPropagation()">
+            <button id="prev-btn">Anterior</button>
+            <button id="restart-btn">Reiniciar</button>
+            <button class="btn-gold small" id="next-btn">Siguiente</button>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
