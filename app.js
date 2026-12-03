@@ -5,6 +5,18 @@ let activeDialogueNpc = null;
 let activeDialogueStep = 0;
 let riverSplashTimer = 0;
 
+// Estado de la animación de llegada al río (13 de septiembre)
+const riverDayState = {
+  introStarted: false,
+  introDone: false,
+  introProgress: 0, // 0 -> 1
+  uncleAwayTimer: 0, // > 0 cuando hace "tun tun tun tun tun" y se va
+  uncleGone: false,
+  uncleReturned: false,
+  talkedTo: {},
+  unlockedActivities: false
+};
+
 // Progreso de la historia principal
 const storyFlags = {
   photoTaken: false,
@@ -16,7 +28,7 @@ const uiStrings = {
   es: {
     date: "7 DE SEPTIEMBRE – 25 DE NOVIEMBRE, 2026",
     title: "Nuestra Historia",
-    desc: "Desde el encuentro en el edificio en Santo Domingo, cruzando la calle, jugando 0 Mata 0 y 4 en Raya en la RAV4 blanca, el parador, la llegada a casa de Steysy y la salida al río y motores en familia.",
+    desc: "Desde el encuentro en el edificio en Santo Domingo, cruzando la calle, jugando 0 Mata 0 y 4 en Raya en la RAV4 blanca, el parador, la llegada a casa de Steysy y el día del río y motores en familia.",
     startMain: "Iniciar Nuestra Historia",
     startSide: "Historias Aparte / Días Randoms",
     backMenu: "← Menú",
@@ -28,13 +40,14 @@ const uiStrings = {
     openPhoneBtn: "📱 Jugar 0 Mata 0",
     openC4Btn: "🟡 Jugar 4 en Raya",
     swimRiverBtn: "💦 Nadar en el río",
+    rideMotosBtn: "🏍️ ¡Up! Vamos en moto",
     tip: "WASD / Flechas para moverte · E para interactuar",
-    noOneNear: "Camina cerca de alguien, de los motores o de la salida para interactuar."
+    noOneNear: "Camina cerca de alguien para interactuar."
   },
   en: {
     date: "SEPTEMBER 7 – NOVEMBER 25, 2026",
     title: "Our Story",
-    desc: "From meeting inside the building in Santo Domingo, crossing the street, playing Tic-Tac-Toe & Connect 4 in the white RAV4, the parador, arriving at Steysy's house, and the river & motorcycle family outing.",
+    desc: "From meeting inside the building in Santo Domingo, crossing the street, playing Tic-Tac-Toe & Connect 4 in the white RAV4, the parador, arriving at Steysy's house, and the river & motorcycle family day.",
     startMain: "Start Our Story",
     startSide: "Side Stories / Random Days",
     backMenu: "← Menu",
@@ -46,8 +59,9 @@ const uiStrings = {
     openPhoneBtn: "📱 Play Tic-Tac-Toe",
     openC4Btn: "🟡 Play Connect 4",
     swimRiverBtn: "💦 Swim in the river",
+    rideMotosBtn: "🏍️ Up! Ride the bikes",
     tip: "WASD / Arrows to move · E to interact",
-    noOneNear: "Walk closer to someone, the bikes, or the exit to interact."
+    noOneNear: "Walk closer to someone to interact."
   }
 };
 
@@ -326,6 +340,7 @@ const scenes = [
         hair: "#18181b",
         shirt: "#283645",
         isChild: true,
+        childScale: 0.72,
         paceMinX: 775,
         paceMaxX: 895,
         paceSpeed: 1.45,
@@ -339,128 +354,175 @@ const scenes = [
     ]
   },
   {
-    id: "river-motos-sept13",
+    id: "river-day-sept13",
     title: {
-      es: "6. 13 de septiembre de 2026 · Salida al río y motores en familia",
-      en: "6. September 13, 2026 · Family River Outing & Motorcycles"
+      es: "6. 13 de septiembre · Llegada al río, jipeta y motores en familia",
+      en: "6. September 13 · River Arrival, SUV & Family Bikes"
     },
-    type: "river-motos",
+    type: "river-day",
     hasTraffic: false,
     npcs: [
       {
-        id: "nammi-river",
-        name: { es: "Nammigris", en: "Nammigris" },
-        x: 430,
-        y: 382,
-        skin: "#ffe2ce",
-        hair: "#e5be53",
-        shirt: "#24324d",
-        hasBlackBackpack: true,
-        wantsToTalk: false,
-        moodLabel: { es: "No habla · En el río y los motores", en: "Doesn't speak · At the river & bikes" },
-        refusal: {
-          es: "(Nammigris no habla; disfruta tranquila del agua del río y de los motores junto a la familia y los amigos).",
-          en: "(Nammigris doesn't speak; she enjoys the river water and motorcycles peacefully alongside family and friends)."
-        },
-        dialogue: { es: [""], en: [""] }
-      },
-      {
-        id: "tio-chabe",
-        name: { es: "Tío Chabe", en: "Uncle Chabe" },
-        x: 245,
+        id: "tio-river",
+        name: { es: "Tío", en: "Uncle" },
+        x: 215,
         y: 392,
         skin: "#9c633b",
         hair: "#27272a",
         shirt: "#334155",
         wantsToTalk: true,
-        moodLabel: { es: "Familia en el río", en: "Family at the river" },
+        moodLabel: { es: "Dueño de la jipeta", en: "SUV driver" },
         dialogue: {
-          es: ["¡Qué buena tarde de río y motores en familia! El agua está fresca y el ambiente está nitidísimo."],
-          en: ["What a great afternoon of river and bikes with the family! The water is cool and the vibe is awesome."]
+          es: [
+            "Tun tun tun tun tun... Me voy un rato a buscar arena y regreso ahorita.",
+            "¡Vámonos pues, que ya terminamos por aquí!"
+          ],
+          en: [
+            "Tun tun tun tun tun... I'm heading out briefly to get sand and coming right back.",
+            "Let's go then, we're all set here!"
+          ]
         }
       },
       {
-        id: "tia-chabe",
-        name: { es: "Tía Chabe", en: "Aunt Chabe" },
-        x: 325,
+        id: "chabe-river",
+        name: { es: "Chabe", en: "Chabe" },
+        x: 300,
         y: 392,
         skin: "#a86c43",
         hair: "#1f1916",
         shirt: "#4c2a3c",
         wantsToTalk: true,
-        moodLabel: { es: "Familia en el río", en: "Family at the river" },
+        moodLabel: { es: "Esposa del tío · Se queda con ustedes", en: "Uncle's wife · Staying with you" },
         dialogue: {
-          es: ["Qué lindo verlos compartir así en el río con todos. Cuídense en el agua y en los motores."],
-          en: ["So nice seeing you all share this river day together. Stay safe in the water and on the bikes."]
+          es: ["Yo me quedo aquí con ustedes y con mi niño disfrutando del día."],
+          en: ["I'm staying right here with you and my little boy enjoying the day."]
         }
       },
       {
-        id: "hector-jr",
-        name: { es: "Héctor Junior", en: "Hector Junior" },
-        x: 525,
-        y: 396,
-        skin: "#b87a4e",
+        id: "junior-3yo",
+        name: { es: "Junior (3 años)", en: "Junior (3 yrs)" },
+        x: 365,
+        y: 420,
+        skin: "#8a5432",
         hair: "#18181b",
-        shirt: "#1e3a5f",
+        shirt: "#1d4ed8",
+        isChild: true,
+        childScale: 0.48,
+        wantsToTalk: false,
+        moodLabel: { es: "3 años · Muy pequeño, no habla", en: "3 years old · Too little, doesn't speak" },
+        refusal: {
+          es: "(Junior tiene solo 3 años y es más pequeño que Brailing; no habla todavía y mira todo tranquilo junto a Chabe).",
+          en: "(Junior is only 3 years old and smaller than Brailing; he doesn't speak yet and watches calmly next to Chabe)."
+        },
+        dialogue: { es: [""], en: [""] }
+      },
+      {
+        id: "nammi-iri-river",
+        name: { es: "Iri (Nammigris)", en: "Iri (Nammigris)" },
+        x: 455,
+        y: 390,
+        skin: "#ffe2ce",
+        hair: "#e5be53",
+        shirt: "#24324d",
+        hasBlackBackpack: true,
         wantsToTalk: true,
-        moodLabel: { es: "Primo · Río y motores", en: "Cousin · River & bikes" },
+        moodLabel: { es: "Entiende un poquito más español", en: "Understands a little more Spanish" },
         dialogue: {
-          es: ["¡Dale al agua y después damos otra vuelta en motor! Qué día tan duro."],
-          en: ["Jump in the water and then let's take another ride on the bikes! What an awesome day."]
+          es: ["Sí... entiendo un poquito. Vamos en moto, ¡qué chévere!"],
+          en: ["Yes... I understand a little. Let's go on the bikes, so cool!"]
         }
       },
       {
-        id: "brayling-river",
-        name: { es: "Brayling", en: "Brayling" },
-        x: 615,
-        y: 398,
-        skin: "#6b4228",
-        hair: "#18181b",
-        shirt: "#294235",
+        id: "steysy-river",
+        name: { es: "Steysy", en: "Steysy" },
+        x: 545,
+        y: 392,
+        skin: "#d49e76",
+        hair: "#2c1f18",
+        shirt: "#3b2336",
         wantsToTalk: true,
-        moodLabel: { es: "Primo · Río y motores", en: "Cousin · River & bikes" },
+        moodLabel: { es: "En el río", en: "At the river" },
         dialogue: {
-          es: ["¡El río está buenísimo para nadar y los motores suenan nítido por aquí!"],
-          en: ["The river is great for swimming and the bikes sound awesome out here!"]
+          es: ["¡Qué chévere haber adelantado a la jipeta en las motos! El río está buenísimo."],
+          en: ["So cool passing the SUV on the bikes! The river is awesome."]
         }
       },
       {
-        id: "chiquito-moto",
-        name: { es: "Chiquito", en: "Chiquito" },
+        id: "esterling-river",
+        name: { es: "Esterling", en: "Esterling" },
+        x: 635,
+        y: 392,
+        skin: "#6e442b",
+        hair: "#1c1918",
+        shirt: "#1e222b",
+        wantsToTalk: true,
+        moodLabel: { es: "En el río y los motores", en: "At the river & bikes" },
+        dialogue: {
+          es: ["¡Duro ese rebase en las motos! Después de un buen baño nos damos la vuelta en motor."],
+          en: ["Sick overtake on the bikes! After a good swim we'll take a ride on the bikes."]
+        }
+      },
+      {
+        id: "brailing-7yo",
+        name: { es: "Brailing (7 años)", en: "Brailing (7 yrs)" },
         x: 725,
+        y: 414,
+        skin: "#5a3721",
+        hair: "#18181b",
+        shirt: "#283645",
+        isChild: true,
+        childScale: 0.72,
+        paceMinX: 690,
+        paceMaxX: 775,
+        paceSpeed: 1.35,
+        wantsToTalk: true,
+        moodLabel: { es: "7 años · Sí habla", en: "7 years old · Can speak" },
+        dialogue: {
+          es: ["¡Mira el agua y los motores! ¡Yo quiero ver cuando corran duro!"],
+          en: ["Look at the water and the bikes! I wanna see you ride fast!"]
+        }
+      },
+      {
+        id: "chiquito-river",
+        name: { es: "Chiquito (Moto Negra)", en: "Chiquito (Black Bike)" },
+        x: 815,
         y: 394,
         skin: "#c48456",
         hair: "#1e1b18",
         shirt: "#1f2937",
-        hasMoto: true,
-        motoColor: "#ef4444",
-        motoLabel: "Kites 725",
         wantsToTalk: true,
-        moodLabel: { es: "Con su motor Kites 725", en: "With his Kites 725 bike" },
+        moodLabel: { es: "Moto negra", en: "Black bike" },
         dialogue: {
-          es: ["Aquí está la Kites 725 lista para el paseo después de un buen baño en el río."],
-          en: ["The Kites 725 is ready for the ride after a good swim in the river."]
+          es: ["¡Up! En la moto negra rebasamos la jipeta de una vez. Cuando quieras le damos al agua o a los motores."],
+          en: ["Up! On the black bike we passed the SUV right away. Whenever you're ready, let's hit the water or the bikes."]
         }
       },
       {
-        id: "ian-moto",
-        name: { es: "Ian", en: "Ian" },
-        x: 845,
+        id: "ian-river",
+        name: { es: "Ian (Moto Azul)", en: "Ian (Blue Bike)" },
+        x: 895,
         y: 394,
         skin: "#c98b5b",
         hair: "#231f1e",
         shirt: "#172554",
-        hasMoto: true,
-        motoColor: "#2563eb",
-        motoLabel: "X100 Azul",
         wantsToTalk: true,
-        moodLabel: { es: "Con su X100 azul", en: "With his blue X100 bike" },
+        moodLabel: { es: "Moto azul", en: "Blue bike" },
         dialogue: {
-          es: ["La X100 azul está encendida y lista. ¡Vamos a disfrutar este 13 de septiembre en familia!"],
-          en: ["The blue X100 is fired up and ready. Let's enjoy this September 13 with the family!"]
+          es: ["La moto azul está lista para correr por el camino cuando nos toque."],
+          en: ["The blue bike is ready to ride down the road when it's our turn."]
         }
       }
     ]
+  },
+  {
+    id: "moto-ride-run",
+    title: {
+      es: "7. ¡Up! Corriendo en moto — Moto verde (tú), negra (Chiquito) y azul (Ian)",
+      en: "7. Up! Riding Bikes — Green (you), Black (Chiquito) & Blue (Ian)"
+    },
+    type: "moto-run",
+    hasTraffic: false,
+    npcs: []
   },
   {
     id: "side-randoms",
@@ -759,6 +821,40 @@ function openC4Modal() {
   resetC4Game();
 }
 
+/* ================= LÓGICA DEL DÍA DEL RÍO (13 DE SEPTIEMBRE) ================= */
+function initRiverDayScene() {
+  riverDayState.introStarted = true;
+  riverDayState.introDone = false;
+  riverDayState.introProgress = 0;
+  riverDayState.uncleAwayTimer = 0;
+  riverDayState.uncleGone = false;
+  riverDayState.uncleReturned = false;
+  riverDayState.talkedTo = {};
+  riverDayState.unlockedActivities = false;
+
+  const scene = scenes.find((s) => s.type === "river-day");
+  if (scene) {
+    const uncle = scene.npcs.find((n) => n.id === "tio-river");
+    if (uncle) {
+      uncle.x = 215;
+      uncle.y = 392;
+      uncle.hidden = false;
+    }
+  }
+}
+
+function checkAllRiverTalked() {
+  const scene = scenes.find((s) => s.type === "river-day");
+  if (!scene) return false;
+  const talkableIds = scene.npcs.filter((n) => n.wantsToTalk).map((n) => n.id);
+  return talkableIds.every((id) => Boolean(riverDayState.talkedTo[id]));
+}
+
+function triggerUncleSandTrip() {
+  riverDayState.uncleAwayTimer = 180; // ~3 segundos haciendo "tun tun tun tun tun" y yéndose
+  riverDayState.uncleGone = true;
+}
+
 /* ================= IDIOMA Y NAVEGACIÓN ================= */
 function applyLanguage() {
   const t = uiStrings[lang];
@@ -817,6 +913,10 @@ function enterGame(sceneIdx) {
     player.x = 240;
     player.y = 445;
     spawnTrafficCar();
+  } else if (scene.type === "river-day") {
+    player.x = 150;
+    player.y = 395;
+    initRiverDayScene();
   } else {
     player.x = 150;
     player.y = 395;
@@ -840,6 +940,7 @@ function findNearestNpc() {
   let minDist = 88;
 
   for (const npc of scene.npcs) {
+    if (npc.hidden) continue;
     const d = Math.hypot(npc.x - player.x, npc.y - player.y);
     if (d < minDist) {
       minDist = d;
@@ -876,25 +977,38 @@ function renderDialogueBox() {
       btnActionExtra.textContent = t.openPhoneBtn;
       btnActionExtra2.classList.remove("hidden");
       btnActionExtra2.textContent = t.openC4Btn;
-    } else if (activeDialogueNpc.id === "nammi-river") {
-      btnActionExtra.classList.remove("hidden");
-      btnActionExtra.textContent = t.swimRiverBtn;
     }
     btnNextLine.textContent = t.closeBtn;
     return;
   }
 
   const lines = activeDialogueNpc.dialogue[lang];
-  dlgText.textContent = lines[activeDialogueStep] || lines[0];
-  if (activeDialogueNpc.id === "chiquito-moto" || activeDialogueNpc.id === "ian-moto") {
+  if (activeDialogueNpc.id === "tio-river") {
+    dlgText.textContent = riverDayState.uncleReturned
+      ? lang === "es"
+        ? "¡Vámonos pues, que ya terminamos por aquí!"
+        : "Let's go then, we're all set here!"
+      : lines[0];
+    btnNextLine.textContent = t.closeBtn;
+  } else {
+    dlgText.textContent = lines[activeDialogueStep] || lines[0];
+    btnNextLine.textContent = activeDialogueStep < lines.length - 1 ? t.continueBtn : t.closeBtn;
+  }
+
+  if (riverDayState.unlockedActivities) {
     btnActionExtra.classList.remove("hidden");
     btnActionExtra.textContent = t.swimRiverBtn;
+    btnActionExtra2.classList.remove("hidden");
+    btnActionExtra2.textContent = t.rideMotosBtn;
   }
-  btnNextLine.textContent = activeDialogueStep < lines.length - 1 ? t.continueBtn : t.closeBtn;
 }
 
 function triggerInteract() {
   const scene = scenes[currentSceneIdx];
+
+  if (scene.type === "river-day" && !riverDayState.introDone) {
+    return;
+  }
 
   if (scene.type === "building" && player.x > 840 && dialogueCard.classList.contains("hidden")) {
     storyFlags.carryingSuitcase = true;
@@ -914,12 +1028,24 @@ function triggerInteract() {
     }
     if (activeDialogueNpc && activeDialogueNpc.wantsToTalk) {
       const lines = activeDialogueNpc.dialogue[lang];
-      if (activeDialogueStep < lines.length - 1) {
+      if (activeDialogueStep < lines.length - 1 && activeDialogueNpc.id !== "tio-river") {
         activeDialogueStep += 1;
         renderDialogueBox();
         return;
       }
     }
+
+    if (activeDialogueNpc && activeDialogueNpc.id === "tio-river" && !riverDayState.uncleGone && !riverDayState.uncleReturned) {
+      triggerUncleSandTrip();
+    }
+
+    if (activeDialogueNpc && checkAllRiverTalked() && !riverDayState.unlockedActivities) {
+      riverDayState.unlockedActivities = true;
+      riverDayState.uncleReturned = true;
+      activeDialogueNpc.hidden = false;
+      activeDialogueNpc.x = 215;
+    }
+
     closeDialogue();
     return;
   }
@@ -933,9 +1059,11 @@ function triggerInteract() {
     dlgText.textContent = uiStrings[lang].noOneNear;
     btnActionExtra.classList.add("hidden");
     btnActionExtra2.classList.add("hidden");
-    if (scene.type === "river-motos") {
+    if (riverDayState.unlockedActivities) {
       btnActionExtra.classList.remove("hidden");
       btnActionExtra.textContent = uiStrings[lang].swimRiverBtn;
+      btnActionExtra2.classList.remove("hidden");
+      btnActionExtra2.textContent = uiStrings[lang].rideMotosBtn;
     }
     btnNextLine.textContent = uiStrings[lang].closeBtn;
     return;
@@ -943,11 +1071,12 @@ function triggerInteract() {
 
   activeDialogueNpc = npc;
   activeDialogueStep = 0;
+  riverDayState.talkedTo[npc.id] = true;
   dialogueCard.classList.remove("hidden");
   renderDialogueBox();
 }
 
-/* ================= DIBUJO DE MALETAS, MOTOS Y VEHÍCULOS ================= */
+/* ================= DIBUJO DE MALETAS, JIPETA, MOTOS Y VEHÍCULOS ================= */
 function drawLuggageSet(x, y, includeBig = true) {
   if (includeBig) {
     ctx.fillStyle = "#f472b6";
@@ -975,43 +1104,88 @@ function drawLuggageSet(x, y, includeBig = true) {
   ctx.strokeRect(blackX + 5, y - 36, 9, 8);
 }
 
-function drawMotorcycle(x, y, color, label) {
+function drawSmallSuv(x, y, scale = 1) {
   ctx.save();
   ctx.translate(x, y);
+  ctx.scale(scale, scale);
 
   ctx.fillStyle = "rgba(0,0,0,0.35)";
   ctx.beginPath();
-  ctx.ellipse(0, 26, 34, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(75, 52, 72, 9, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Ruedas
-  ctx.strokeStyle = "#0f172a";
-  ctx.lineWidth = 5;
+  ctx.fillStyle = "#cbd5e1";
   ctx.beginPath();
-  ctx.arc(-20, 16, 10, 0, Math.PI * 2);
-  ctx.arc(20, 16, 10, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Chasis y tanque
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.roundRect(-18, -2, 34, 12, 5);
+  ctx.roundRect(6, 14, 142, 34, 10);
   ctx.fill();
 
-  // Manillar y escape
-  ctx.strokeStyle = "#cbd5e1";
-  ctx.lineWidth = 2.5;
+  ctx.fillStyle = "#94a3b8";
   ctx.beginPath();
-  ctx.moveTo(8, -2);
-  ctx.lineTo(14, -13);
-  ctx.moveTo(-18, 8);
-  ctx.lineTo(-30, 6);
-  ctx.stroke();
+  ctx.roundRect(24, -4, 98, 22, 8);
+  ctx.fill();
+
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(32, 1, 36, 13);
+  ctx.fillRect(74, 1, 40, 13);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath();
+  ctx.arc(34, 48, 13, 0, Math.PI * 2);
+  ctx.arc(118, 48, 13, 0, Math.PI * 2);
+  ctx.fill();
 
   ctx.fillStyle = "#f8fafc";
   ctx.font = "700 10px system-ui, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(label, 0, -18);
+  ctx.fillText("JIPETA", 76, 34);
+
+  ctx.restore();
+}
+
+function drawMotoWithRider(x, y, bikeColor, riderShirt, riderHair, riderSkin, label, isChild = false) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (isChild) ctx.scale(0.75, 0.75);
+
+  ctx.fillStyle = "rgba(0,0,0,0.35)";
+  ctx.beginPath();
+  ctx.ellipse(0, 24, 30, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ruedas
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 4.5;
+  ctx.beginPath();
+  ctx.arc(-18, 15, 9, 0, Math.PI * 2);
+  ctx.arc(18, 15, 9, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Moto
+  ctx.fillStyle = bikeColor;
+  ctx.beginPath();
+  ctx.roundRect(-16, 1, 30, 10, 4);
+  ctx.fill();
+
+  // Conductor
+  ctx.fillStyle = riderShirt;
+  ctx.beginPath();
+  ctx.roundRect(-9, -18, 18, 21, 6);
+  ctx.fill();
+
+  ctx.fillStyle = riderSkin;
+  ctx.beginPath();
+  ctx.arc(1, -27, 10, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = riderHair;
+  ctx.beginPath();
+  ctx.arc(1, -30, 10, Math.PI, 0);
+  ctx.fill();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 11px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(label, 0, -43);
 
   ctx.restore();
 }
@@ -1236,34 +1410,23 @@ function drawSteysyArrivalScene() {
   drawLuggageSet(395, 430, true);
 }
 
-function drawRiverMotosScene() {
-  const sky = ctx.createLinearGradient(0, 0, 0, 170);
+function drawRiverDayScene() {
+  const sky = ctx.createLinearGradient(0, 0, 0, 175);
   sky.addColorStop(0, "#1e3a5f");
   sky.addColorStop(1, "#60a5fa");
   ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, canvas.width, 170);
+  ctx.fillRect(0, 0, canvas.width, 175);
 
-  // Vegetación de orilla
-  ctx.fillStyle = "#166534";
-  ctx.fillRect(0, 145, canvas.width, 45);
-  ctx.fillStyle = "#22c55e";
-  for (let x = 30; x < canvas.width; x += 95) {
-    ctx.beginPath();
-    ctx.arc(x, 142, 26, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Río azul con ondas animadas
-  const water = ctx.createLinearGradient(0, 185, 0, 335);
+  const water = ctx.createLinearGradient(0, 175, 0, 325);
   water.addColorStop(0, "#0284c7");
   water.addColorStop(1, "#0369a1");
   ctx.fillStyle = water;
-  ctx.fillRect(0, 185, canvas.width, 150);
+  ctx.fillRect(0, 175, canvas.width, 150);
 
   const waveOffset = (Date.now() * 0.04) % 80;
   ctx.strokeStyle = "rgba(224, 242, 254, 0.45)";
   ctx.lineWidth = 2;
-  for (let y = 205; y < 325; y += 28) {
+  for (let y = 195; y < 315; y += 26) {
     for (let x = -80; x < canvas.width + 80; x += 80) {
       ctx.beginPath();
       ctx.moveTo(x + waveOffset, y);
@@ -1272,14 +1435,40 @@ function drawRiverMotosScene() {
     }
   }
 
-  // Orilla y zona de motores
-  ctx.fillStyle = "#3f5e47";
-  ctx.fillRect(0, 335, canvas.width, canvas.height - 335);
-  ctx.fillStyle = "#4b5563";
-  ctx.fillRect(670, 345, 270, 170);
+  ctx.fillStyle = "#3b5e45";
+  ctx.fillRect(0, 325, canvas.width, canvas.height - 325);
 
-  drawMotorcycle(725, 435, "#ef4444", "Kites 725");
-  drawMotorcycle(845, 435, "#2563eb", "X100 Azul");
+  // Animación de llegada: jipeta y las 3 motos rebasando ¡up!
+  if (!riverDayState.introDone) {
+    const p = riverDayState.introProgress;
+    const suvX = 60 + p * 360;
+    const bikesX = 110 + p * 660;
+    const passLift = Math.sin(p * Math.PI) * 28;
+
+    drawSmallSuv(suvX, 345, 0.95);
+    drawMotoWithRider(bikesX, 336 - passLift, "#16a34a", "#181c26", "#4a3728", "#d59868", "Tú (Verde)");
+    drawMotoWithRider(bikesX - 58, 356 - passLift * 0.7, "#111827", "#1f2937", "#1e1b18", "#c48456", "Chiquito (Negra)");
+    drawMotoWithRider(bikesX - 116, 376 - passLift * 0.4, "#2563eb", "#172554", "#231f1e", "#c98b5b", "Ian (Azul)");
+
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "800 16px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      lang === "es"
+        ? "¡Up! Rebasando la jipeta rumbo al río..."
+        : "Up! Passing the SUV toward the river...",
+      canvas.width / 2,
+      95
+    );
+    return;
+  }
+
+  if (riverDayState.uncleAwayTimer > 0) {
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "800 18px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Tun tun tun tun tun...", 240, 315);
+  }
 
   if (riverSplashTimer > 0) {
     const r = ((60 - riverSplashTimer) % 24) + 12;
@@ -1289,6 +1478,44 @@ function drawRiverMotosScene() {
     ctx.ellipse(player.x, player.y + 38, r * 1.6, r * 0.55, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
+}
+
+function drawMotoRunScene() {
+  const sky = ctx.createLinearGradient(0, 0, 0, 235);
+  sky.addColorStop(0, "#0f172a");
+  sky.addColorStop(1, "#334155");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, canvas.width, 235);
+
+  const roadScroll = (Date.now() * 0.45) % 90;
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(0, 235, canvas.width, canvas.height - 235);
+
+  // Líneas del camino avanzando rápido
+  ctx.strokeStyle = "#facc15";
+  ctx.lineWidth = 4;
+  ctx.setLineDash([45, 45]);
+  ctx.lineDashOffset = -roadScroll;
+  ctx.beginPath();
+  ctx.moveTo(0, 355);
+  ctx.lineTo(canvas.width, 355);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  drawMotoWithRider(470, 325, "#16a34a", "#181c26", "#4a3728", "#d59868", lang === "es" ? "Tú · Verde" : "You · Green");
+  drawMotoWithRider(340, 385, "#111827", "#1f2937", "#1e1b18", "#c48456", "Chiquito · Negra");
+  drawMotoWithRider(220, 445, "#2563eb", "#172554", "#231f1e", "#c98b5b", "Ian · Azul");
+
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "800 17px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(
+    lang === "es"
+      ? "¡Up! El camino avanza mientras corren en moto"
+      : "Up! The road scrolls as you ride the bikes",
+    canvas.width / 2,
+    80
+  );
 }
 
 function drawRandomDayScene() {
@@ -1303,6 +1530,8 @@ function drawRandomDayScene() {
 }
 
 function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = false) {
+  if (person.hidden) return;
+
   if (person.isVehicle) {
     if (isHighlighted) {
       ctx.strokeStyle = "#facc15";
@@ -1375,8 +1604,8 @@ function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = fa
     return;
   }
 
-  const { x, y, skin, hair, shirt, shirtOutline, hasBlackBackpack, isChild } = person;
-  const scale = isChild ? 0.68 : 1;
+  const { x, y, skin, hair, shirt, shirtOutline, hasBlackBackpack, isChild, childScale } = person;
+  const scale = isChild ? childScale || 0.72 : 1;
 
   ctx.save();
   ctx.translate(x, y);
@@ -1432,7 +1661,7 @@ function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = fa
   ctx.fillStyle = "#ffffff";
   ctx.font = "700 13px system-ui, sans-serif";
   ctx.textAlign = "center";
-  const labelY = isChild ? y - 42 : y - 50;
+  const labelY = isChild ? y - 36 : y - 50;
   const badge = canTalk ? "" : " · (No habla)";
   ctx.fillText(`${label}${badge}`, x, labelY);
 }
@@ -1451,7 +1680,29 @@ function updateWorld() {
 
   const scene = scenes[currentSceneIdx];
 
+  if (scene.type === "river-day" && !riverDayState.introDone) {
+    riverDayState.introProgress += 0.008;
+    if (riverDayState.introProgress >= 1) {
+      riverDayState.introProgress = 1;
+      riverDayState.introDone = true;
+    }
+    nearbyHint.classList.add("hidden");
+    return;
+  }
+
+  if (scene.type === "river-day" && riverDayState.uncleAwayTimer > 0) {
+    riverDayState.uncleAwayTimer -= 1;
+    const uncle = scene.npcs.find((n) => n.id === "tio-river");
+    if (uncle) {
+      uncle.x -= 3.2;
+      if (uncle.x < -45 || riverDayState.uncleAwayTimer === 0) {
+        uncle.hidden = true;
+      }
+    }
+  }
+
   scene.npcs.forEach((npc) => {
+    if (npc.hidden) return;
     if (npc.paceMinX !== undefined && npc.paceMaxX !== undefined) {
       if (!npc.paceDir) npc.paceDir = 1;
       npc.x += (npc.paceSpeed || 1.4) * npc.paceDir;
@@ -1474,8 +1725,6 @@ function updateWorld() {
 
   if (scene.type === "crossing") {
     player.y = Math.max(195, Math.min(canvas.height - 45, player.y));
-  } else if (scene.type === "river-motos") {
-    player.y = Math.max(230, Math.min(canvas.height - 52, player.y));
   } else {
     player.y = Math.max(365, Math.min(canvas.height - 52, player.y));
   }
@@ -1532,13 +1781,20 @@ function renderWorld() {
   else if (scene.type === "car-interior") drawRav4InteriorScene();
   else if (scene.type === "parador") drawParadorScene();
   else if (scene.type === "steysy-arrival") drawSteysyArrivalScene();
-  else if (scene.type === "river-motos") drawRiverMotosScene();
+  else if (scene.type === "river-day") drawRiverDayScene();
+  else if (scene.type === "moto-run") drawMotoRunScene();
   else drawRandomDayScene();
 
-  const near = findNearestNpc();
-  scene.npcs.forEach((npc) => {
-    drawPerson(npc, npc.name[lang], near && near.id === npc.id, npc.wantsToTalk, false);
-  });
+  if (scene.type === "river-day" && !riverDayState.introDone) {
+    return;
+  }
+
+  if (scene.type !== "moto-run") {
+    const near = findNearestNpc();
+    scene.npcs.forEach((npc) => {
+      drawPerson(npc, npc.name[lang], near && near.id === npc.id, npc.wantsToTalk, false);
+    });
+  }
 
   if (scene.type === "crossing") {
     drawPerson(
@@ -1584,9 +1840,11 @@ function renderWorld() {
     );
   }
 
-  const showSuitcaseInHand =
-    storyFlags.carryingSuitcase && (scene.type === "building" || scene.type === "crossing");
-  drawPerson(player, lang === "es" ? "Tú" : "You", false, true, showSuitcaseInHand);
+  if (scene.type !== "moto-run") {
+    const showSuitcaseInHand =
+      storyFlags.carryingSuitcase && (scene.type === "building" || scene.type === "crossing");
+    drawPerson(player, lang === "es" ? "Tú" : "You", false, true, showSuitcaseInHand);
+  }
 }
 
 function gameLoop() {
@@ -1612,7 +1870,7 @@ btnGameLang.addEventListener("click", () => {
 });
 
 btnStartMain.addEventListener("click", () => enterGame(0));
-btnStartSide.addEventListener("click", () => enterGame(7));
+btnStartSide.addEventListener("click", () => enterGame(8));
 btnBackMenu.addEventListener("click", returnToMenu);
 
 btnSwitchScene.addEventListener("click", () => {
@@ -1624,12 +1882,12 @@ btnNextLine.addEventListener("click", triggerInteract);
 btnCloseDlg.addEventListener("click", closeDialogue);
 
 btnActionExtra.addEventListener("click", () => {
-  if (!activeDialogueNpc && scenes[currentSceneIdx]?.type === "river-motos") {
+  if (!activeDialogueNpc && riverDayState.unlockedActivities) {
     riverSplashTimer = 60;
     dlgText.textContent =
       lang === "es"
-        ? "¡Chapuzón en el río! Agua fresca con toda la familia antes de seguir en motor."
-        : "River splash! Cool water with the whole family before riding the bikes again.";
+        ? "¡Chapuzón en el río con todos! Ahora también pueden darle a ir en moto."
+        : "River splash with everyone! You can also hit ride bikes now.";
     return;
   }
   if (!activeDialogueNpc) return;
@@ -1640,16 +1898,12 @@ btnActionExtra.addEventListener("click", () => {
     photoModal.classList.remove("hidden");
   } else if (activeDialogueNpc.id === "nammi-car") {
     openTttModal();
-  } else if (
-    activeDialogueNpc.id === "nammi-river" ||
-    activeDialogueNpc.id === "chiquito-moto" ||
-    activeDialogueNpc.id === "ian-moto"
-  ) {
+  } else if (riverDayState.unlockedActivities) {
     riverSplashTimer = 60;
     dlgText.textContent =
       lang === "es"
-        ? "¡Compartiendo un buen baño en el río y motores en familia este 13 de septiembre!"
-        : "Sharing a great river swim and motorcycles with the family this September 13!";
+        ? "¡Nadando en el río en familia este 13 de septiembre!"
+        : "Swimming in the river with the family this September 13!";
   }
 });
 
@@ -1657,6 +1911,9 @@ btnActionExtra2.addEventListener("click", () => {
   if (!activeDialogueNpc) return;
   if (activeDialogueNpc.id === "nammi-car") {
     openC4Modal();
+  } else if (riverDayState.unlockedActivities) {
+    const runIdx = scenes.findIndex((s) => s.type === "moto-run");
+    if (runIdx !== -1) enterGame(runIdx);
   }
 });
 
