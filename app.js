@@ -830,4 +830,135 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-updateLanguageUI();
+updateLanguageUI();(function () {
+  const subtitleEl = document.getElementById("hero-subtitle");
+  const dateRangeEl = document.querySelector(".date-range");
+  const titleEl = document.querySelector(".main-title");
+  const btnEs = document.getElementById("btn-es");
+  const btnEn = document.getElementById("btn-en");
+  const startBtn = document.getElementById("start-btn");
+  const randomBtn = document.getElementById("random-btn");
+  const heroWrapper = document.querySelector(".hero-wrapper");
+  const appContainer = document.getElementById("app");
+
+  const texts = {
+    es: {
+      dateRange: "7 DE SEPTIEMBRE – 25 DE NOVIEMBRE, 2026",
+      title: "Nuestra Historia",
+      subtitle:
+        "Nuestros momentos favoritos, las risas en Higüey y cada pequeño detalle que convirtió días normales en recuerdos inolvidables.",
+      startBtn: "Iniciar Nuestra Historia",
+      randomBtn: "Historias Aparte / Días Randoms",
+      storyTitle: "Capítulo 1 — Donde todo empezó",
+      storyBody:
+        "Cada conversación, cada vuelta por Higüey y cada momento compartido quedó guardado aquí para revivirlo cuando queramos.",
+      randomTitle: "Historias Aparte / Días Randoms",
+      randomBody:
+        "Pequeñas anécdotas, detalles espontáneos y días que no estaban planeados pero terminaron siendo de los mejores.",
+      backBtn: "Volver al inicio"
+    },
+    en: {
+      dateRange: "SEPTEMBER 7 – NOVEMBER 25, 2026",
+      title: "Our Story",
+      subtitle:
+        "Our favorite moments, the laughs in Higüey, and every little detail that turned ordinary days into unforgettable memories.",
+      startBtn: "Start Our Story",
+      randomBtn: "Side Stories / Random Days",
+      storyTitle: "Chapter 1 — Where it all began",
+      storyBody:
+        "Every conversation, every ride around Higüey, and every shared moment is saved here to relive whenever we want.",
+      randomTitle: "Side Stories / Random Days",
+      randomBody:
+        "Little anecdotes, spontaneous details, and unplanned days that ended up being some of the best.",
+      backBtn: "Back to start"
+    }
+  };
+
+  let currentLang = "es";
+
+  function applyLanguage(lang) {
+    currentLang = lang === "en" ? "en" : "es";
+    const t = texts[currentLang];
+
+    if (btnEs && btnEn) {
+      btnEs.classList.toggle("active", currentLang === "es");
+      btnEn.classList.toggle("active", currentLang === "en");
+    }
+    if (dateRangeEl) dateRangeEl.textContent = t.dateRange;
+    if (titleEl) titleEl.textContent = t.title;
+    if (subtitleEl) subtitleEl.textContent = t.subtitle;
+    if (startBtn) startBtn.textContent = t.startBtn;
+    if (randomBtn) randomBtn.textContent = t.randomBtn;
+
+    if (typeof window.setLanguage === "function") {
+      try { window.setLanguage(currentLang); } catch (_) {}
+    }
+  }
+
+  function showScene(mode) {
+    if (mode === "story" && typeof window.startStory === "function") {
+      try {
+        window.startStory();
+        return;
+      } catch (_) {}
+    }
+    if (mode === "random" && typeof window.openRandomStories === "function") {
+      try {
+        window.openRandomStories();
+        return;
+      } catch (_) {}
+    }
+
+    if (!appContainer) return;
+    const t = texts[currentLang];
+    const heading = mode === "story" ? t.storyTitle : t.randomTitle;
+    const body = mode === "story" ? t.storyBody : t.randomBody;
+
+    let sceneBox = document.getElementById("vn-scene-box");
+    if (!sceneBox) {
+      sceneBox = document.createElement("div");
+      sceneBox.id = "vn-scene-box";
+      sceneBox.className = "story-card";
+      sceneBox.style.margin = "24px auto 0";
+      appContainer.appendChild(sceneBox);
+    }
+
+    if (heroWrapper) {
+      heroWrapper.style.display = "none";
+    }
+    sceneBox.style.display = "block";
+    sceneBox.innerHTML = `
+      <p class="date-range">${t.dateRange}</p>
+      <h2 class="main-title" style="font-size: 1.8rem;">${heading}</h2>
+      <p class="subtitle">${body}</p>
+      <div class="actions">
+        <button id="back-home-btn" class="btn-secondary" type="button">${t.backBtn}</button>
+      </div>
+    `;
+
+    const backBtn = document.getElementById("back-home-btn");
+    if (backBtn) {
+      backBtn.addEventListener("click", () => {
+        sceneBox.style.display = "none";
+        if (heroWrapper) {
+          heroWrapper.style.display = "flex";
+        }
+      });
+    }
+  }
+
+  if (btnEs) {
+    btnEs.addEventListener("click", () => applyLanguage("es"));
+  }
+  if (btnEn) {
+    btnEn.addEventListener("click", () => applyLanguage("en"));
+  }
+  if (startBtn) {
+    startBtn.addEventListener("click", () => showScene("story"));
+  }
+  if (randomBtn) {
+    randomBtn.addEventListener("click", () => showScene("random"));
+  }
+
+  applyLanguage("es");
+})();
