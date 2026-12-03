@@ -68,21 +68,16 @@ const scenes = [
         hair: "#e5be53",
         shirt: "#24324d",
         hasBlackBackpack: true,
-        wantsToTalk: true,
+        wantsToTalk: false,
         moodLabel: {
-          es: "No dice ni una sola palabra al llegar",
-          en: "Doesn't say a single word upon arrival"
+          es: "No habla",
+          en: "Doesn't speak"
         },
-        dialogue: {
-          es: [
-            "En ese momento viste a la chica más linda del mundo, con su mochila negra puesta, su maleta grande rosa arriba y blanca abajo, y su maleta pequeña negra.",
-            "(Nammigris no dice ni una sola palabra; está ahí tranquila mientras todos los acompañan. Tómense la foto con una empleada de allá y lleva su maleta hacia la salida)."
-          ],
-          en: [
-            "In that moment you saw the prettiest girl in the world, wearing her black backpack, with her large pink-top & white-bottom suitcase and her small black suitcase.",
-            "(Nammigris doesn't say a single word; she stays calm while everyone is there. Take the photo with an employee there and carry her suitcase toward the exit)."
-          ]
-        }
+        refusal: {
+          es: "(Nammigris no habla; está ahí tranquila con su mochila negra y sus maletas. Tómense la foto con una empleada de allá y lleva su maleta hacia la salida).",
+          en: "(Nammigris doesn't speak; she stays calm with her black backpack and suitcases. Take the photo with an employee there and carry her suitcase toward the exit)."
+        },
+        dialogue: { es: [""], en: [""] }
       },
       {
         id: "mom-building",
@@ -109,10 +104,11 @@ const scenes = [
         x: 745,
         y: 395,
         skin: "#c98b5b",
-        hair: "#171413",
-        shirt: "#1f2937",
+        hair: "#2c2520",
+        shirt: "#f8fafc",
+        shirtOutline: "#cbd5e1",
         wantsToTalk: true,
-        moodLabel: { es: "Presente desde el inicio", en: "Present from the start" },
+        moodLabel: { es: "Polo blanco · Presente desde el inicio", en: "White polo · Present from the start" },
         dialogue: {
           es: [
             "Estoy aquí con ustedes. Cuando salgamos, cruzamos todos juntos con cuidado hacia la RAV4 blanca."
@@ -170,16 +166,13 @@ const scenes = [
         hair: "#e5be53",
         shirt: "#24324d",
         hasBlackBackpack: true,
-        wantsToTalk: true,
-        moodLabel: { es: "Jugando en el camino dentro de la RAV4", en: "Playing on the ride inside the RAV4" },
-        dialogue: {
-          es: [
-            "Dentro de la RAV4 blanca pueden jugar en tu teléfono tanto 0 Mata 0 como 4 en Raya mientras avanzan hacia el parador."
-          ],
-          en: [
-            "Inside the white RAV4 you can play both Tic-Tac-Toe and Connect 4 on your phone while heading toward the parador."
-          ]
-        }
+        wantsToTalk: false,
+        moodLabel: { es: "No habla · En el viaje dentro de la RAV4", en: "Doesn't speak · On the ride inside the RAV4" },
+        refusal: {
+          es: "(Nammigris no habla; está tranquila en el viaje dentro de la RAV4 blanca mientras puedes jugar 0 Mata 0 o 4 en Raya en el teléfono).",
+          en: "(Nammigris doesn't speak; she stays calm on the ride inside the white RAV4 while you can play Tic-Tac-Toe or Connect 4 on the phone)."
+        },
+        dialogue: { es: [""], en: [""] }
       }
     ]
   },
@@ -201,16 +194,13 @@ const scenes = [
         hair: "#e5be53",
         shirt: "#24324d",
         hasBlackBackpack: true,
-        wantsToTalk: true,
-        moodLabel: { es: "En el parador", en: "At the parador" },
-        dialogue: {
-          es: [
-            "Llegamos al parador a comer y descansar un rato antes de seguir hasta la casa de Steysy."
-          ],
-          en: [
-            "We arrived at the parador to eat and rest a bit before heading to Steysy's house."
-          ]
-        }
+        wantsToTalk: false,
+        moodLabel: { es: "No habla · En el parador", en: "Doesn't speak · At the parador" },
+        refusal: {
+          es: "(Nammigris no habla; está en el parador antes de seguir hasta la casa de Steysy).",
+          en: "(Nammigris doesn't speak; she's at the parador before heading to Steysy's house)."
+        },
+        dialogue: { es: [""], en: [""] }
       },
       {
         id: "mom-parador",
@@ -325,16 +315,13 @@ const scenes = [
         hair: "#e5be53",
         shirt: "#24324d",
         hasBlackBackpack: true,
-        wantsToTalk: true,
-        moodLabel: { es: "Historias aparte", en: "Side stories" },
-        dialogue: {
-          es: [
-            "Espacio reservado para historias fuera de la cronología principal (como el cumpleaños en la villa de la familia de Kiko cuando digas la fecha y los detalles)."
-          ],
-          en: [
-            "Space reserved for stories outside the main timeline (like the birthday at Kiko's family villa once you share the date and details)."
-          ]
-        }
+        wantsToTalk: false,
+        moodLabel: { es: "No habla · Historias aparte", en: "Doesn't speak · Side stories" },
+        refusal: {
+          es: "(Nammigris no habla; espacio reservado para historias fuera de la cronología principal, como el cumpleaños en la villa de la familia de Kiko cuando digas la fecha y los detalles).",
+          en: "(Nammigris doesn't speak; space reserved for stories outside the main timeline, like the birthday at Kiko's family villa once you share the date and details)."
+        },
+        dialogue: { es: [""], en: [""] }
       }
     ]
   }
@@ -390,7 +377,7 @@ const player = {
   y: 395,
   speed: 4.3,
   skin: "#d59868",
-  hair: "#171413",
+  hair: "#4a3728",
   shirt: "#181c26"
 };
 
@@ -625,8 +612,8 @@ function applyLanguage() {
 
   document.getElementById("photo-caption").textContent =
     lang === "es"
-      ? "La tomó una empleada de allá: tú a la izquierda del todo, tu madre al lado de Nammigris, y tu padre al otro lado, con sus maletas y su mochila negra."
-      : "Taken by an employee there: you on the far left, your mom beside Nammigris, and your dad on the other side, with her suitcases and black backpack.";
+      ? "La tomó una empleada de allá: tú a la izquierda del todo, tu madre al lado de Nammigris, y tu padre al otro lado con su polo blanco, con sus maletas y su mochila negra."
+      : "Taken by an employee there: you on the far left, your mom beside Nammigris, and your dad on the other side in his white polo, with her suitcases and black backpack.";
   btnClosePhoto.textContent =
     lang === "es" ? "Guardar foto y tomar maleta" : "Save photo & take suitcase";
 
@@ -715,23 +702,21 @@ function renderDialogueBox() {
 
   if (!activeDialogueNpc.wantsToTalk) {
     dlgText.textContent = activeDialogueNpc.refusal[lang];
+    if (activeDialogueNpc.id === "nammi-building") {
+      btnActionExtra.classList.remove("hidden");
+      btnActionExtra.textContent = t.takePhotoBtn;
+    } else if (activeDialogueNpc.id === "nammi-car") {
+      btnActionExtra.classList.remove("hidden");
+      btnActionExtra.textContent = t.openPhoneBtn;
+      btnActionExtra2.classList.remove("hidden");
+      btnActionExtra2.textContent = t.openC4Btn;
+    }
     btnNextLine.textContent = t.closeBtn;
     return;
   }
 
   const lines = activeDialogueNpc.dialogue[lang];
   dlgText.textContent = lines[activeDialogueStep] || lines[0];
-
-  if (activeDialogueNpc.id === "nammi-building") {
-    btnActionExtra.classList.remove("hidden");
-    btnActionExtra.textContent = t.takePhotoBtn;
-  } else if (activeDialogueNpc.id === "nammi-car") {
-    btnActionExtra.classList.remove("hidden");
-    btnActionExtra.textContent = t.openPhoneBtn;
-    btnActionExtra2.classList.remove("hidden");
-    btnActionExtra2.textContent = t.openC4Btn;
-  }
-
   btnNextLine.textContent = activeDialogueStep < lines.length - 1 ? t.continueBtn : t.closeBtn;
 }
 
@@ -1054,7 +1039,7 @@ function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = fa
     return;
   }
 
-  const { x, y, skin, hair, shirt, hasBlackBackpack, isChild } = person;
+  const { x, y, skin, hair, shirt, shirtOutline, hasBlackBackpack, isChild } = person;
   const scale = isChild ? 0.68 : 1;
 
   ctx.save();
@@ -1077,6 +1062,11 @@ function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = fa
   ctx.beginPath();
   ctx.roundRect(-16, -4, 32, 44, 9);
   ctx.fill();
+  if (shirtOutline) {
+    ctx.strokeStyle = shirtOutline;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
 
   ctx.fillStyle = skin;
   ctx.beginPath();
@@ -1124,7 +1114,6 @@ function updateWorld() {
 
   const scene = scenes[currentSceneIdx];
 
-  // Mover personajes que caminan solos (como Brailing, niño de 7 años, de un lado a otro)
   scene.npcs.forEach((npc) => {
     if (npc.paceMinX !== undefined && npc.paceMaxX !== undefined) {
       if (!npc.paceDir) npc.paceDir = 1;
@@ -1211,7 +1200,6 @@ function renderWorld() {
     drawPerson(npc, npc.name[lang], near && near.id === npc.id, npc.wantsToTalk, false);
   });
 
-  // Cruzan todos juntos: Nammigris, Madre y Padre acompañándote
   if (scene.type === "crossing") {
     drawPerson(
       {
@@ -1224,7 +1212,7 @@ function renderWorld() {
       },
       "Nammigris",
       false,
-      true,
+      false,
       false
     );
     drawPerson(
@@ -1245,8 +1233,9 @@ function renderWorld() {
         x: player.x + 80,
         y: player.y + 4,
         skin: "#c98b5b",
-        hair: "#171413",
-        shirt: "#1f2937"
+        hair: "#2c2520",
+        shirt: "#f8fafc",
+        shirtOutline: "#cbd5e1"
       },
       lang === "es" ? "Padre" : "Dad",
       false,
