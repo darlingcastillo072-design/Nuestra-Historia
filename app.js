@@ -179,8 +179,8 @@ const scenes = [
   {
     id: "parador",
     title: {
-      es: "4. El Parador · Comiendo en ruta",
-      en: "4. The Parador · Eating on the Way"
+      es: "4. El Parador · Un gato molestando a Nammigris",
+      en: "4. The Parador · A Cat Bothering Nammigris"
     },
     type: "parador",
     hasTraffic: false,
@@ -195,12 +195,32 @@ const scenes = [
         shirt: "#24324d",
         hasBlackBackpack: true,
         wantsToTalk: false,
-        moodLabel: { es: "No habla · En el parador", en: "Doesn't speak · At the parador" },
+        moodLabel: { es: "No habla · Un gato la está molestando", en: "Doesn't speak · A cat is bothering her" },
         refusal: {
-          es: "(Nammigris no habla; está en el parador antes de seguir hasta la casa de Steysy).",
-          en: "(Nammigris doesn't speak; she's at the parador before heading to Steysy's house)."
+          es: "(Nammigris no habla; un gato del parador anda pegándosele y molestándola un rato mientras descansan).",
+          en: "(Nammigris doesn't speak; a parador cat keeps crowding and bothering her for a bit while you rest)."
         },
         dialogue: { es: [""], en: [""] }
+      },
+      {
+        id: "cat-parador",
+        name: { es: "Gato del Parador", en: "Parador Cat" },
+        x: 615,
+        y: 422,
+        isCat: true,
+        paceMinX: 525,
+        paceMaxX: 645,
+        paceSpeed: 1.65,
+        wantsToTalk: true,
+        moodLabel: { es: "Molestando a Nammigris", en: "Bothering Nammigris" },
+        dialogue: {
+          es: [
+            "¡Miau! El gato anda dando vueltas y molestando a Nammigris justo a su lado."
+          ],
+          en: [
+            "Meow! The cat is circling around and bothering Nammigris right beside her."
+          ]
+        }
       },
       {
         id: "mom-parador",
@@ -226,12 +246,29 @@ const scenes = [
   {
     id: "steysy-house",
     title: {
-      es: "5. Final del día · Casa de Steysy (Reciben Steysy, Esterling y Brailing)",
-      en: "5. End of the Day · Steysy's House (Steysy, Esterling & Brailing Welcome)"
+      es: "5. Final del día · Casa de Steysy (Nammigris, Steysy, Esterling y Brailing)",
+      en: "5. End of the Day · Steysy's House (Nammigris, Steysy, Esterling & Brailing)"
     },
     type: "steysy-arrival",
     hasTraffic: false,
     npcs: [
+      {
+        id: "nammi-steysy-end",
+        name: { es: "Nammigris", en: "Nammigris" },
+        x: 455,
+        y: 392,
+        skin: "#ffe2ce",
+        hair: "#e5be53",
+        shirt: "#24324d",
+        hasBlackBackpack: true,
+        wantsToTalk: false,
+        moodLabel: { es: "No habla · Llegando al final del día", en: "Doesn't speak · Arriving at the end of the day" },
+        refusal: {
+          es: "(Nammigris no habla; está aquí al cierre del día junto a Steysy, Esterling y Brailing).",
+          en: "(Nammigris doesn't speak; she's here at the end of the day alongside Steysy, Esterling, and Brailing)."
+        },
+        dialogue: { es: [""], en: [""] }
+      },
       {
         id: "steysy-welcome",
         name: { es: "Steysy", en: "Steysy" },
@@ -277,7 +314,7 @@ const scenes = [
         name: { es: "Brailing", en: "Brailing" },
         x: 745,
         y: 414,
-        skin: "#b87a52",
+        skin: "#5a3721",
         hair: "#18181b",
         shirt: "#283645",
         isChild: true,
@@ -612,8 +649,8 @@ function applyLanguage() {
 
   document.getElementById("photo-caption").textContent =
     lang === "es"
-      ? "La tomó una empleada de allá: tú a la izquierda del todo, tu madre al lado de Nammigris, y tu padre al otro lado con su polo blanco, con sus maletas y su mochila negra."
-      : "Taken by an employee there: you on the far left, your mom beside Nammigris, and your dad on the other side in his white polo, with her suitcases and black backpack.";
+      ? "Esa fue nuestra primera foto, yo salí con los ojos raros pero tú sales perfecta.......... justo ahí, entre el flashazo de la empleada, tus maletas y tu mochila negra, empezó a quedarse guardado un recuerdo que nadie nos borra."
+      : "That was our very first photo—I came out looking funny-eyed, but you look perfect.......... right there, between the employee's camera flash, your suitcases, and your black backpack, a memory started staying with us that nobody can erase.";
   btnClosePhoto.textContent =
     lang === "es" ? "Guardar foto y tomar maleta" : "Save photo & take suitcase";
 
@@ -1036,6 +1073,74 @@ function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = fa
       ctx.lineWidth = 3;
       ctx.strokeRect(person.x - 75, person.y - 42, 185, 78);
     }
+    return;
+  }
+
+  if (person.isCat) {
+    const { x, y, paceDir = 1 } = person;
+    const hop = Math.abs(Math.sin(Date.now() * 0.01)) * 4;
+
+    ctx.save();
+    ctx.translate(x, y - hop);
+
+    ctx.fillStyle = "rgba(0,0,0,0.32)";
+    ctx.beginPath();
+    ctx.ellipse(0, 14 + hop, 15, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cola
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-12 * paceDir, 2);
+    ctx.quadraticCurveTo(-22 * paceDir, -10, -18 * paceDir, -16);
+    ctx.stroke();
+
+    // Cuerpo del gato
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 13, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cabeza
+    const headX = 10 * paceDir;
+    ctx.beginPath();
+    ctx.arc(headX, -5, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Orejas
+    ctx.beginPath();
+    ctx.moveTo(headX - 6, -10);
+    ctx.lineTo(headX - 4, -17);
+    ctx.lineTo(headX - 1, -12);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(headX + 1, -12);
+    ctx.lineTo(headX + 4, -17);
+    ctx.lineTo(headX + 6, -10);
+    ctx.closePath();
+    ctx.fill();
+
+    // Ojos
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(headX + 2.5 * paceDir, -5, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (isHighlighted) {
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-20, -22, 42, 38);
+    }
+
+    ctx.restore();
+
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "700 12px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(label, x, y - 26);
     return;
   }
 
