@@ -9,8 +9,8 @@ let riverSplashTimer = 0;
 const riverDayState = {
   introStarted: false,
   introDone: false,
-  introProgress: 0, // 0 -> 1
-  uncleAwayTimer: 0, // > 0 cuando hace "tun tun tun tun tun" y se va
+  introProgress: 0, // 0 -> 1 (~12.8s a 60fps con 0.0013)
+  uncleAwayTimer: 0,
   uncleGone: false,
   uncleReturned: false,
   talkedTo: {},
@@ -506,10 +506,10 @@ const scenes = [
         hair: "#231f1e",
         shirt: "#172554",
         wantsToTalk: true,
-        moodLabel: { es: "Moto azul", en: "Blue bike" },
+        moodLabel: { es: "Moto azul · Levantó goma al rebasar", en: "Blue bike · Popped a wheelie passing" },
         dialogue: {
-          es: ["La moto azul está lista para correr por el camino cuando nos toque."],
-          en: ["The blue bike is ready to ride down the road when it's our turn."]
+          es: ["¡Levanté la goma adelante en la moto azul al rebasar! Listo para dar vuelta cuando tú digas."],
+          en: ["I popped a front wheelie on the blue bike passing! Ready to ride whenever you say."]
         }
       }
     ]
@@ -517,8 +517,8 @@ const scenes = [
   {
     id: "moto-ride-run",
     title: {
-      es: "7. ¡Up! Corriendo en moto — Moto verde (tú), negra (Chiquito) y azul (Ian)",
-      en: "7. Up! Riding Bikes — Green (you), Black (Chiquito) & Blue (Ian)"
+      es: "7. ¡Up! En moto — Tú + Nammigris (Verde), Ian + Steysy (Azul), Chiquito + Esterling (Negra)",
+      en: "7. Up! On Bikes — You + Nammigris (Green), Ian + Steysy (Blue), Chiquito + Esterling (Black)"
     },
     type: "moto-run",
     hasTraffic: false,
@@ -851,7 +851,7 @@ function checkAllRiverTalked() {
 }
 
 function triggerUncleSandTrip() {
-  riverDayState.uncleAwayTimer = 180; // ~3 segundos haciendo "tun tun tun tun tun" y yéndose
+  riverDayState.uncleAwayTimer = 180;
   riverDayState.uncleGone = true;
 }
 
@@ -917,6 +917,9 @@ function enterGame(sceneIdx) {
     player.x = 150;
     player.y = 395;
     initRiverDayScene();
+  } else if (scene.type === "moto-run") {
+    player.x = 470;
+    player.y = 345;
   } else {
     player.x = 150;
     player.y = 395;
@@ -1142,50 +1145,76 @@ function drawSmallSuv(x, y, scale = 1) {
   ctx.restore();
 }
 
-function drawMotoWithRider(x, y, bikeColor, riderShirt, riderHair, riderSkin, label, isChild = false) {
+function drawMotoPaired(
+  x,
+  y,
+  bikeColor,
+  driverShirt,
+  driverHair,
+  driverSkin,
+  passengerShirt,
+  passengerHair,
+  passengerSkin,
+  label,
+  wheelieAngle = 0
+) {
   ctx.save();
   ctx.translate(x, y);
-  if (isChild) ctx.scale(0.75, 0.75);
+  ctx.rotate(wheelieAngle);
 
   ctx.fillStyle = "rgba(0,0,0,0.35)";
   ctx.beginPath();
-  ctx.ellipse(0, 24, 30, 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 24, 34, 6, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Ruedas
+  // Rueda trasera y delantera
   ctx.strokeStyle = "#0f172a";
   ctx.lineWidth = 4.5;
   ctx.beginPath();
-  ctx.arc(-18, 15, 9, 0, Math.PI * 2);
-  ctx.arc(18, 15, 9, 0, Math.PI * 2);
+  ctx.arc(-20, 15, 9, 0, Math.PI * 2);
+  ctx.arc(20, 15, 9, 0, Math.PI * 2);
   ctx.stroke();
 
   // Moto
   ctx.fillStyle = bikeColor;
   ctx.beginPath();
-  ctx.roundRect(-16, 1, 30, 10, 4);
+  ctx.roundRect(-18, 1, 36, 10, 4);
   ctx.fill();
 
-  // Conductor
-  ctx.fillStyle = riderShirt;
-  ctx.beginPath();
-  ctx.roundRect(-9, -18, 18, 21, 6);
-  ctx.fill();
+  // Acompañante atrás (si aplica)
+  if (passengerShirt) {
+    ctx.fillStyle = passengerShirt;
+    ctx.beginPath();
+    ctx.roundRect(-21, -17, 15, 20, 5);
+    ctx.fill();
+    ctx.fillStyle = passengerSkin;
+    ctx.beginPath();
+    ctx.arc(-13, -25, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = passengerHair;
+    ctx.beginPath();
+    ctx.arc(-13, -28, 8.5, Math.PI, 0);
+    ctx.fill();
+  }
 
-  ctx.fillStyle = riderSkin;
+  // Conductor adelante
+  ctx.fillStyle = driverShirt;
   ctx.beginPath();
-  ctx.arc(1, -27, 10, 0, Math.PI * 2);
+  ctx.roundRect(-4, -18, 16, 21, 5);
   ctx.fill();
-
-  ctx.fillStyle = riderHair;
+  ctx.fillStyle = driverSkin;
   ctx.beginPath();
-  ctx.arc(1, -30, 10, Math.PI, 0);
+  ctx.arc(5, -27, 9.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = driverHair;
+  ctx.beginPath();
+  ctx.arc(5, -30, 9.5, Math.PI, 0);
   ctx.fill();
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "700 11px system-ui, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(label, 0, -43);
+  ctx.fillText(label, 0, -45);
 
   ctx.restore();
 }
@@ -1411,54 +1440,132 @@ function drawSteysyArrivalScene() {
 }
 
 function drawRiverDayScene() {
-  const sky = ctx.createLinearGradient(0, 0, 0, 175);
+  const p = riverDayState.introProgress;
+  const isBadRoadPhase = !riverDayState.introDone && p >= 0.45;
+  const scroll = (Date.now() * 0.25) % 160;
+
+  const sky = ctx.createLinearGradient(0, 0, 0, 190);
   sky.addColorStop(0, "#1e3a5f");
   sky.addColorStop(1, "#60a5fa");
   ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, canvas.width, 175);
+  ctx.fillRect(0, 0, canvas.width, 190);
 
-  const water = ctx.createLinearGradient(0, 175, 0, 325);
+  // Árboles y casitas pasando por el camino
+  for (let x = -160; x < canvas.width + 160; x += 160) {
+    const px = x - scroll;
+    ctx.fillStyle = "#78350f";
+    ctx.fillRect(px + 28, 132, 8, 28);
+    ctx.fillStyle = "#16a34a";
+    ctx.beginPath();
+    ctx.arc(px + 32, 122, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(px + 78, 124, 38, 34);
+    ctx.fillStyle = "#b91c1c";
+    ctx.beginPath();
+    ctx.moveTo(px + 74, 124);
+    ctx.lineTo(px + 97, 106);
+    ctx.lineTo(px + 120, 124);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Río al fondo
+  const water = ctx.createLinearGradient(0, 160, 0, 275);
   water.addColorStop(0, "#0284c7");
   water.addColorStop(1, "#0369a1");
   ctx.fillStyle = water;
-  ctx.fillRect(0, 175, canvas.width, 150);
+  ctx.fillRect(0, 160, canvas.width, 115);
 
-  const waveOffset = (Date.now() * 0.04) % 80;
-  ctx.strokeStyle = "rgba(224, 242, 254, 0.45)";
-  ctx.lineWidth = 2;
-  for (let y = 195; y < 315; y += 26) {
-    for (let x = -80; x < canvas.width + 80; x += 80) {
+  // Camino: primero asfaltado, luego calle mala con baches
+  if (!isBadRoadPhase) {
+    ctx.fillStyle = "#293241";
+    ctx.fillRect(0, 275, canvas.width, canvas.height - 275);
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([36, 36]);
+    ctx.lineDashOffset = -scroll * 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, 385);
+    ctx.lineTo(canvas.width, 385);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  } else {
+    ctx.fillStyle = "#5c4938";
+    ctx.fillRect(0, 275, canvas.width, canvas.height - 275);
+    ctx.fillStyle = "#3b2c1e";
+    for (let x = -120; x < canvas.width + 120; x += 120) {
+      const bx = x - scroll * 1.2;
       ctx.beginPath();
-      ctx.moveTo(x + waveOffset, y);
-      ctx.quadraticCurveTo(x + waveOffset + 20, y - 6, x + waveOffset + 40, y);
-      ctx.stroke();
+      ctx.ellipse(bx + 35, 355, 22, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(bx + 88, 435, 28, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
-  ctx.fillStyle = "#3b5e45";
-  ctx.fillRect(0, 325, canvas.width, canvas.height - 325);
-
-  // Animación de llegada: jipeta y las 3 motos rebasando ¡up!
+  // Animación de llegada (~12–13s): rebase en calle mala + Ian levantando goma en moto azul
   if (!riverDayState.introDone) {
-    const p = riverDayState.introProgress;
-    const suvX = 60 + p * 360;
-    const bikesX = 110 + p * 660;
-    const passLift = Math.sin(p * Math.PI) * 28;
+    const suvX = -110 + p * 540;
+    const bikesX = -40 + p * 840;
+    const overtakeFactor = Math.max(0, Math.min(1, (p - 0.45) / 0.55));
+    const liftY = Math.sin(overtakeFactor * Math.PI) * 34;
+    const ianWheelie = overtakeFactor > 0.15 && overtakeFactor < 0.9 ? -0.26 : 0;
 
     drawSmallSuv(suvX, 345, 0.95);
-    drawMotoWithRider(bikesX, 336 - passLift, "#16a34a", "#181c26", "#4a3728", "#d59868", "Tú (Verde)");
-    drawMotoWithRider(bikesX - 58, 356 - passLift * 0.7, "#111827", "#1f2937", "#1e1b18", "#c48456", "Chiquito (Negra)");
-    drawMotoWithRider(bikesX - 116, 376 - passLift * 0.4, "#2563eb", "#172554", "#231f1e", "#c98b5b", "Ian (Azul)");
+    drawMotoPaired(
+      bikesX,
+      336 - liftY,
+      "#16a34a",
+      "#181c26",
+      "#4a3728",
+      "#d59868",
+      null,
+      null,
+      null,
+      "Tú (Verde)",
+      0
+    );
+    drawMotoPaired(
+      bikesX - 66,
+      358 - liftY * 0.75,
+      "#111827",
+      "#1f2937",
+      "#1e1b18",
+      "#c48456",
+      null,
+      null,
+      null,
+      "Chiquito (Negra)",
+      0
+    );
+    drawMotoPaired(
+      bikesX - 132,
+      380 - liftY * 0.5,
+      "#2563eb",
+      "#172554",
+      "#231f1e",
+      "#c98b5b",
+      null,
+      null,
+      null,
+      "Ian (Azul · ¡Goma!)",
+      ianWheelie
+    );
 
     ctx.fillStyle = "#fde68a";
     ctx.font = "800 16px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(
       lang === "es"
-        ? "¡Up! Rebasando la jipeta rumbo al río..."
-        : "Up! Passing the SUV toward the river...",
+        ? isBadRoadPhase
+          ? "¡Up! Calle mala, rebasando y Ian levantando goma..."
+          : "Pasando por árboles, casitas y asfalto rumbo al río..."
+        : isBadRoadPhase
+          ? "Up! Bad road, passing & Ian popping a wheelie..."
+          : "Passing trees, houses & paved road toward the river...",
       canvas.width / 2,
-      95
+      78
     );
     return;
   }
@@ -1491,7 +1598,6 @@ function drawMotoRunScene() {
   ctx.fillStyle = "#1e293b";
   ctx.fillRect(0, 235, canvas.width, canvas.height - 235);
 
-  // Líneas del camino avanzando rápido
   ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 4;
   ctx.setLineDash([45, 45]);
@@ -1502,17 +1608,58 @@ function drawMotoRunScene() {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  drawMotoWithRider(470, 325, "#16a34a", "#181c26", "#4a3728", "#d59868", lang === "es" ? "Tú · Verde" : "You · Green");
-  drawMotoWithRider(340, 385, "#111827", "#1f2937", "#1e1b18", "#c48456", "Chiquito · Negra");
-  drawMotoWithRider(220, 445, "#2563eb", "#172554", "#231f1e", "#c98b5b", "Ian · Azul");
+  // Tú + Nammigris en moto verde (controlable por el jugador)
+  drawMotoPaired(
+    player.x,
+    player.y,
+    "#16a34a",
+    "#181c26",
+    "#4a3728",
+    "#d59868",
+    "#24324d",
+    "#e5be53",
+    "#ffe2ce",
+    lang === "es" ? "Tú + Nammigris (Verde)" : "You + Nammigris (Green)",
+    0
+  );
+
+  // Ian + Steysy en moto azul
+  drawMotoPaired(
+    330,
+    395,
+    "#2563eb",
+    "#172554",
+    "#231f1e",
+    "#c98b5b",
+    "#3b2336",
+    "#2c1f18",
+    "#d49e76",
+    "Ian + Steysy (Azul)",
+    0
+  );
+
+  // Chiquito + Esterling en moto negra
+  drawMotoPaired(
+    200,
+    455,
+    "#111827",
+    "#1f2937",
+    "#1e1b18",
+    "#c48456",
+    "#1e222b",
+    "#1c1918",
+    "#6e442b",
+    "Chiquito + Esterling (Negra)",
+    0
+  );
 
   ctx.fillStyle = "#fde68a";
-  ctx.font = "800 17px system-ui, sans-serif";
+  ctx.font = "800 16px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(
     lang === "es"
-      ? "¡Up! El camino avanza mientras corren en moto"
-      : "Up! The road scrolls as you ride the bikes",
+      ? "¡Up! Controla tu moto verde con Nammigris mientras avanza el camino"
+      : "Up! Steer your green bike with Nammigris as the road scrolls",
     canvas.width / 2,
     80
   );
@@ -1681,7 +1828,7 @@ function updateWorld() {
   const scene = scenes[currentSceneIdx];
 
   if (scene.type === "river-day" && !riverDayState.introDone) {
-    riverDayState.introProgress += 0.008;
+    riverDayState.introProgress += 0.0013;
     if (riverDayState.introProgress >= 1) {
       riverDayState.introProgress = 1;
       riverDayState.introDone = true;
@@ -1721,10 +1868,12 @@ function updateWorld() {
   if (moveKeys.up) player.y -= player.speed * 0.78;
   if (moveKeys.down) player.y += player.speed * 0.78;
 
-  player.x = Math.max(38, Math.min(canvas.width - 38, player.x));
+  player.x = Math.max(48, Math.min(canvas.width - 48, player.x));
 
   if (scene.type === "crossing") {
     player.y = Math.max(195, Math.min(canvas.height - 45, player.y));
+  } else if (scene.type === "moto-run") {
+    player.y = Math.max(265, Math.min(canvas.height - 55, player.y));
   } else {
     player.y = Math.max(365, Math.min(canvas.height - 52, player.y));
   }
