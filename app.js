@@ -31,6 +31,13 @@ const farewellState = {
   transitionedToKiko: false
 };
 
+// Estado de la misa del domingo 20 de septiembre (animación del sacerdote en el podio)
+const massState = {
+  preachingDone: false,
+  preachingTimer: 0,
+  preachingDuration: 240
+};
+
 // Estado de comida y dominó en la Villa de Kiko
 const DOMINO_WIN_QUOTE = "TU TA LOCO GANAMOS, LOS MEJORES, USTEDES SON UNOS PALOMO.";
 
@@ -101,7 +108,6 @@ function startBachataBg() {
     bachataCtx.resume().catch(() => {});
   }
 
-  // Progresión romántica estilo bachata dominicana (Am - F - C - G)
   const requintoNotes = [
     440.0, 523.25, 659.25, 523.25,
     349.23, 440.0, 523.25, 440.0,
@@ -923,77 +929,78 @@ const scenes = [
   {
     id: "sunday-mass-sept20",
     title: {
-      es: "10. Domingo 20 de septiembre, 2026 · La Misa en familia (Iglesia blanca y bancos de madera clara)",
-      en: "10. Sunday, September 20, 2026 · Family Mass (White Church & Light Wood Pews)"
+      es: "10. Domingo 20 de septiembre, 2026 · La Misa (Familia a la izquierda · Gente a la derecha)",
+      en: "10. Sunday, September 20, 2026 · Mass (Family Left · Others Right)"
     },
     type: "church-mass",
     hasTraffic: false,
     npcs: [
+      // Familia completa a la izquierda (sin padre ni Ian)
+      {
+        id: "mom-church",
+        name: { es: "Madre", en: "Mom" },
+        x: 135,
+        y: 365,
+        skin: "#c98b5b",
+        hair: "#5c3822",
+        shirt: "#253149",
+        wantsToTalk: true,
+        moodLabel: { es: "Familia · Izquierda", en: "Family · Left" },
+        dialogue: {
+          es: ["Estamos aquí todos en la misa de este domingo 20 de septiembre."],
+          en: ["We're all here at Mass this Sunday, September 20."]
+        }
+      },
       {
         id: "nammi-church",
         name: { es: "Nammigris", en: "Nammigris" },
-        x: 425,
+        x: 215,
         y: 365,
         skin: "#ffe2ce",
         hair: "#e5be53",
         shirt: "#24324d",
         hasBlackBackpack: false,
         wantsToTalk: true,
-        moodLabel: { es: "Sentada contigo en misa · Sin mochila", en: "Seated with you at Mass · No backpack" },
+        moodLabel: { es: "Familia · Izquierda", en: "Family · Left" },
         dialogue: {
           es: ["Yo no entiendo nada"],
           en: ["Yo no entiendo nada"]
         }
       },
       {
-        id: "mom-church",
-        name: { es: "Madre", en: "Mom" },
-        x: 295,
-        y: 365,
-        skin: "#c98b5b",
-        hair: "#5c3822",
-        shirt: "#253149",
-        wantsToTalk: true,
-        moodLabel: { es: "En misa · Domingo 20 de sept", en: "At Mass · Sunday Sept 20" },
-        dialogue: {
-          es: ["Vinimos todos juntos en familia a la misa de este domingo 20 de septiembre."],
-          en: ["We all came together as a family to Mass this Sunday, September 20."]
-        }
-      },
-      {
         id: "steysy-church",
         name: { es: "Steysy", en: "Steysy" },
-        x: 555,
+        x: 295,
         y: 365,
         skin: "#d49e76",
         hair: "#2c1f18",
         shirt: "#3b2336",
         wantsToTalk: true,
-        moodLabel: { es: "Sentada en los bancos de madera clara", en: "Seated on light wood pews" },
+        moodLabel: { es: "Familia · Izquierda", en: "Family · Left" },
         dialogue: {
-          es: ["Qué bonita esta iglesia blanca; estamos todos en misa hoy domingo."],
-          en: ["How pretty this white church is; we're all at Mass this Sunday."]
+          es: ["Este Padre si habla"],
+          en: ["Este Padre si habla"]
         }
       },
       {
         id: "esterling-church",
         name: { es: "Esterling", en: "Esterling" },
-        x: 660,
+        x: 375,
         y: 365,
         skin: "#6e442b",
         hair: "#1c1918",
         shirt: "#1e222b",
         wantsToTalk: true,
-        moodLabel: { es: "En misa", en: "At Mass" },
+        moodLabel: { es: "Familia · Izquierda", en: "Family · Left" },
         dialogue: {
-          es: ["Aquí tranquilos en la misa del domingo con toda la familia."],
-          en: ["Quietly here at Sunday Mass with the whole family."]
+          es: ["Brailing has silencio"],
+          en: ["Brailing has silencio"]
         }
       },
       {
         id: "brailing-church",
         name: { es: "Brailing", en: "Brailing" },
-        x: 750,
+        x: 435,
         y: 382,
         skin: "#5a3721",
         hair: "#18181b",
@@ -1001,7 +1008,7 @@ const scenes = [
         isChild: true,
         childScale: 0.72,
         wantsToTalk: true,
-        moodLabel: { es: "7 años · Sentado en misa", en: "7 years old · Seated at Mass" },
+        moodLabel: { es: "7 años · Familia izquierda", en: "7 years old · Family left" },
         dialogue: {
           es: ["¡Darlyng, estamos en la iglesia blanca!"],
           en: ["Darlyng, we're in the white church!"]
@@ -1010,37 +1017,37 @@ const scenes = [
       {
         id: "tio-church",
         name: { es: "Tío", en: "Uncle" },
-        x: 245,
+        x: 135,
         y: 448,
         skin: "#9c633b",
         hair: "#27272a",
         shirt: "#334155",
         wantsToTalk: true,
-        moodLabel: { es: "Sentado en misa", en: "Seated at Mass" },
+        moodLabel: { es: "Familia · Izquierda", en: "Family · Left" },
         dialogue: {
-          es: ["Domingo de misa en familia antes de seguir el día."],
-          en: ["Sunday Mass with family before continuing the day."]
+          es: ["silencio"],
+          en: ["silencio"]
         }
       },
       {
         id: "chabe-church",
         name: { es: "Chabe", en: "Chabe" },
-        x: 335,
+        x: 215,
         y: 448,
         skin: "#a86c43",
         hair: "#1f1916",
         shirt: "#4c2a3c",
         wantsToTalk: true,
-        moodLabel: { es: "Sentada en misa", en: "Seated at Mass" },
+        moodLabel: { es: "Familia · Izquierda", en: "Family · Left" },
         dialogue: {
-          es: ["Qué paz se siente aquí en misa todos juntos."],
-          en: ["Such a peaceful feeling here at Mass all together."]
+          es: ["Dormida zzzzzzzz"],
+          en: ["Dormida zzzzzzzz"]
         }
       },
       {
         id: "junior-church",
         name: { es: "Junior (3 años)", en: "Junior (3 yrs)" },
-        x: 410,
+        x: 285,
         y: 468,
         skin: "#8a5432",
         hair: "#18181b",
@@ -1048,41 +1055,118 @@ const scenes = [
         isChild: true,
         childScale: 0.48,
         wantsToTalk: false,
-        moodLabel: { es: "3 años · Tranquilo junto a Chabe", en: "3 years old · Calm next to Chabe" },
+        moodLabel: { es: "3 años · Familia izquierda", en: "3 years old · Family left" },
         refusal: {
-          es: "(Junior tiene 3 años y está sentadito tranquilo junto a Chabe en la misa).",
-          en: "(Junior is 3 years old and sits quietly next to Chabe during Mass)."
+          es: "(Junior tiene 3 años y está sentadito tranquilo junto a Chabe a la izquierda).",
+          en: "(Junior is 3 years old and sits quietly next to Chabe on the left)."
         },
         dialogue: { es: [""], en: [""] }
       },
       {
         id: "chiquito-church",
         name: { es: "Chiquito", en: "Chiquito" },
-        x: 605,
+        x: 375,
         y: 448,
         skin: "#c48456",
         hair: "#1e1b18",
         shirt: "#1f2937",
         wantsToTalk: true,
-        moodLabel: { es: "Sentado en misa", en: "Seated at Mass" },
+        moodLabel: { es: "Familia · Izquierda", en: "Family · Left" },
         dialogue: {
-          es: ["Vinimos todos a misa hoy domingo 20 de septiembre."],
-          en: ["We all came to Mass this Sunday, September 20."]
+          es: ["Diache pai que aburrido"],
+          en: ["Diache pai que aburrido"]
+        }
+      },
+
+      // Personas random a la derecha (señoras de edad, señores y jóvenes)
+      {
+        id: "elder-lady-1",
+        name: { es: "Sra. de edad", en: "Elderly Lady" },
+        x: 565,
+        y: 365,
+        skin: "#d8b49c",
+        hair: "#e2e8f0",
+        shirt: "#6b21a8",
+        wantsToTalk: true,
+        moodLabel: { es: "Señora de edad · Derecha", en: "Elderly lady · Right" },
+        dialogue: {
+          es: ["Qué bonita palabra está dando el Padre hoy."],
+          en: ["What a lovely message the priest is giving today."]
         }
       },
       {
-        id: "ian-church",
-        name: { es: "Ian", en: "Ian" },
-        x: 705,
-        y: 448,
-        skin: "#c98b5b",
-        hair: "#231f1e",
-        shirt: "#172554",
+        id: "elder-man-1",
+        name: { es: "Señor", en: "Elderly Man" },
+        x: 655,
+        y: 365,
+        skin: "#8d5836",
+        hair: "#cbd5e1",
+        shirt: "#374151",
         wantsToTalk: true,
-        moodLabel: { es: "Sentado en misa", en: "Seated at Mass" },
+        moodLabel: { es: "Señor · Derecha", en: "Man · Right" },
         dialogue: {
-          es: ["Aquí acompañándolos en la misa del domingo."],
-          en: ["Here joining you at Sunday Mass."]
+          es: ["Amén, hermano, bendiciones en este domingo."],
+          en: ["Amen, brother, blessings on this Sunday."]
+        }
+      },
+      {
+        id: "young-person-1",
+        name: { es: "Joven", en: "Young Person" },
+        x: 745,
+        y: 365,
+        skin: "#c48456",
+        hair: "#18181b",
+        shirt: "#0284c7",
+        wantsToTalk: true,
+        moodLabel: { es: "Joven · Derecha", en: "Young person · Right" },
+        dialogue: {
+          es: ["Buenos días, qué tal el domingo por aquí."],
+          en: ["Good morning, how's Sunday going here."]
+        }
+      },
+      {
+        id: "elder-lady-2",
+        name: { es: "Doña de edad", en: "Elderly Woman" },
+        x: 565,
+        y: 448,
+        skin: "#b67b56",
+        hair: "#f1f5f9",
+        shirt: "#be185d",
+        wantsToTalk: true,
+        moodLabel: { es: "Señora de edad · Derecha", en: "Elderly woman · Right" },
+        dialogue: {
+          es: ["Que Dios los acompañe siempre."],
+          en: ["May God be with you always."]
+        }
+      },
+      {
+        id: "young-person-2",
+        name: { es: "Joven", en: "Young Person" },
+        x: 655,
+        y: 448,
+        skin: "#d59868",
+        hair: "#27272a",
+        shirt: "#059669",
+        wantsToTalk: true,
+        moodLabel: { es: "Joven · Derecha", en: "Young person · Right" },
+        dialogue: {
+          es: ["Tranquilo aquí escuchando la misa."],
+          en: ["Chilling here listening to Mass."]
+        }
+      },
+      {
+        id: "elder-man-2",
+        name: { es: "Caballero", en: "Gentleman" },
+        x: 745,
+        y: 448,
+        skin: "#6e442b",
+        hair: "#94a3b8",
+        shirt: "#1e3a8a",
+        wantsToTalk: true,
+        moodLabel: { es: "Señor · Derecha", en: "Man · Right" },
+        dialogue: {
+          es: ["Buen domingo para todos."],
+          en: ["Good Sunday to everyone."]
         }
       }
     ]
@@ -1818,6 +1902,8 @@ function enterGame(sceneIdx) {
   farewellState.transitionedToKiko = false;
   villaState.ateChicken = false;
   villaState.chickenBannerTimer = 0;
+  massState.preachingDone = false;
+  massState.preachingTimer = 0;
   dominoState.open = false;
   dominoState.finished = false;
   riverSplashTimer = 0;
@@ -1847,8 +1933,10 @@ function enterGame(sceneIdx) {
     player.y = 484;
     startBachataBg();
   } else if (scene.type === "church-mass") {
-    player.x = 490;
-    player.y = 365;
+    player.x = 295;
+    player.y = 468;
+    massState.preachingDone = false;
+    massState.preachingTimer = massState.preachingDuration;
   } else {
     player.x = 150;
     player.y = 395;
@@ -1958,6 +2046,10 @@ function triggerInteract() {
   }
 
   if (scene.type === "river-day" && !riverDayState.introDone) {
+    return;
+  }
+
+  if (scene.type === "church-mass" && !massState.preachingDone) {
     return;
   }
 
@@ -2487,7 +2579,6 @@ function drawKikoVillaScene() {
     ctx.stroke();
   }
 
-  // Mesa central de madera para comer pollo y jugar dominó
   ctx.fillStyle = "#4a2711";
   ctx.beginPath();
   ctx.roundRect(375, 378, 220, 74, 14);
@@ -2511,7 +2602,6 @@ function drawKikoVillaScene() {
     drawDominoTileWithPips(455, 401, 44, 24, 4, 6, false);
   }
 
-  // Guirnaldas con luces bonitas
   ctx.strokeStyle = "#fde68a";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -2575,36 +2665,89 @@ function drawChurchMassScene() {
     ctx.stroke();
   });
 
-  // Altar central en blanco y madera clara
+  // Altar central y podio del sacerdote dando la misa
   ctx.fillStyle = "#e2e8f0";
-  ctx.fillRect(365, 165, 230, 145);
+  ctx.fillRect(365, 175, 230, 135);
   ctx.fillStyle = "#d9a066";
   ctx.beginPath();
-  ctx.roundRect(410, 235, 140, 55, 6);
+  ctx.roundRect(410, 240, 140, 50, 6);
   ctx.fill();
   ctx.strokeStyle = "#b47b44";
   ctx.lineWidth = 2;
-  ctx.strokeRect(410, 235, 140, 55);
+  ctx.strokeRect(410, 240, 140, 50);
 
-  // Cruz dorada sobre el altar
+  // Cruz dorada
   ctx.fillStyle = "#eab308";
-  ctx.fillRect(475, 172, 10, 44);
-  ctx.fillRect(463, 184, 34, 9);
+  ctx.fillRect(475, 165, 10, 42);
+  ctx.fillRect(463, 177, 34, 9);
+
+  // Animación del sacerdote en el podio dando la palabra de Dios
+  const preachPulse = Math.sin(Date.now() * 0.008);
+  const armWave = preachPulse * 0.35;
+
+  ctx.save();
+  ctx.translate(480, 226);
+
+  // Sacerdote (túnica blanca y estola)
+  ctx.fillStyle = "#f8fafc";
+  ctx.beginPath();
+  ctx.roundRect(-12, -10, 24, 28, 6);
+  ctx.fill();
+  ctx.strokeStyle = "#94a3b8";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.fillStyle = "#b45309";
+  ctx.fillRect(-5, -10, 10, 24);
+
+  // Brazo animado al hablar
+  ctx.save();
+  ctx.translate(12, -4);
+  ctx.rotate(armWave);
+  ctx.strokeStyle = "#d59868";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(12, -8);
+  ctx.stroke();
+  ctx.restore();
+
+  // Cabeza del sacerdote
+  ctx.fillStyle = "#d59868";
+  ctx.beginPath();
+  ctx.arc(0, -21, 11, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#334155";
+  ctx.beginPath();
+  ctx.arc(0, -24, 11, Math.PI, 0);
+  ctx.fill();
+
+  // Ondas suaves de la palabra de Dios
+  if (!massState.preachingDone) {
+    ctx.strokeStyle = "rgba(180, 83, 9, 0.45)";
+    ctx.lineWidth = 2;
+    const waveR = 14 + ((Date.now() * 0.025) % 16);
+    ctx.beginPath();
+    ctx.arc(24, -14, waveR, -0.6, 0.6);
+    ctx.stroke();
+  }
+
+  ctx.restore();
 
   // Piso claro de la iglesia
   ctx.fillStyle = "#e5e7eb";
   ctx.fillRect(0, 310, canvas.width, canvas.height - 310);
 
-  // Bancos de madera clara (fila delantera y trasera, izquierda y derecha)
+  // Bancos de madera clara: Familia a la izquierda, personas random a la derecha
   const pewCoords = [
-    { x: 220, y: 376, w: 250 },
-    { x: 520, y: 376, w: 265 },
-    { x: 215, y: 458, w: 245 },
-    { x: 530, y: 458, w: 255 }
+    { x: 95, y: 376, w: 365 },
+    { x: 525, y: 376, w: 260 },
+    { x: 95, y: 458, w: 365 },
+    { x: 525, y: 458, w: 260 }
   ];
 
   pewCoords.forEach((pew) => {
-    // Respaldo de madera clara
     ctx.fillStyle = "#e0ac73";
     ctx.beginPath();
     ctx.roundRect(pew.x, pew.y - 16, pew.w, 12, 4);
@@ -2613,12 +2756,25 @@ function drawChurchMassScene() {
     ctx.lineWidth = 1.5;
     ctx.strokeRect(pew.x, pew.y - 16, pew.w, 12);
 
-    // Asiento de madera clara
     ctx.fillStyle = "#cfa068";
     ctx.beginPath();
     ctx.roundRect(pew.x - 4, pew.y - 4, pew.w + 8, 12, 4);
     ctx.fill();
   });
+
+  if (!massState.preachingDone) {
+    const secsLeft = Math.max(1, Math.ceil(massState.preachingTimer / 60));
+    ctx.fillStyle = "#78350f";
+    ctx.font = "800 14px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      lang === "es"
+        ? `El Padre está dando la palabra de Dios en el podio (${secsLeft}s)...`
+        : `The Priest is giving the word of God at the podium (${secsLeft}s)...`,
+      canvas.width / 2,
+      146
+    );
+  }
 }
 
 function drawRiverDayScene() {
@@ -3099,6 +3255,16 @@ function updateWorld() {
     if (riverDayState.introProgress >= 1) {
       riverDayState.introProgress = 1;
       riverDayState.introDone = true;
+    }
+    nearbyHint.classList.add("hidden");
+    return;
+  }
+
+  if (scene.type === "church-mass" && !massState.preachingDone) {
+    massState.preachingTimer -= 1;
+    if (massState.preachingTimer <= 0) {
+      massState.preachingTimer = 0;
+      massState.preachingDone = true;
     }
     nearbyHint.classList.add("hidden");
     return;
