@@ -31,15 +31,19 @@ const farewellState = {
   transitionedToKiko: false
 };
 
-// Estado de la misa del domingo 20 de septiembre (animación del sacerdote en el podio)
+// Estado de la misa del domingo 20 de septiembre (animación del sacerdote >= 20s + cierre y patio)
 const massState = {
   preachingDone: false,
-  preachingTimer: 0,
-  preachingDuration: 240
+  preachingTimer: 1200,
+  preachingDuration: 1200,
+  talkedTo: {},
+  dismissalAnimActive: false,
+  dismissalTimer: 0
 };
 
 // Estado de comida y dominó en la Villa de Kiko
 const DOMINO_WIN_QUOTE = "TU TA LOCO GANAMOS, LOS MEJORES, USTEDES SON UNOS PALOMO.";
+const CHEATERS_LOSS_QUOTE = "Esos viejos son unos tramposos";
 
 const villaState = {
   ateChicken: false,
@@ -49,6 +53,7 @@ const villaState = {
 const dominoState = {
   open: false,
   finished: false,
+  mode: "kiko", // "kiko" (Tú + Nammigris vs Esterling + Chiquito) | "tito" (Tú + Chiquito vs Tramposo 1 + Tramposo 2)
   playerTeamScore: 0,
   rivalTeamScore: 0,
   leftEnd: 4,
@@ -61,11 +66,68 @@ const dominoState = {
   reactionLine: ""
 };
 
+// Estado en la Villa de Tito (dominó + piscina/topado + llegada a casa)
+const titoVillaState = {
+  lostToCheaters: false,
+  poolTagActive: false,
+  poolTagTimer: 0,
+  taggerId: "chiquito",
+  tagCooldown: 0,
+  swimmers: [
+    { id: "you", name: "Tú", x: 430, y: 390, color: "#181c26", skin: "#d59868" },
+    { id: "nammi", name: "Nammigris", x: 520, y: 375, color: "#24324d", skin: "#ffe2ce" },
+    { id: "chiquito", name: "Chiquito", x: 610, y: 405, color: "#1f2937", skin: "#c48456" },
+    { id: "esterling", name: "Esterling", x: 470, y: 435, color: "#1e222b", skin: "#6e442b" },
+    { id: "brailing", name: "Brailing", x: 575, y: 440, color: "#283645", skin: "#5a3721" }
+  ]
+};
+
 // Progreso de la historia principal
 const storyFlags = {
   photoTaken: false,
   carryingSuitcase: false
 };
+
+/* ================= MENSAJE EXACTO DE NAMMIGRIS AL LLEGAR A CASA ================= */
+const HOME_CHAT_MESSAGES = [
+  {
+    sender: "Nammigris",
+    side: "left",
+    text: "Tengo algo que quiero preguntarte, pero me da un poco de miedo, jaja. No es nada grave, jaja, creo."
+  },
+  {
+    sender: "Tú",
+    side: "right",
+    text: "Dale dale. Pregunta lo que quieras."
+  },
+  {
+    sender: "Nammigris",
+    side: "left",
+    text: "Steysys menciono algo, creo que por accidente, pero luego me dijo que no te contara que ella me lo habia dicho, asi que, por favor, no le digas que te lo conte. No quiero que se enfade conmigo."
+  },
+  {
+    sender: "Tú",
+    side: "right",
+    text: "Ok."
+  },
+  {
+    sender: "Nammigris",
+    side: "left",
+    text: 'Ella (y Esterlin, más o menos) dijeron que te gusto un poco y que tienes un "algo" por mí. Luego dijeron que no debería enviar señales contradictorias ni hacerme ilusiones si al final no iba a salir nada. Mencionaron que cuando estás en una relación, te importas mucho por la otra persona—igual que yo—y que no querían verte sufrir otra vez si yo no sentía lo mismo por ti. Así que supongo que mi pregunta es simplemente si lo que dijeron era cierto. Y lamento si esto resulta incómodo. El corazón me late muy rápido, estoy muy nervioso. Jajaja.'
+  },
+  {
+    sender: "Tú",
+    side: "right",
+    text: "Tranquila sientete en confianza me puedes contar cualquier cosa, pero no le digas a Steisy y Sterling. Es cierto que la paso heavy contigo y que en algunos puntos te me haces atractiva pero no quiero hacer que nuestro vinculo sea incomodo entre nosotros. ¿Que opinas?"
+  },
+  {
+    sender: "Nammigris",
+    side: "left",
+    text: "Bueno, la verdad es que realmente me gustas, y desde hace un tiempo. He intentado ocultarlo, pero claramente no muy bien, jaja."
+  }
+];
+
+let homeChatIndex = 0;
 
 /* ================= MÚSICA DE FONDO BACHATA (VILLA DE KIKO) ================= */
 let bachataCtx = null;
@@ -151,7 +213,7 @@ const uiStrings = {
   es: {
     date: "7 DE SEPTIEMBRE – 25 DE NOVIEMBRE, 2026",
     title: "Nuestra Historia",
-    desc: "Desde el encuentro en el edificio en Santo Domingo, cruzando la calle, jugando 0 Mata 0 y 4 en Raya en la RAV4 blanca, el parador, casa de Steysy, el día del río y motores, la noche de bachata, pollo y dominó en la villa de Kiko, y la misa del domingo 20 de septiembre.",
+    desc: "Desde el encuentro en el edificio en Santo Domingo, cruzando la calle, jugando 0 Mata 0 y 4 en Raya en la RAV4 blanca, el parador, casa de Steysy, el día del río y motores, la noche de bachata, pollo y dominó en la villa de Kiko, y la misa del domingo 20 de septiembre con patio, villa de Tito, piscina y mensaje en casa.",
     startMain: "Iniciar Nuestra Historia",
     startSide: "Historias Aparte / Días Randoms",
     backMenu: "← Menú",
@@ -167,13 +229,18 @@ const uiStrings = {
     eatChickenBtn: "🍗 Comer pollo",
     playDominoBtn: "🁫 Jugar dominó con Nammigris",
     nextSundayMassBtn: "⛪ Ir al domingo 20 de sept (Misa) →",
+    endMassPatioBtn: "🍪 Finalizar misa · Patio (Galletas y Leche con Chocolate) →",
+    goTitoVillaBtn: "🏡 Ir a la Villa de Tito →",
+    playTitoDominoBtn: "🁫 Jugar dominó (Tú + Chiquito vs Tramposos 1 y 2)",
+    poolTagBtn: "🏊 Piscina · Jugar al topado",
+    goHomeChatBtn: "🏠 Ir a casa y ver mensaje de Nammigris →",
     tip: "WASD / Flechas para moverte · E para interactuar",
     noOneNear: "Camina cerca de alguien para interactuar."
   },
   en: {
     date: "SEPTEMBER 7 – NOVEMBER 25, 2026",
     title: "Our Story",
-    desc: "From meeting inside the building in Santo Domingo, crossing the street, playing Tic-Tac-Toe & Connect 4 in the white RAV4, the parador, Steysy's house, the river & bikes day, the night of bachata, chicken & dominoes at Kiko's villa, and Sunday Mass on September 20.",
+    desc: "From meeting inside the building in Santo Domingo, crossing the street, playing Tic-Tac-Toe & Connect 4 in the white RAV4, the parador, Steysy's house, the river & bikes day, the night of bachata, chicken & dominoes at Kiko's villa, and Sunday Mass on September 20 with yard, Tito's villa, pool & message at home.",
     startMain: "Start Our Story",
     startSide: "Side Stories / Random Days",
     backMenu: "← Menu",
@@ -189,6 +256,11 @@ const uiStrings = {
     eatChickenBtn: "🍗 Eat chicken",
     playDominoBtn: "🁫 Play dominoes with Nammigris",
     nextSundayMassBtn: "⛪ Go to Sunday Sept 20 (Mass) →",
+    endMassPatioBtn: "🍪 End Mass · Yard (Cookies & Chocolate Milk) →",
+    goTitoVillaBtn: "🏡 Go to Tito's Villa →",
+    playTitoDominoBtn: "🁫 Play dominoes (You + Chiquito vs Cheaters 1 & 2)",
+    poolTagBtn: "🏊 Pool · Play tag",
+    goHomeChatBtn: "🏠 Go home & read Nammigris's message →",
     tip: "WASD / Arrows to move · E to interact",
     noOneNear: "Walk closer to someone to interact."
   }
@@ -878,12 +950,8 @@ const scenes = [
         wantsToTalk: true,
         moodLabel: { es: "Sentada contigo · Sin mochila", en: "Seated with you · No backpack" },
         dialogue: {
-          es: [
-            "¡Qué rico el pollo! Sí, jugamos dominó juntos contra Esterling y Chiquito."
-          ],
-          en: [
-            "So good the chicken! Yes, let's play dominoes together against Esterling and Chiquito."
-          ]
+          es: ["¡Qué rico el pollo! Sí, jugamos dominó juntos contra Esterling y Chiquito."],
+          en: ["So good the chicken! Yes, let's play dominoes together against Esterling and Chiquito."]
         }
       },
       {
@@ -897,12 +965,8 @@ const scenes = [
         wantsToTalk: true,
         moodLabel: { es: "Sentado · Pareja con Chiquito", en: "Seated · Partner with Chiquito" },
         dialogue: {
-          es: [
-            "Primero metámosle al pollo, que después cuando invites a Nammigris al dominó Chiquito y yo les vamos a dar duro."
-          ],
-          en: [
-            "Let's hit the chicken first, because when you invite Nammigris to dominoes Chiquito and I are going to give you a tough game."
-          ]
+          es: ["Primero metámosle al pollo, que después cuando invites a Nammigris al dominó Chiquito y yo les vamos a dar duro."],
+          en: ["Let's hit the chicken first, because when you invite Nammigris to dominoes Chiquito and I are going to give you a tough game."]
         }
       },
       {
@@ -916,12 +980,8 @@ const scenes = [
         wantsToTalk: true,
         moodLabel: { es: "Sentado · Pareja con Esterling", en: "Seated · Partner with Esterling" },
         dialogue: {
-          es: [
-            "¡Ya tú sabes! Comemos pollo y nos sentamos Esterling y yo contra ti y Nammigris."
-          ],
-          en: [
-            "You already know! We eat chicken and Esterling and I sit down against you and Nammigris."
-          ]
+          es: ["¡Ya tú sabes! Comemos pollo y nos sentamos Esterling y yo contra ti y Nammigris."],
+          en: ["You already know! We eat chicken and Esterling and I sit down against you and Nammigris."]
         }
       }
     ]
@@ -929,13 +989,12 @@ const scenes = [
   {
     id: "sunday-mass-sept20",
     title: {
-      es: "10. Domingo 20 de septiembre, 2026 · La Misa (Familia a la izquierda · Gente a la derecha)",
-      en: "10. Sunday, September 20, 2026 · Mass (Family Left · Others Right)"
+      es: "10. Domingo 20 de septiembre, 2026 · La Misa (20s+ · Familia izq · Gente der)",
+      en: "10. Sunday, September 20, 2026 · Mass (20s+ · Family Left · Others Right)"
     },
     type: "church-mass",
     hasTraffic: false,
     npcs: [
-      // Familia completa a la izquierda (sin padre ni Ian)
       {
         id: "mom-church",
         name: { es: "Madre", en: "Mom" },
@@ -1077,8 +1136,6 @@ const scenes = [
           en: ["Diache pai que aburrido"]
         }
       },
-
-      // Personas random a la derecha (señoras de edad, señores y jóvenes)
       {
         id: "elder-lady-1",
         name: { es: "Sra. de edad", en: "Elderly Lady" },
@@ -1167,6 +1224,138 @@ const scenes = [
         dialogue: {
           es: ["Buen domingo para todos."],
           en: ["Good Sunday to everyone."]
+        }
+      }
+    ]
+  },
+  {
+    id: "patio-cookies-tito-invite",
+    title: {
+      es: "11. El Patio · Galletas con Leche con Chocolate e Invitación a la Villa de Tito",
+      en: "11. The Yard · Cookies & Chocolate Milk + Invitation to Tito's Villa"
+    },
+    type: "patio-tito-invite",
+    hasTraffic: false,
+    npcs: [
+      {
+        id: "tio-patio",
+        name: { es: "Tío", en: "Uncle" },
+        x: 390,
+        y: 392,
+        skin: "#9c633b",
+        hair: "#27272a",
+        shirt: "#334155",
+        wantsToTalk: true,
+        moodLabel: { es: "Hablando de Tito", en: "Talking about Tito" },
+        dialogue: {
+          es: [
+            "Coman galletas con leche con chocolate aquí en el patio. Mi amigo Tito nos invitó a su villa para pasar el rato."
+          ],
+          en: [
+            "Eat cookies with chocolate milk here in the yard. My friend Tito invited us to his villa to hang out."
+          ]
+        }
+      },
+      {
+        id: "nammi-patio",
+        name: { es: "Nammigris", en: "Nammigris" },
+        x: 510,
+        y: 392,
+        skin: "#ffe2ce",
+        hair: "#e5be53",
+        shirt: "#24324d",
+        hasBlackBackpack: false,
+        wantsToTalk: true,
+        moodLabel: { es: "Galletas y leche con chocolate", en: "Cookies & chocolate milk" },
+        dialogue: {
+          es: ["Las galletas con leche con chocolate están súper ricas. ¿Vamos a la villa de Tito?"],
+          en: ["The cookies with chocolate milk are super tasty. Shall we go to Tito's villa?"]
+        }
+      },
+      {
+        id: "chiquito-patio",
+        name: { es: "Chiquito", en: "Chiquito" },
+        x: 630,
+        y: 394,
+        skin: "#c48456",
+        hair: "#1e1b18",
+        shirt: "#1f2937",
+        wantsToTalk: true,
+        moodLabel: { es: "Listo para el dominó", en: "Ready for dominoes" },
+        dialogue: {
+          es: ["¡Duro! En la villa de Tito armamos dominó de una vez."],
+          en: ["Let's go! At Tito's villa we'll set up dominoes right away."]
+        }
+      }
+    ]
+  },
+  {
+    id: "tito-villa-pool-chat",
+    title: {
+      es: "12. Villa de Tito · Dominó vs. Tramposos 1 y 2 · Piscina (Topado) · Mensaje en Casa",
+      en: "12. Tito's Villa · Dominoes vs. Cheaters 1 & 2 · Pool (Tag) · Message at Home"
+    },
+    type: "tito-villa",
+    hasTraffic: false,
+    npcs: [
+      {
+        id: "tito-host",
+        name: { es: "Tito", en: "Tito" },
+        x: 245,
+        y: 365,
+        skin: "#b57649",
+        hair: "#27272a",
+        shirt: "#0e7490",
+        wantsToTalk: true,
+        moodLabel: { es: "Amigo del tío · Dueño de la villa", en: "Uncle's friend · Villa host" },
+        dialogue: {
+          es: ["¡Bienvenidos a mi villa! Tienen la mesa de dominó y la piscina lista."],
+          en: ["Welcome to my villa! The dominoes table and pool are ready for you."]
+        }
+      },
+      {
+        id: "cheater-1",
+        name: { es: "Tramposo 1", en: "Cheater 1" },
+        x: 335,
+        y: 365,
+        skin: "#8d5836",
+        hair: "#cbd5e1",
+        shirt: "#374151",
+        wantsToTalk: true,
+        moodLabel: { es: "Señor de edad · Rival en dominó", en: "Elderly man · Dominoes rival" },
+        dialogue: {
+          es: ["Aquí en la mesa del dominó nosotros sabemos lo que hacemos."],
+          en: ["Right here at the dominoes table we know what we're doing."]
+        }
+      },
+      {
+        id: "cheater-2",
+        name: { es: "Tramposo 2", en: "Cheater 2" },
+        x: 415,
+        y: 365,
+        skin: "#7c4a2b",
+        hair: "#e2e8f0",
+        shirt: "#4b5563",
+        wantsToTalk: true,
+        moodLabel: { es: "Señor de edad · Rival en dominó", en: "Elderly man · Dominoes rival" },
+        dialogue: {
+          es: ["A ver si aguantan el ritmo de nosotros dos."],
+          en: ["Let's see if you can keep up with the two of us."]
+        }
+      },
+      {
+        id: "chiquito-tito",
+        name: { es: "Chiquito", en: "Chiquito" },
+        x: 185,
+        y: 415,
+        skin: "#c48456",
+        hair: "#1e1b18",
+        shirt: "#1f2937",
+        wantsToTalk: true,
+        moodLabel: { es: "Tu pareja de dominó", en: "Your dominoes partner" },
+        dialogue: {
+          es: ["¡Vamos arriba, bro! Juguemos dominó contra Tramposo 1 y Tramposo 2."],
+          en: ["Let's go, bro! Let's play dominoes against Cheater 1 and Cheater 2."]
         }
       }
     ]
@@ -1316,12 +1505,36 @@ function goToSundayMass() {
   if (idx !== -1) enterGame(idx);
 }
 
+function goToPatioTitoInvite() {
+  const idx = scenes.findIndex((s) => s.type === "patio-tito-invite");
+  if (idx !== -1) enterGame(idx);
+}
+
+function goToTitoVilla() {
+  const idx = scenes.findIndex((s) => s.type === "tito-villa");
+  if (idx !== -1) enterGame(idx);
+}
+
 /* ================= DESPEDIDA EN CASA DE STEYSY ================= */
 function checkAllFarewellTalked() {
   const scene = scenes.find((s) => s.type === "steysy-farewell");
   if (!scene) return false;
   const talkableIds = scene.npcs.filter((n) => n.wantsToTalk).map((n) => n.id);
   return talkableIds.every((id) => Boolean(farewellState.talkedTo[id]));
+}
+
+/* ================= MISA -> ANIMACIÓN FINAL DEL PADRE Y PATIO ================= */
+function checkAllMassTalked() {
+  const scene = scenes.find((s) => s.type === "church-mass");
+  if (!scene) return false;
+  const talkableIds = scene.npcs.filter((n) => n.wantsToTalk).map((n) => n.id);
+  return talkableIds.every((id) => Boolean(massState.talkedTo[id]));
+}
+
+function startMassDismissalAnimation() {
+  closeDialogue();
+  massState.dismissalAnimActive = true;
+  massState.dismissalTimer = 180;
 }
 
 /* ================= COMER POLLO Y MINIJUEGO DE DOMINÓ ================= */
@@ -1334,7 +1547,8 @@ function eatChickenInVilla() {
       : "Everyone ate chicken together at Kiko's villa! Only with Nammigris can you play dominoes.";
 }
 
-function resetDominoMatch() {
+function resetDominoMatch(mode = "kiko") {
+  dominoState.mode = mode;
   dominoState.finished = false;
   dominoState.playerTeamScore = 0;
   dominoState.rivalTeamScore = 0;
@@ -1359,8 +1573,8 @@ function resetDominoMatch() {
   dominoState.reactionLine = "";
 }
 
-function openDominoMatch() {
-  if (!villaState.ateChicken) {
+function openDominoMatch(mode = "kiko") {
+  if (mode === "kiko" && !villaState.ateChicken) {
     closeDialogue();
     activeDialogueNpc = {
       id: "kiko-eat-first",
@@ -1379,13 +1593,35 @@ function openDominoMatch() {
   }
 
   closeDialogue();
-  resetDominoMatch();
+  resetDominoMatch(mode);
   dominoState.open = true;
 }
 
 function finishDominoMatch(wonByPlayerTeam) {
   dominoState.open = false;
   dominoState.finished = true;
+
+  if (dominoState.mode === "tito") {
+    // En la villa de Tito: pierden de repente contra Tramposo 1 y Tramposo 2
+    titoVillaState.lostToCheaters = true;
+    dominoState.rivalTeamScore = Math.max(100, dominoState.rivalTeamScore + 35);
+    dominoState.reactionLine = CHEATERS_LOSS_QUOTE;
+
+    activeDialogueNpc = {
+      id: "tito-cheaters-reaction",
+      name: { es: "Tú y Chiquito", en: "You & Chiquito" },
+      wantsToTalk: true,
+      moodLabel: { es: "Perdieron de repente", en: "Sudden loss" },
+      dialogue: {
+        es: [CHEATERS_LOSS_QUOTE],
+        en: [CHEATERS_LOSS_QUOTE]
+      }
+    };
+    activeDialogueStep = 0;
+    dialogueCard.classList.remove("hidden");
+    renderDialogueBox();
+    return;
+  }
 
   if (wonByPlayerTeam) {
     dominoState.playerTeamScore = Math.max(100, dominoState.playerTeamScore + 35);
@@ -1417,6 +1653,12 @@ function finishDominoMatch(wonByPlayerTeam) {
 }
 
 function applyRivalTurnAndCheckWinner() {
+  if (dominoState.mode === "tito") {
+    // Pierden de repente contra Tramposo 1 y Tramposo 2
+    finishDominoMatch(false);
+    return;
+  }
+
   if (dominoState.playerTeamScore >= 100 || dominoState.hand.length === 0) {
     finishDominoMatch(true);
     return;
@@ -1488,7 +1730,10 @@ function playSelectedDominoOnSide(side) {
 function passDominoTurn() {
   if (!dominoState.open || dominoState.finished) return;
   dominoState.rivalTeamScore += 25;
-  dominoState.statusMsg = "Pasaste turno · Esterling y Chiquito sumaron 25 pts.";
+  dominoState.statusMsg =
+    dominoState.mode === "tito"
+      ? "Pasaste turno · Tramposo 1 y Tramposo 2 sumaron."
+      : "Pasaste turno · Esterling y Chiquito sumaron 25 pts.";
   applyRivalTurnAndCheckWinner();
 }
 
@@ -1541,6 +1786,14 @@ function drawDominoTileWithPips(x, y, w, h, a, b, isSelected = false) {
 function drawDominoOverlay() {
   if (!dominoState.open || dominoState.finished) return;
 
+  const isTitoMode = dominoState.mode === "tito";
+  const pairLabel = isTitoMode
+    ? "DOMINÓ · Tú + Chiquito vs. Tramposo 1 + Tramposo 2"
+    : "DOMINÓ · Tú + Nammigris vs. Esterling + Chiquito";
+  const scoreLabel = isTitoMode
+    ? `Tú + Chiquito: ${dominoState.playerTeamScore} pts (${dominoState.hand.length} fichas)   |   Tramposo 1 + Tramposo 2: ${dominoState.rivalTeamScore} pts`
+    : `Tú + Nammigris: ${dominoState.playerTeamScore} pts (${dominoState.hand.length} fichas)   |   Esterling + Chiquito: ${dominoState.rivalTeamScore} pts (${dominoState.rivalHandCount} fichas)`;
+
   ctx.save();
   ctx.fillStyle = "rgba(9, 13, 22, 0.92)";
   ctx.fillRect(65, 62, canvas.width - 130, canvas.height - 124);
@@ -1552,21 +1805,11 @@ function drawDominoOverlay() {
   ctx.fillStyle = "#fde68a";
   ctx.font = "800 17px system-ui, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(
-    lang === "es"
-      ? "DOMINÓ · Tú + Nammigris vs. Esterling + Chiquito"
-      : "DOMINOES · You + Nammigris vs. Esterling + Chiquito",
-    canvas.width / 2,
-    96
-  );
+  ctx.fillText(pairLabel, canvas.width / 2, 96);
 
   ctx.fillStyle = "#f8fafc";
   ctx.font = "700 13px system-ui, sans-serif";
-  ctx.fillText(
-    `Tú + Nammigris: ${dominoState.playerTeamScore} pts (${dominoState.hand.length} fichas)   |   Esterling + Chiquito: ${dominoState.rivalTeamScore} pts (${dominoState.rivalHandCount} fichas)`,
-    canvas.width / 2,
-    122
-  );
+  ctx.fillText(scoreLabel, canvas.width / 2, 122);
 
   const visibleChain = dominoState.playedChain.slice(-6);
   const chainW = 54;
@@ -1622,6 +1865,83 @@ function drawDominoOverlay() {
     "Clic en ficha para elegir · [A/←] Izquierda · [D/→] Derecha · [P] Pasar · [Esc] Salir",
     canvas.width / 2,
     canvas.height - 82
+  );
+  ctx.restore();
+}
+
+/* ================= MENSAJE DE NAMMIGRIS AL LLEGAR A CASA ================= */
+let homeChatOpen = false;
+
+function openHomeChatWithNammigris() {
+  homeChatOpen = true;
+  homeChatIndex = HOME_CHAT_MESSAGES.length - 1;
+}
+
+function drawHomeChatOverlay() {
+  if (!homeChatOpen) return;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(9, 13, 22, 0.94)";
+  ctx.fillRect(55, 36, canvas.width - 110, canvas.height - 72);
+
+  ctx.strokeStyle = "#93c5fd";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(55, 36, canvas.width - 110, canvas.height - 72);
+
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "800 16px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("TELÉFONO · MENSAJES CON NAMMIGRIS (AL LLEGAR A CASA)", canvas.width / 2, 66);
+
+  const visibleCount = Math.min(4, homeChatIndex + 1);
+  const startIdx = Math.max(0, homeChatIndex - visibleCount + 1);
+  let yCursor = 90;
+
+  for (let i = startIdx; i <= homeChatIndex; i++) {
+    const msg = HOME_CHAT_MESSAGES[i];
+    const isLeft = msg.side === "left";
+    const boxW = canvas.width - 230;
+    const boxX = isLeft ? 85 : 145;
+
+    ctx.fillStyle = isLeft ? "#1e293b" : "#1d4ed8";
+    ctx.beginPath();
+    ctx.roundRect(boxX, yCursor, boxW, 84, 10);
+    ctx.fill();
+
+    ctx.fillStyle = isLeft ? "#fde68a" : "#bfdbfe";
+    ctx.font = "700 11px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(msg.sender, boxX + 12, yCursor + 16);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "500 11.5px system-ui, sans-serif";
+    const words = msg.text.split(" ");
+    let line = "";
+    let lineY = yCursor + 32;
+    for (let w = 0; w < words.length; w++) {
+      const testLine = line ? `${line} ${words[w]}` : words[w];
+      if (ctx.measureText(testLine).width > boxW - 24) {
+        ctx.fillText(line, boxX + 12, lineY);
+        line = words[w];
+        lineY += 14;
+      } else {
+        line = testLine;
+      }
+    }
+    if (line) {
+      ctx.fillText(line, boxX + 12, lineY);
+    }
+
+    yCursor += 94;
+  }
+
+  ctx.fillStyle = "#93c5fd";
+  ctx.font = "600 12px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(
+    `Mensaje ${homeChatIndex + 1} de ${HOME_CHAT_MESSAGES.length} · [← / →] Leer mensaje anterior/siguiente · [Esc] Cerrar`,
+    canvas.width / 2,
+    canvas.height - 48
   );
   ctx.restore();
 }
@@ -1903,7 +2223,14 @@ function enterGame(sceneIdx) {
   villaState.ateChicken = false;
   villaState.chickenBannerTimer = 0;
   massState.preachingDone = false;
-  massState.preachingTimer = 0;
+  massState.preachingTimer = massState.preachingDuration;
+  massState.talkedTo = {};
+  massState.dismissalAnimActive = false;
+  massState.dismissalTimer = 0;
+  titoVillaState.lostToCheaters = false;
+  titoVillaState.poolTagActive = false;
+  titoVillaState.poolTagTimer = 0;
+  homeChatOpen = false;
   dominoState.open = false;
   dominoState.finished = false;
   riverSplashTimer = 0;
@@ -1935,8 +2262,12 @@ function enterGame(sceneIdx) {
   } else if (scene.type === "church-mass") {
     player.x = 295;
     player.y = 468;
-    massState.preachingDone = false;
-    massState.preachingTimer = massState.preachingDuration;
+  } else if (scene.type === "patio-tito-invite") {
+    player.x = 240;
+    player.y = 395;
+  } else if (scene.type === "tito-villa") {
+    player.x = 140;
+    player.y = 415;
   } else {
     player.x = 150;
     player.y = 395;
@@ -2035,11 +2366,26 @@ function renderDialogueBox() {
       btnActionExtra.classList.remove("hidden");
       btnActionExtra.textContent = t.eatChickenBtn;
     }
+  } else if (scene && scene.type === "church-mass" && checkAllMassTalked()) {
+    btnActionExtra.classList.remove("hidden");
+    btnActionExtra.textContent = t.endMassPatioBtn;
+  } else if (scene && scene.type === "patio-tito-invite") {
+    btnActionExtra.classList.remove("hidden");
+    btnActionExtra.textContent = t.goTitoVillaBtn;
+  } else if (scene && scene.type === "tito-villa") {
+    btnActionExtra.classList.remove("hidden");
+    btnActionExtra.textContent = t.playTitoDominoBtn;
+    btnActionExtra2.classList.remove("hidden");
+    btnActionExtra2.textContent = titoVillaState.lostToCheaters ? t.poolTagBtn : t.goHomeChatBtn;
   }
 }
 
 function triggerInteract() {
   const scene = scenes[currentSceneIdx];
+
+  if (homeChatOpen) {
+    return;
+  }
 
   if (dominoState.open && !dominoState.finished) {
     return;
@@ -2049,7 +2395,7 @@ function triggerInteract() {
     return;
   }
 
-  if (scene.type === "church-mass" && !massState.preachingDone) {
+  if (scene.type === "church-mass" && (!massState.preachingDone || massState.dismissalAnimActive)) {
     return;
   }
 
@@ -2120,6 +2466,17 @@ function triggerInteract() {
     } else if (scene.type === "kiko-villa") {
       btnActionExtra.classList.remove("hidden");
       btnActionExtra.textContent = uiStrings[lang].eatChickenBtn;
+    } else if (scene.type === "church-mass" && checkAllMassTalked()) {
+      btnActionExtra.classList.remove("hidden");
+      btnActionExtra.textContent = uiStrings[lang].endMassPatioBtn;
+    } else if (scene.type === "patio-tito-invite") {
+      btnActionExtra.classList.remove("hidden");
+      btnActionExtra.textContent = uiStrings[lang].goTitoVillaBtn;
+    } else if (scene.type === "tito-villa") {
+      btnActionExtra.classList.remove("hidden");
+      btnActionExtra.textContent = uiStrings[lang].playTitoDominoBtn;
+      btnActionExtra2.classList.remove("hidden");
+      btnActionExtra2.textContent = uiStrings[lang].poolTagBtn;
     }
     btnNextLine.textContent = uiStrings[lang].closeBtn;
     return;
@@ -2130,6 +2487,9 @@ function triggerInteract() {
   riverDayState.talkedTo[npc.id] = true;
   if (scene.type === "steysy-farewell") {
     farewellState.talkedTo[npc.id] = true;
+  }
+  if (scene.type === "church-mass" && npc.wantsToTalk) {
+    massState.talkedTo[npc.id] = true;
   }
   dialogueCard.classList.remove("hidden");
   renderDialogueBox();
@@ -2649,11 +3009,9 @@ function drawKikoVillaScene() {
 }
 
 function drawChurchMassScene() {
-  // Paredes blancas de la iglesia
   ctx.fillStyle = "#f8fafc";
   ctx.fillRect(0, 0, canvas.width, 320);
 
-  // Arcos arquitectónicos suaves en las paredes blancas
   ctx.strokeStyle = "#cbd5e1";
   ctx.lineWidth = 3;
   [175, 480, 785].forEach((ax) => {
@@ -2665,7 +3023,6 @@ function drawChurchMassScene() {
     ctx.stroke();
   });
 
-  // Altar central y podio del sacerdote dando la misa
   ctx.fillStyle = "#e2e8f0";
   ctx.fillRect(365, 175, 230, 135);
   ctx.fillStyle = "#d9a066";
@@ -2676,12 +3033,10 @@ function drawChurchMassScene() {
   ctx.lineWidth = 2;
   ctx.strokeRect(410, 240, 140, 50);
 
-  // Cruz dorada
   ctx.fillStyle = "#eab308";
   ctx.fillRect(475, 165, 10, 42);
   ctx.fillRect(463, 177, 34, 9);
 
-  // Animación del sacerdote en el podio dando la palabra de Dios
   const preachPulse = Math.sin(Date.now() * 0.008);
   const armWave = preachPulse * 0.35;
 
@@ -2731,11 +3086,9 @@ function drawChurchMassScene() {
 
   ctx.restore();
 
-  // Piso claro de la iglesia
   ctx.fillStyle = "#e5e7eb";
   ctx.fillRect(0, 310, canvas.width, canvas.height - 310);
 
-  // Bancos de madera clara: Familia a la izquierda, personas random a la derecha
   const pewCoords = [
     { x: 95, y: 376, w: 365 },
     { x: 525, y: 376, w: 260 },
@@ -2761,16 +3114,116 @@ function drawChurchMassScene() {
   if (!massState.preachingDone) {
     const secsLeft = Math.max(1, Math.ceil(massState.preachingTimer / 60));
     ctx.fillStyle = "#78350f";
+    ctx.font = "800 13px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      `El Padre (${secsLeft}s): "El amor es paciente, es bondadoso... todo lo soporta en el amor de Dios."`,
+      canvas.width / 2,
+      118
+    );
+  } else if (massState.dismissalAnimActive) {
+    ctx.fillStyle = "#1e3a8a";
     ctx.font = "800 14px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(
-      lang === "es"
-        ? `El Padre está dando la palabra de Dios en el podio (${secsLeft}s)...`
-        : `The Priest is giving the word of God at the podium (${secsLeft}s)...`,
+      "El Padre da por finalizada la misa... ¡Vamos al patio a comer galletas y leche con chocolate!",
       canvas.width / 2,
-      146
+      128
     );
   }
+}
+
+function drawPatioTitoInviteScene() {
+  ctx.fillStyle = "#1d3557";
+  ctx.fillRect(0, 0, canvas.width, 320);
+
+  ctx.fillStyle = "#4d7c0f";
+  ctx.fillRect(0, 320, canvas.width, canvas.height - 320);
+
+  // Mesa del patio con galletas y vasos de leche con chocolate
+  ctx.fillStyle = "#78350f";
+  ctx.beginPath();
+  ctx.roundRect(380, 385, 200, 56, 10);
+  ctx.fill();
+
+  // Galletas
+  ctx.fillStyle = "#d97706";
+  ctx.beginPath();
+  ctx.arc(430, 412, 11, 0, Math.PI * 2);
+  ctx.arc(455, 415, 11, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Vasos de leche con chocolate
+  [505, 540].forEach((gx) => {
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(gx - 8, 396, 16, 22);
+    ctx.fillStyle = "#5c2c16";
+    ctx.fillRect(gx - 6, 401, 12, 15);
+  });
+
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "800 14px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(
+    "EL PATIO · GALLETAS CON LECHE CON CHOCOLATE · INVITACIÓN DE TITO",
+    canvas.width / 2,
+    85
+  );
+}
+
+function drawTitoVillaScene() {
+  const sky = ctx.createLinearGradient(0, 0, 0, 300);
+  sky.addColorStop(0, "#0f172a");
+  sky.addColorStop(1, "#0369a1");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, canvas.width, 300);
+
+  ctx.fillStyle = "#3f6212";
+  ctx.fillRect(0, 300, canvas.width, canvas.height - 300);
+
+  // Mesa de dominó a la izquierda
+  ctx.fillStyle = "#78350f";
+  ctx.beginPath();
+  ctx.roundRect(225, 382, 140, 52, 8);
+  ctx.fill();
+  drawDominoTileWithPips(272, 396, 44, 24, 4, 6, false);
+
+  // Piscina azul a la derecha para jugar al topado
+  ctx.fillStyle = "#0284c7";
+  ctx.beginPath();
+  ctx.roundRect(410, 345, 430, 145, 18);
+  ctx.fill();
+  ctx.strokeStyle = "#bae6fd";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(410, 345, 430, 145);
+
+  if (titoVillaState.poolTagActive) {
+    titoVillaState.swimmers.forEach((sw) => {
+      const isTagger = titoVillaState.taggerId === sw.id;
+      ctx.fillStyle = sw.color;
+      ctx.beginPath();
+      ctx.roundRect(sw.x - 14, sw.y - 4, 28, 30, 8);
+      ctx.fill();
+      ctx.fillStyle = sw.skin;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y - 16, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = isTagger ? "#fde047" : "#ffffff";
+      ctx.font = "700 11px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(isTagger ? `${sw.name} [TOPADO]` : sw.name, sw.x, sw.y - 34);
+    });
+  }
+
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "800 14px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(
+    "VILLA DE TITO · DOMINÓ VS. TRAMPOSOS 1 Y 2 · PISCINA (TOPADO)",
+    canvas.width / 2,
+    78
+  );
 }
 
 function drawRiverDayScene() {
@@ -3244,6 +3697,11 @@ function updateWorld() {
     return;
   }
 
+  if (homeChatOpen) {
+    nearbyHint.classList.add("hidden");
+    return;
+  }
+
   const scene = scenes[currentSceneIdx];
 
   if (scene.type === "river-day" && !riverDayState.introDone) {
@@ -3266,9 +3724,41 @@ function updateWorld() {
     return;
   }
 
+  if (scene.type === "church-mass" && massState.dismissalAnimActive) {
+    massState.dismissalTimer -= 1;
+    if (massState.dismissalTimer <= 0) {
+      massState.dismissalAnimActive = false;
+      goToPatioTitoInvite();
+    }
+    nearbyHint.classList.add("hidden");
+    return;
+  }
+
   if (dominoState.open && !dominoState.finished) {
     nearbyHint.classList.add("hidden");
     return;
+  }
+
+  if (scene.type === "tito-villa" && titoVillaState.poolTagActive) {
+    titoVillaState.poolTagTimer -= 1;
+    if (titoVillaState.tagCooldown > 0) titoVillaState.tagCooldown -= 1;
+    const t = Date.now() * 0.003;
+    titoVillaState.swimmers.forEach((sw, i) => {
+      if (sw.id === "you") {
+        sw.x = player.x;
+        sw.y = player.y;
+      } else {
+        sw.x = 520 + Math.cos(t + i * 1.3) * 145;
+        sw.y = 415 + Math.sin(t * 1.2 + i * 1.7) * 45;
+      }
+      if (titoVillaState.tagCooldown === 0 && sw.id !== titoVillaState.taggerId) {
+        const tagger = titoVillaState.swimmers.find((s) => s.id === titoVillaState.taggerId);
+        if (tagger && Math.hypot(sw.x - tagger.x, sw.y - tagger.y) < 34) {
+          titoVillaState.taggerId = sw.id;
+          titoVillaState.tagCooldown = 60;
+        }
+      }
+    });
   }
 
   if (scene.type === "river-day" && riverDayState.uncleAwayTimer > 0) {
@@ -3406,6 +3896,8 @@ function renderWorld() {
   else if (scene.type === "steysy-farewell") drawSteysyFarewellScene();
   else if (scene.type === "kiko-villa") drawKikoVillaScene();
   else if (scene.type === "church-mass") drawChurchMassScene();
+  else if (scene.type === "patio-tito-invite") drawPatioTitoInviteScene();
+  else if (scene.type === "tito-villa") drawTitoVillaScene();
   else drawRandomDayScene();
 
   if (scene.type === "river-day" && !riverDayState.introDone) {
@@ -3417,6 +3909,7 @@ function renderWorld() {
     const isSeatedScene = scene.type === "kiko-villa" || scene.type === "church-mass";
     const textLabelColor = scene.type === "church-mass" ? "#0f172a" : "#ffffff";
     scene.npcs.forEach((npc) => {
+      if (scene.type === "tito-villa" && titoVillaState.poolTagActive) return;
       drawPerson(
         npc,
         npc.name[lang],
@@ -3473,7 +3966,7 @@ function renderWorld() {
     );
   }
 
-  if (scene.type !== "moto-run") {
+  if (scene.type !== "moto-run" && !(scene.type === "tito-villa" && titoVillaState.poolTagActive)) {
     const showSuitcaseInHand =
       storyFlags.carryingSuitcase && (scene.type === "building" || scene.type === "crossing");
     const isSeatedPlayer = scene.type === "kiko-villa" || scene.type === "church-mass";
@@ -3490,6 +3983,7 @@ function renderWorld() {
   }
 
   drawDominoOverlay();
+  drawHomeChatOverlay();
 }
 
 function gameLoop() {
@@ -3578,6 +4072,19 @@ btnActionExtra.addEventListener("click", () => {
     eatChickenInVilla();
     return;
   }
+  if (scene && scene.type === "church-mass") {
+    startMassDismissalAnimation();
+    return;
+  }
+  if (scene && scene.type === "patio-tito-invite") {
+    closeDialogue();
+    goToTitoVilla();
+    return;
+  }
+  if (scene && scene.type === "tito-villa") {
+    openDominoMatch("tito");
+    return;
+  }
   if (!activeDialogueNpc && riverDayState.unlockedActivities) {
     riverSplashTimer = 60;
     dlgText.textContent =
@@ -3606,7 +4113,20 @@ btnActionExtra.addEventListener("click", () => {
 btnActionExtra2.addEventListener("click", () => {
   const scene = scenes[currentSceneIdx];
   if (scene && scene.type === "kiko-villa" && activeDialogueNpc && activeDialogueNpc.id === "nammi-night") {
-    openDominoMatch();
+    openDominoMatch("kiko");
+    return;
+  }
+  if (scene && scene.type === "tito-villa") {
+    if (titoVillaState.lostToCheaters && !titoVillaState.poolTagActive) {
+      closeDialogue();
+      titoVillaState.poolTagActive = true;
+      titoVillaState.poolTagTimer = 240;
+      player.x = 530;
+      player.y = 415;
+      return;
+    }
+    closeDialogue();
+    openHomeChatWithNammigris();
     return;
   }
   if (!activeDialogueNpc) return;
@@ -3640,6 +4160,24 @@ btnC4DriveOn.addEventListener("click", () => {
 
 window.addEventListener("keydown", (e) => {
   if (gameScreen.classList.contains("hidden")) return;
+
+  if (homeChatOpen) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      homeChatOpen = false;
+      return;
+    }
+    if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
+      e.preventDefault();
+      homeChatIndex = Math.min(HOME_CHAT_MESSAGES.length - 1, homeChatIndex + 1);
+      return;
+    }
+    if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") {
+      e.preventDefault();
+      homeChatIndex = Math.max(0, homeChatIndex - 1);
+      return;
+    }
+  }
 
   if (dominoState.open && !dominoState.finished) {
     const k = e.key.toLowerCase();
