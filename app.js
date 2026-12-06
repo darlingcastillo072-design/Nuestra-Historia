@@ -164,8 +164,8 @@ const uiStrings = {
     openC4Btn: "🟡 Jugar 4 en Raya",
     swimRiverBtn: "💦 Nadar en el río",
     rideMotosBtn: "🏍️ ¡Up! Vamos en moto",
-    eatChickenBtn: "🍗 Comer pollo con todos",
-    playDominoBtn: "🁫 Invitar a Nammigris al dominó",
+    eatChickenBtn: "🍗 Comer pollo",
+    playDominoBtn: "🁫 Jugar dominó con Nammigris",
     nextSundayMassBtn: "⛪ Ir al domingo 20 de sept (Misa) →",
     tip: "WASD / Flechas para moverte · E para interactuar",
     noOneNear: "Camina cerca de alguien para interactuar."
@@ -186,8 +186,8 @@ const uiStrings = {
     openC4Btn: "🟡 Play Connect 4",
     swimRiverBtn: "💦 Swim in the river",
     rideMotosBtn: "🏍️ Up! Ride the bikes",
-    eatChickenBtn: "🍗 Eat chicken with everyone",
-    playDominoBtn: "🁫 Invite Nammigris to dominoes",
+    eatChickenBtn: "🍗 Eat chicken",
+    playDominoBtn: "🁫 Play dominoes with Nammigris",
     nextSundayMassBtn: "⛪ Go to Sunday Sept 20 (Mass) →",
     tip: "WASD / Arrows to move · E to interact",
     noOneNear: "Walk closer to someone to interact."
@@ -781,10 +781,10 @@ const scenes = [
         moodLabel: { es: "Sentado · Muy alto, calvo con barba negra", en: "Seated · Very tall, bald with black beard" },
         dialogue: {
           es: [
-            "¡Llegaron a la villa! Siéntense todos alrededor de la mesa con esta bachata de fondo; comemos pollo primero y después invitas a Nammigris al dominó."
+            "¡Llegaron a la villa! Siéntense todos alrededor de la mesa con esta bachata de fondo; comemos pollo y después solo con Nammigris juegas dominó."
           ],
           en: [
-            "Welcome to the villa! Sit around the table with this bachata playing; we eat chicken first and then invite Nammigris to dominoes."
+            "Welcome to the villa! Sit around the table with this bachata playing; we eat chicken and then only with Nammigris do you play dominoes."
           ]
         }
       },
@@ -1330,8 +1330,8 @@ function eatChickenInVilla() {
   villaState.chickenBannerTimer = 150;
   dlgText.textContent =
     lang === "es"
-      ? "¡Comieron pollo todos juntos en la villa de Kiko! Ya puedes invitar a Nammigris a jugar dominó."
-      : "Everyone ate chicken together at Kiko's villa! You can now invite Nammigris to play dominoes.";
+      ? "¡Comieron pollo todos juntos en la villa de Kiko! Solo con Nammigris puedes jugar dominó."
+      : "Everyone ate chicken together at Kiko's villa! Only with Nammigris can you play dominoes.";
 }
 
 function resetDominoMatch() {
@@ -1368,8 +1368,8 @@ function openDominoMatch() {
       wantsToTalk: true,
       moodLabel: { es: "Pollo primero", en: "Chicken first" },
       dialogue: {
-        es: ["¡Hey, primero comemos pollo todos juntos y después invitas a Nammigris al dominó!"],
-        en: ["Hey, we eat chicken together first and then invite Nammigris to dominoes!"]
+        es: ["¡Hey, primero comemos pollo todos juntos y después juegas dominó con Nammigris!"],
+        en: ["Hey, we eat chicken together first and then play dominoes with Nammigris!"]
       }
     };
     activeDialogueStep = 0;
@@ -2640,8 +2640,8 @@ function drawKikoVillaScene() {
     ctx.textAlign = "center";
     ctx.fillText(
       lang === "es"
-        ? "¡Pollo comido! Habla con Nammigris para invitarla al dominó."
-        : "Chicken eaten! Talk to Nammigris to invite her to dominoes.",
+        ? "¡Pollo comido! Habla con Nammigris para jugar dominó."
+        : "Chicken eaten! Talk to Nammigris to play dominoes.",
       canvas.width / 2,
       138
     );
@@ -2688,7 +2688,6 @@ function drawChurchMassScene() {
   ctx.save();
   ctx.translate(480, 226);
 
-  // Sacerdote (túnica blanca y estola)
   ctx.fillStyle = "#f8fafc";
   ctx.beginPath();
   ctx.roundRect(-12, -10, 24, 28, 6);
@@ -2700,7 +2699,6 @@ function drawChurchMassScene() {
   ctx.fillStyle = "#b45309";
   ctx.fillRect(-5, -10, 10, 24);
 
-  // Brazo animado al hablar
   ctx.save();
   ctx.translate(12, -4);
   ctx.rotate(armWave);
@@ -2712,7 +2710,6 @@ function drawChurchMassScene() {
   ctx.stroke();
   ctx.restore();
 
-  // Cabeza del sacerdote
   ctx.fillStyle = "#d59868";
   ctx.beginPath();
   ctx.arc(0, -21, 11, 0, Math.PI * 2);
@@ -2723,7 +2720,6 @@ function drawChurchMassScene() {
   ctx.arc(0, -24, 11, Math.PI, 0);
   ctx.fill();
 
-  // Ondas suaves de la palabra de Dios
   if (!massState.preachingDone) {
     ctx.strokeStyle = "rgba(180, 83, 9, 0.45)";
     ctx.lineWidth = 2;
