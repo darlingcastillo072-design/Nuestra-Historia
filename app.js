@@ -47,9 +47,7 @@ const dominoState = {
   leftEnd: 4,
   rightEnd: 6,
   selectedTileIdx: 0,
-  playedChain: [
-    { a: 4, b: 6 }
-  ],
+  playedChain: [{ a: 4, b: 6 }],
   hand: [],
   rivalHandCount: 7,
   statusMsg: "",
@@ -62,12 +60,92 @@ const storyFlags = {
   carryingSuitcase: false
 };
 
+/* ================= MÚSICA DE FONDO BACHATA (VILLA DE KIKO) ================= */
+let bachataCtx = null;
+let bachataTimer = null;
+let bachataStep = 0;
+
+function stopBachataBg() {
+  if (bachataTimer) {
+    clearInterval(bachataTimer);
+    bachataTimer = null;
+  }
+}
+
+function playBachataPluck(freq, duration, gainVal, type = "triangle") {
+  if (!bachataCtx) return;
+  const now = bachataCtx.currentTime;
+  const osc = bachataCtx.createOscillator();
+  const gain = bachataCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  osc.connect(gain);
+  gain.connect(bachataCtx.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.02);
+}
+
+function startBachataBg() {
+  if (bachataTimer) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  if (!bachataCtx) {
+    bachataCtx = new AudioContextClass();
+  }
+  if (bachataCtx.state === "suspended") {
+    bachataCtx.resume().catch(() => {});
+  }
+
+  // Progresión romántica estilo bachata dominicana (Am - F - C - G)
+  const requintoNotes = [
+    440.0, 523.25, 659.25, 523.25,
+    349.23, 440.0, 523.25, 440.0,
+    523.25, 659.25, 783.99, 659.25,
+    392.0, 493.88, 587.33, 493.88
+  ];
+  const bassNotes = [
+    110.0, 0, 164.81, 110.0,
+    87.31, 0, 130.81, 87.31,
+    130.81, 0, 196.0, 130.81,
+    98.0, 0, 146.83, 98.0
+  ];
+
+  bachataStep = 0;
+  bachataTimer = setInterval(() => {
+    const scene = scenes[currentSceneIdx];
+    if (!scene || scene.type !== "kiko-villa" || gameScreen.classList.contains("hidden")) {
+      stopBachataBg();
+      return;
+    }
+    if (bachataCtx && bachataCtx.state === "suspended") {
+      bachataCtx.resume().catch(() => {});
+    }
+
+    const idx = bachataStep % requintoNotes.length;
+    const leadFreq = requintoNotes[idx];
+    const bassFreq = bassNotes[idx];
+
+    if (leadFreq > 0) {
+      playBachataPluck(leadFreq, 0.34, 0.045, "triangle");
+    }
+    if (bassFreq > 0) {
+      playBachataPluck(bassFreq, 0.38, 0.055, "sine");
+    }
+    bachataStep += 1;
+  }, 270);
+}
+
 /* ================= TEXTOS DE INTERFAZ ================= */
 const uiStrings = {
   es: {
     date: "7 DE SEPTIEMBRE – 25 DE NOVIEMBRE, 2026",
     title: "Nuestra Historia",
-    desc: "Desde el encuentro en el edificio en Santo Domingo, cruzando la calle, jugando 0 Mata 0 y 4 en Raya en la RAV4 blanca, el parador, la llegada a casa de Steysy, el día del río y motores, y la noche de pollo y dominó en la villa de madera de Kiko.",
+    desc: "Desde el encuentro en el edificio en Santo Domingo, cruzando la calle, jugando 0 Mata 0 y 4 en Raya en la RAV4 blanca, el parador, casa de Steysy, el día del río y motores, la noche de bachata, pollo y dominó en la villa de Kiko, y la misa del domingo 20 de septiembre.",
     startMain: "Iniciar Nuestra Historia",
     startSide: "Historias Aparte / Días Randoms",
     backMenu: "← Menú",
@@ -81,14 +159,15 @@ const uiStrings = {
     swimRiverBtn: "💦 Nadar en el río",
     rideMotosBtn: "🏍️ ¡Up! Vamos en moto",
     eatChickenBtn: "🍗 Comer pollo con todos",
-    playDominoBtn: "🁫 Jugar dominó (Tú + Nammigris vs. Esterling + Chiquito)",
+    playDominoBtn: "🁫 Invitar a Nammigris al dominó",
+    nextSundayMassBtn: "⛪ Ir al domingo 20 de sept (Misa) →",
     tip: "WASD / Flechas para moverte · E para interactuar",
     noOneNear: "Camina cerca de alguien para interactuar."
   },
   en: {
     date: "SEPTEMBER 7 – NOVEMBER 25, 2026",
     title: "Our Story",
-    desc: "From meeting inside the building in Santo Domingo, crossing the street, playing Tic-Tac-Toe & Connect 4 in the white RAV4, the parador, arriving at Steysy's house, the river & bikes day, and the night of chicken & dominoes at Kiko's wooden villa.",
+    desc: "From meeting inside the building in Santo Domingo, crossing the street, playing Tic-Tac-Toe & Connect 4 in the white RAV4, the parador, Steysy's house, the river & bikes day, the night of bachata, chicken & dominoes at Kiko's villa, and Sunday Mass on September 20.",
     startMain: "Start Our Story",
     startSide: "Side Stories / Random Days",
     backMenu: "← Menu",
@@ -102,7 +181,8 @@ const uiStrings = {
     swimRiverBtn: "💦 Swim in the river",
     rideMotosBtn: "🏍️ Up! Ride the bikes",
     eatChickenBtn: "🍗 Eat chicken with everyone",
-    playDominoBtn: "🁫 Play dominoes (You + Nammigris vs. Esterling + Chiquito)",
+    playDominoBtn: "🁫 Invite Nammigris to dominoes",
+    nextSundayMassBtn: "⛪ Go to Sunday Sept 20 (Mass) →",
     tip: "WASD / Arrows to move · E to interact",
     noOneNear: "Walk closer to someone to interact."
   }
@@ -675,8 +755,8 @@ const scenes = [
   {
     id: "kiko-villa-night",
     title: {
-      es: "9. Villa de Kiko (Madera y Luces) · Todos sentados, pollo primero y dominó",
-      en: "9. Kiko's Wooden Villa (String Lights) · All Seated, Chicken First & Dominoes"
+      es: "9. Villa de Kiko (Madera, Luces y Bachata) · Pollo y Dominó con Nammigris",
+      en: "9. Kiko's Wooden Villa (Lights & Bachata) · Chicken & Dominoes with Nammigris"
     },
     type: "kiko-villa",
     hasTraffic: false,
@@ -695,10 +775,10 @@ const scenes = [
         moodLabel: { es: "Sentado · Muy alto, calvo con barba negra", en: "Seated · Very tall, bald with black beard" },
         dialogue: {
           es: [
-            "¡Llegaron a la villa! Siéntense todos alrededor de la mesa, comemos pollo primero y después le dan al dominó."
+            "¡Llegaron a la villa! Siéntense todos alrededor de la mesa con esta bachata de fondo; comemos pollo primero y después invitas a Nammigris al dominó."
           ],
           en: [
-            "Welcome to the villa! Sit around the table, we eat chicken first and then play dominoes."
+            "Welcome to the villa! Sit around the table with this bachata playing; we eat chicken first and then invite Nammigris to dominoes."
           ]
         }
       },
@@ -713,8 +793,8 @@ const scenes = [
         wantsToTalk: true,
         moodLabel: { es: "Sentado en la mesa", en: "Seated at the table" },
         dialogue: {
-          es: ["Ese pollo está bien bueno. Coman tranquilos antes de jugar dominó."],
-          en: ["That chicken is real good. Eat calmly before playing dominoes."]
+          es: ["Ese pollo está bien bueno. Coman tranquilos con esta bachata suave."],
+          en: ["That chicken is real good. Eat calmly with this smooth bachata."]
         }
       },
       {
@@ -745,8 +825,8 @@ const scenes = [
         wantsToTalk: true,
         moodLabel: { es: "7 años · Sentado comiendo pollo", en: "7 years old · Seated eating chicken" },
         dialogue: {
-          es: ["¡Darlyng, el pollo está rico! ¡Después quiero ver quién gana en el dominó!"],
-          en: ["Darlyng, the chicken is tasty! Later I wanna see who wins dominoes!"]
+          es: ["¡Darlyng, el pollo está rico! ¡Después quiero ver cuando juegues dominó con Nammigris!"],
+          en: ["Darlyng, the chicken is tasty! Later I wanna watch when you play dominoes with Nammigris!"]
         }
       },
       {
@@ -812,10 +892,10 @@ const scenes = [
         moodLabel: { es: "Sentado · Pareja con Chiquito", en: "Seated · Partner with Chiquito" },
         dialogue: {
           es: [
-            "Primero metámosle al pollo, que después en el dominó Chiquito y yo les vamos a dar duro a ti y a Nammigris."
+            "Primero metámosle al pollo, que después cuando invites a Nammigris al dominó Chiquito y yo les vamos a dar duro."
           ],
           en: [
-            "Let's hit the chicken first, because in dominoes Chiquito and I are going to give you and Nammigris a tough game."
+            "Let's hit the chicken first, because when you invite Nammigris to dominoes Chiquito and I are going to give you a tough game."
           ]
         }
       },
@@ -831,11 +911,178 @@ const scenes = [
         moodLabel: { es: "Sentado · Pareja con Esterling", en: "Seated · Partner with Esterling" },
         dialogue: {
           es: [
-            "¡Ya tú sabes! Comemos pollo y nos sentamos Esterling y yo contra ti y Nammigris en el dominó."
+            "¡Ya tú sabes! Comemos pollo y nos sentamos Esterling y yo contra ti y Nammigris."
           ],
           en: [
-            "You already know! We eat chicken and Esterling and I sit down against you and Nammigris in dominoes."
+            "You already know! We eat chicken and Esterling and I sit down against you and Nammigris."
           ]
+        }
+      }
+    ]
+  },
+  {
+    id: "sunday-mass-sept20",
+    title: {
+      es: "10. Domingo 20 de septiembre, 2026 · La Misa en familia (Iglesia blanca y bancos de madera clara)",
+      en: "10. Sunday, September 20, 2026 · Family Mass (White Church & Light Wood Pews)"
+    },
+    type: "church-mass",
+    hasTraffic: false,
+    npcs: [
+      {
+        id: "nammi-church",
+        name: { es: "Nammigris", en: "Nammigris" },
+        x: 425,
+        y: 365,
+        skin: "#ffe2ce",
+        hair: "#e5be53",
+        shirt: "#24324d",
+        hasBlackBackpack: false,
+        wantsToTalk: true,
+        moodLabel: { es: "Sentada contigo en misa · Sin mochila", en: "Seated with you at Mass · No backpack" },
+        dialogue: {
+          es: ["Yo no entiendo nada"],
+          en: ["Yo no entiendo nada"]
+        }
+      },
+      {
+        id: "mom-church",
+        name: { es: "Madre", en: "Mom" },
+        x: 295,
+        y: 365,
+        skin: "#c98b5b",
+        hair: "#5c3822",
+        shirt: "#253149",
+        wantsToTalk: true,
+        moodLabel: { es: "En misa · Domingo 20 de sept", en: "At Mass · Sunday Sept 20" },
+        dialogue: {
+          es: ["Vinimos todos juntos en familia a la misa de este domingo 20 de septiembre."],
+          en: ["We all came together as a family to Mass this Sunday, September 20."]
+        }
+      },
+      {
+        id: "steysy-church",
+        name: { es: "Steysy", en: "Steysy" },
+        x: 555,
+        y: 365,
+        skin: "#d49e76",
+        hair: "#2c1f18",
+        shirt: "#3b2336",
+        wantsToTalk: true,
+        moodLabel: { es: "Sentada en los bancos de madera clara", en: "Seated on light wood pews" },
+        dialogue: {
+          es: ["Qué bonita esta iglesia blanca; estamos todos en misa hoy domingo."],
+          en: ["How pretty this white church is; we're all at Mass this Sunday."]
+        }
+      },
+      {
+        id: "esterling-church",
+        name: { es: "Esterling", en: "Esterling" },
+        x: 660,
+        y: 365,
+        skin: "#6e442b",
+        hair: "#1c1918",
+        shirt: "#1e222b",
+        wantsToTalk: true,
+        moodLabel: { es: "En misa", en: "At Mass" },
+        dialogue: {
+          es: ["Aquí tranquilos en la misa del domingo con toda la familia."],
+          en: ["Quietly here at Sunday Mass with the whole family."]
+        }
+      },
+      {
+        id: "brailing-church",
+        name: { es: "Brailing", en: "Brailing" },
+        x: 750,
+        y: 382,
+        skin: "#5a3721",
+        hair: "#18181b",
+        shirt: "#283645",
+        isChild: true,
+        childScale: 0.72,
+        wantsToTalk: true,
+        moodLabel: { es: "7 años · Sentado en misa", en: "7 years old · Seated at Mass" },
+        dialogue: {
+          es: ["¡Darlyng, estamos en la iglesia blanca!"],
+          en: ["Darlyng, we're in the white church!"]
+        }
+      },
+      {
+        id: "tio-church",
+        name: { es: "Tío", en: "Uncle" },
+        x: 245,
+        y: 448,
+        skin: "#9c633b",
+        hair: "#27272a",
+        shirt: "#334155",
+        wantsToTalk: true,
+        moodLabel: { es: "Sentado en misa", en: "Seated at Mass" },
+        dialogue: {
+          es: ["Domingo de misa en familia antes de seguir el día."],
+          en: ["Sunday Mass with family before continuing the day."]
+        }
+      },
+      {
+        id: "chabe-church",
+        name: { es: "Chabe", en: "Chabe" },
+        x: 335,
+        y: 448,
+        skin: "#a86c43",
+        hair: "#1f1916",
+        shirt: "#4c2a3c",
+        wantsToTalk: true,
+        moodLabel: { es: "Sentada en misa", en: "Seated at Mass" },
+        dialogue: {
+          es: ["Qué paz se siente aquí en misa todos juntos."],
+          en: ["Such a peaceful feeling here at Mass all together."]
+        }
+      },
+      {
+        id: "junior-church",
+        name: { es: "Junior (3 años)", en: "Junior (3 yrs)" },
+        x: 410,
+        y: 468,
+        skin: "#8a5432",
+        hair: "#18181b",
+        shirt: "#1d4ed8",
+        isChild: true,
+        childScale: 0.48,
+        wantsToTalk: false,
+        moodLabel: { es: "3 años · Tranquilo junto a Chabe", en: "3 years old · Calm next to Chabe" },
+        refusal: {
+          es: "(Junior tiene 3 años y está sentadito tranquilo junto a Chabe en la misa).",
+          en: "(Junior is 3 years old and sits quietly next to Chabe during Mass)."
+        },
+        dialogue: { es: [""], en: [""] }
+      },
+      {
+        id: "chiquito-church",
+        name: { es: "Chiquito", en: "Chiquito" },
+        x: 605,
+        y: 448,
+        skin: "#c48456",
+        hair: "#1e1b18",
+        shirt: "#1f2937",
+        wantsToTalk: true,
+        moodLabel: { es: "Sentado en misa", en: "Seated at Mass" },
+        dialogue: {
+          es: ["Vinimos todos a misa hoy domingo 20 de septiembre."],
+          en: ["We all came to Mass this Sunday, September 20."]
+        }
+      },
+      {
+        id: "ian-church",
+        name: { es: "Ian", en: "Ian" },
+        x: 705,
+        y: 448,
+        skin: "#c98b5b",
+        hair: "#231f1e",
+        shirt: "#172554",
+        wantsToTalk: true,
+        moodLabel: { es: "Sentado en misa", en: "Seated at Mass" },
+        dialogue: {
+          es: ["Aquí acompañándolos en la misa del domingo."],
+          en: ["Here joining you at Sunday Mass."]
         }
       }
     ]
@@ -980,6 +1227,11 @@ function goToKikoVillaNight() {
   if (idx !== -1) enterGame(idx);
 }
 
+function goToSundayMass() {
+  const idx = scenes.findIndex((s) => s.type === "church-mass");
+  if (idx !== -1) enterGame(idx);
+}
+
 /* ================= DESPEDIDA EN CASA DE STEYSY ================= */
 function checkAllFarewellTalked() {
   const scene = scenes.find((s) => s.type === "steysy-farewell");
@@ -994,8 +1246,8 @@ function eatChickenInVilla() {
   villaState.chickenBannerTimer = 150;
   dlgText.textContent =
     lang === "es"
-      ? "¡Comieron pollo todos juntos en la villa de Kiko! Ya pueden jugar dominó."
-      : "Everyone ate chicken together at Kiko's villa! You can now play dominoes.";
+      ? "¡Comieron pollo todos juntos en la villa de Kiko! Ya puedes invitar a Nammigris a jugar dominó."
+      : "Everyone ate chicken together at Kiko's villa! You can now invite Nammigris to play dominoes.";
 }
 
 function resetDominoMatch() {
@@ -1006,7 +1258,6 @@ function resetDominoMatch() {
   dominoState.rightEnd = 6;
   dominoState.selectedTileIdx = 0;
   dominoState.playedChain = [{ a: 4, b: 6 }];
-  // Tus 7 fichas iniciales de dominó (doble-seis)
   dominoState.hand = [
     { a: 6, b: 6 },
     { a: 6, b: 3 },
@@ -1033,8 +1284,8 @@ function openDominoMatch() {
       wantsToTalk: true,
       moodLabel: { es: "Pollo primero", en: "Chicken first" },
       dialogue: {
-        es: ["¡Hey, primero comemos pollo todos juntos y después jugamos dominó!"],
-        en: ["Hey, we eat chicken together first and then play dominoes!"]
+        es: ["¡Hey, primero comemos pollo todos juntos y después invitas a Nammigris al dominó!"],
+        en: ["Hey, we eat chicken together first and then invite Nammigris to dominoes!"]
       }
     };
     activeDialogueStep = 0;
@@ -1091,7 +1342,6 @@ function applyRivalTurnAndCheckWinner() {
     return;
   }
 
-  // Esterling y Chiquito juegan su ficha
   if (dominoState.rivalHandCount > 0) {
     dominoState.rivalHandCount -= 1;
     dominoState.rivalTeamScore += 20;
@@ -1192,7 +1442,6 @@ function drawDominoTileWithPips(x, y, w, h, a, b, isSelected = false) {
   ctx.lineWidth = isSelected ? 3 : 2;
   ctx.strokeRect(x, y, w, h);
 
-  // División central de la ficha
   ctx.strokeStyle = "#1e293b";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -1235,7 +1484,6 @@ function drawDominoOverlay() {
     122
   );
 
-  // Cadena de fichas jugadas en el centro
   const visibleChain = dominoState.playedChain.slice(-6);
   const chainW = 54;
   const chainGap = 8;
@@ -1252,7 +1500,6 @@ function drawDominoOverlay() {
     196
   );
 
-  // Botones para jugar a la izquierda, derecha o pasar
   ctx.fillStyle = "#1e3a8a";
   ctx.fillRect(canvas.width / 2 - 220, 212, 130, 30);
   ctx.fillStyle = "#14532d";
@@ -1266,7 +1513,6 @@ function drawDominoOverlay() {
   ctx.fillText("Derecha [D] →", canvas.width / 2, 231);
   ctx.fillText("Pasar [P]", canvas.width / 2 + 155, 231);
 
-  // Tus fichas de dominó en mano (hasta 7)
   const tileW = 64;
   const tileH = 38;
   const gap = 10;
@@ -1575,6 +1821,7 @@ function enterGame(sceneIdx) {
   dominoState.open = false;
   dominoState.finished = false;
   riverSplashTimer = 0;
+  stopBachataBg();
   closeDialogue();
   photoModal.classList.add("hidden");
   tttModal.classList.add("hidden");
@@ -1596,9 +1843,12 @@ function enterGame(sceneIdx) {
     player.x = 240;
     player.y = 395;
   } else if (scene.type === "kiko-villa") {
-    // Sentado alrededor de la mesa central en la Villa de Kiko
     player.x = 425;
     player.y = 484;
+    startBachataBg();
+  } else if (scene.type === "church-mass") {
+    player.x = 490;
+    player.y = 365;
   } else {
     player.x = 150;
     player.y = 395;
@@ -1610,6 +1860,7 @@ function enterGame(sceneIdx) {
 }
 
 function returnToMenu() {
+  stopBachataBg();
   closeDialogue();
   gameScreen.classList.add("hidden");
   startScreen.classList.remove("hidden");
@@ -1684,10 +1935,18 @@ function renderDialogueBox() {
     btnActionExtra2.classList.remove("hidden");
     btnActionExtra2.textContent = t.rideMotosBtn;
   } else if (scene && scene.type === "kiko-villa") {
-    btnActionExtra.classList.remove("hidden");
-    btnActionExtra.textContent = t.eatChickenBtn;
-    btnActionExtra2.classList.remove("hidden");
-    btnActionExtra2.textContent = t.playDominoBtn;
+    if (activeDialogueNpc.id === "player-domino-reaction") {
+      btnActionExtra.classList.remove("hidden");
+      btnActionExtra.textContent = t.nextSundayMassBtn;
+    } else if (activeDialogueNpc.id === "nammi-night") {
+      btnActionExtra.classList.remove("hidden");
+      btnActionExtra.textContent = t.eatChickenBtn;
+      btnActionExtra2.classList.remove("hidden");
+      btnActionExtra2.textContent = t.playDominoBtn;
+    } else {
+      btnActionExtra.classList.remove("hidden");
+      btnActionExtra.textContent = t.eatChickenBtn;
+    }
   }
 }
 
@@ -1769,8 +2028,6 @@ function triggerInteract() {
     } else if (scene.type === "kiko-villa") {
       btnActionExtra.classList.remove("hidden");
       btnActionExtra.textContent = uiStrings[lang].eatChickenBtn;
-      btnActionExtra2.classList.remove("hidden");
-      btnActionExtra2.textContent = uiStrings[lang].playDominoBtn;
     }
     btnNextLine.textContent = uiStrings[lang].closeBtn;
     return;
@@ -2181,7 +2438,6 @@ function drawKikoVillaScene() {
   ctx.fillStyle = nightSky;
   ctx.fillRect(0, 0, canvas.width, 330);
 
-  // Cabaña de madera de Kiko
   ctx.fillStyle = "#7c4724";
   ctx.fillRect(470, 125, 410, 205);
 
@@ -2211,12 +2467,11 @@ function drawKikoVillaScene() {
   ctx.font = "800 13px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(
-    lang === "es" ? "VILLA DE KIKO · MADERA Y LUCES" : "KIKO'S WOODEN VILLA · LIGHTS",
+    lang === "es" ? "VILLA DE KIKO · MADERA, LUCES Y BACHATA ♪" : "KIKO'S WOODEN VILLA · LIGHTS & BACHATA ♪",
     675,
     112
   );
 
-  // Piso de tablas de madera
   const woodFloor = ctx.createLinearGradient(0, 330, 0, canvas.height);
   woodFloor.addColorStop(0, "#5c3419");
   woodFloor.addColorStop(1, "#3b200e");
@@ -2241,7 +2496,6 @@ function drawKikoVillaScene() {
   ctx.lineWidth = 3;
   ctx.strokeRect(375, 378, 220, 74);
 
-  // Platos de pollo antes de jugar dominó (o fichas de dominó listas después de comer)
   if (!villaState.ateChicken) {
     [420, 485, 550].forEach((px) => {
       ctx.fillStyle = "#f8fafc";
@@ -2296,12 +2550,75 @@ function drawKikoVillaScene() {
     ctx.textAlign = "center";
     ctx.fillText(
       lang === "es"
-        ? "¡Pollo comido! Ya pueden jugar dominó."
-        : "Chicken eaten! You can now play dominoes.",
+        ? "¡Pollo comido! Habla con Nammigris para invitarla al dominó."
+        : "Chicken eaten! Talk to Nammigris to invite her to dominoes.",
       canvas.width / 2,
       138
     );
   }
+}
+
+function drawChurchMassScene() {
+  // Paredes blancas de la iglesia
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(0, 0, canvas.width, 320);
+
+  // Arcos arquitectónicos suaves en las paredes blancas
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.lineWidth = 3;
+  [175, 480, 785].forEach((ax) => {
+    ctx.beginPath();
+    ctx.arc(ax, 145, 65, Math.PI, 0);
+    ctx.lineTo(ax + 65, 290);
+    ctx.moveTo(ax - 65, 145);
+    ctx.lineTo(ax - 65, 290);
+    ctx.stroke();
+  });
+
+  // Altar central en blanco y madera clara
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fillRect(365, 165, 230, 145);
+  ctx.fillStyle = "#d9a066";
+  ctx.beginPath();
+  ctx.roundRect(410, 235, 140, 55, 6);
+  ctx.fill();
+  ctx.strokeStyle = "#b47b44";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(410, 235, 140, 55);
+
+  // Cruz dorada sobre el altar
+  ctx.fillStyle = "#eab308";
+  ctx.fillRect(475, 172, 10, 44);
+  ctx.fillRect(463, 184, 34, 9);
+
+  // Piso claro de la iglesia
+  ctx.fillStyle = "#e5e7eb";
+  ctx.fillRect(0, 310, canvas.width, canvas.height - 310);
+
+  // Bancos de madera clara (fila delantera y trasera, izquierda y derecha)
+  const pewCoords = [
+    { x: 220, y: 376, w: 250 },
+    { x: 520, y: 376, w: 265 },
+    { x: 215, y: 458, w: 245 },
+    { x: 530, y: 458, w: 255 }
+  ];
+
+  pewCoords.forEach((pew) => {
+    // Respaldo de madera clara
+    ctx.fillStyle = "#e0ac73";
+    ctx.beginPath();
+    ctx.roundRect(pew.x, pew.y - 16, pew.w, 12, 4);
+    ctx.fill();
+    ctx.strokeStyle = "#b8824a";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(pew.x, pew.y - 16, pew.w, 12);
+
+    // Asiento de madera clara
+    ctx.fillStyle = "#cfa068";
+    ctx.beginPath();
+    ctx.roundRect(pew.x - 4, pew.y - 4, pew.w + 8, 12, 4);
+    ctx.fill();
+  });
 }
 
 function drawRiverDayScene() {
@@ -2583,7 +2900,15 @@ function drawRandomDayScene() {
   ctx.fillRect(0, 320, canvas.width, canvas.height - 320);
 }
 
-function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = false, isSeated = false) {
+function drawPerson(
+  person,
+  label,
+  isHighlighted,
+  canTalk,
+  carryingSuitcase = false,
+  isSeated = false,
+  labelColor = "#ffffff"
+) {
   if (person.hidden) return;
 
   if (person.isVehicle) {
@@ -2679,8 +3004,7 @@ function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = fa
   ctx.scale(scale, scale);
 
   if (isSeated) {
-    // Silla de madera
-    ctx.fillStyle = "#5c3419";
+    ctx.fillStyle = "#cfa068";
     ctx.beginPath();
     ctx.roundRect(-18, 12, 36, 12, 4);
     ctx.fill();
@@ -2742,7 +3066,7 @@ function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = fa
 
   ctx.restore();
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = labelColor;
   ctx.font = "700 13px system-ui, sans-serif";
   ctx.textAlign = "center";
   const labelY = isChild ? y - 36 : tallScale ? y - 56 : y - 50;
@@ -2822,7 +3146,7 @@ function updateWorld() {
     player.y = Math.max(195, Math.min(canvas.height - 45, player.y));
   } else if (scene.type === "moto-run") {
     player.y = Math.max(265, Math.min(canvas.height - 55, player.y));
-  } else if (scene.type === "kiko-villa") {
+  } else if (scene.type === "kiko-villa" || scene.type === "church-mass") {
     player.y = Math.max(320, Math.min(canvas.height - 48, player.y));
   } else {
     player.y = Math.max(365, Math.min(canvas.height - 52, player.y));
@@ -2919,6 +3243,7 @@ function renderWorld() {
   else if (scene.type === "moto-run") drawMotoRunScene();
   else if (scene.type === "steysy-farewell") drawSteysyFarewellScene();
   else if (scene.type === "kiko-villa") drawKikoVillaScene();
+  else if (scene.type === "church-mass") drawChurchMassScene();
   else drawRandomDayScene();
 
   if (scene.type === "river-day" && !riverDayState.introDone) {
@@ -2927,9 +3252,18 @@ function renderWorld() {
 
   if (scene.type !== "moto-run") {
     const near = findNearestNpc();
-    const isVillaSeated = scene.type === "kiko-villa";
+    const isSeatedScene = scene.type === "kiko-villa" || scene.type === "church-mass";
+    const textLabelColor = scene.type === "church-mass" ? "#0f172a" : "#ffffff";
     scene.npcs.forEach((npc) => {
-      drawPerson(npc, npc.name[lang], near && near.id === npc.id, npc.wantsToTalk, false, isVillaSeated);
+      drawPerson(
+        npc,
+        npc.name[lang],
+        near && near.id === npc.id,
+        npc.wantsToTalk,
+        false,
+        isSeatedScene,
+        textLabelColor
+      );
     });
   }
 
@@ -2980,13 +3314,16 @@ function renderWorld() {
   if (scene.type !== "moto-run") {
     const showSuitcaseInHand =
       storyFlags.carryingSuitcase && (scene.type === "building" || scene.type === "crossing");
+    const isSeatedPlayer = scene.type === "kiko-villa" || scene.type === "church-mass";
+    const playerLabelColor = scene.type === "church-mass" ? "#0f172a" : "#ffffff";
     drawPerson(
       player,
       lang === "es" ? "Tú" : "You",
       false,
       true,
       showSuitcaseInHand,
-      scene.type === "kiko-villa"
+      isSeatedPlayer,
+      playerLabelColor
     );
   }
 
@@ -3007,7 +3344,6 @@ canvas.addEventListener("click", (e) => {
   const clickX = ((e.clientX - rect.left) / rect.width) * canvas.width;
   const clickY = ((e.clientY - rect.top) / rect.height) * canvas.height;
 
-  // Botones Izquierda / Derecha / Pasar
   if (clickY >= 212 && clickY <= 242) {
     if (clickX >= canvas.width / 2 - 220 && clickX <= canvas.width / 2 - 90) {
       playSelectedDominoOnSide("left");
@@ -3023,7 +3359,6 @@ canvas.addEventListener("click", (e) => {
     }
   }
 
-  // Selección de ficha en tu mano
   const tileW = 64;
   const tileH = 38;
   const gap = 10;
@@ -3073,6 +3408,11 @@ btnCloseDlg.addEventListener("click", closeDialogue);
 btnActionExtra.addEventListener("click", () => {
   const scene = scenes[currentSceneIdx];
   if (scene && scene.type === "kiko-villa") {
+    if (activeDialogueNpc && activeDialogueNpc.id === "player-domino-reaction") {
+      closeDialogue();
+      goToSundayMass();
+      return;
+    }
     eatChickenInVilla();
     return;
   }
@@ -3103,7 +3443,7 @@ btnActionExtra.addEventListener("click", () => {
 
 btnActionExtra2.addEventListener("click", () => {
   const scene = scenes[currentSceneIdx];
-  if (scene && scene.type === "kiko-villa") {
+  if (scene && scene.type === "kiko-villa" && activeDialogueNpc && activeDialogueNpc.id === "nammi-night") {
     openDominoMatch();
     return;
   }
