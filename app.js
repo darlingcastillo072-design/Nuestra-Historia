@@ -59,11 +59,30 @@ const MASS_SERMON_LINES = [
   }
 ];
 
+// 1 min 45 seg = 105s (6300 frames a 60fps): 20s por cada una de las primeras 5 partes + 5s la última
+const MASS_SERMON_DURATIONS_FRAMES = [1200, 1200, 1200, 1200, 1200, 300];
+const TOTAL_SERMON_FRAMES = MASS_SERMON_DURATIONS_FRAMES.reduce((sum, n) => sum + n, 0);
+
+function getSermonPartAtElapsed(elapsedFrames) {
+  let acc = 0;
+  for (let i = 0; i < MASS_SERMON_DURATIONS_FRAMES.length; i++) {
+    const dur = MASS_SERMON_DURATIONS_FRAMES[i];
+    if (elapsedFrames < acc + dur || i === MASS_SERMON_DURATIONS_FRAMES.length - 1) {
+      return {
+        index: i,
+        partRemainingFrames: Math.max(0, acc + dur - elapsedFrames)
+      };
+    }
+    acc += dur;
+  }
+  return { index: MASS_SERMON_DURATIONS_FRAMES.length - 1, partRemainingFrames: 0 };
+}
+
 // Estado de la misa del domingo 20 de septiembre (animación del sacerdote + cierre y patio)
 const massState = {
   preachingDone: false,
-  preachingTimer: 1680,
-  preachingDuration: 1680,
+  preachingTimer: TOTAL_SERMON_FRAMES,
+  preachingDuration: TOTAL_SERMON_FRAMES,
   talkedTo: {},
   dismissalAnimActive: false,
   dismissalTimer: 0
@@ -2436,7 +2455,8 @@ function enterGame(sceneIdx) {
   villaState.ateChicken = false;
   villaState.chickenBannerTimer = 0;
   massState.preachingDone = false;
-  massState.preachingTimer = massState.preachingDuration;
+  massState.preachingDuration = TOTAL_SERMON_FRAMES;
+  massState.preachingTimer = TOTAL_SERMON_FRAMES;
   massState.talkedTo = {};
   massState.dismissalAnimActive = false;
   massState.dismissalTimer = 0;
@@ -3222,7 +3242,7 @@ function drawKikoVillaScene() {
   }
 }
 
-function drawWrappedSermonBox(text, secsLeft, idx, total) {
+function drawWrappedSermonBox(text, partSecsLeft, totalSecsLeft, idx, total) {
   ctx.save();
   ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
   ctx.beginPath();
@@ -3237,8 +3257,8 @@ function drawWrappedSermonBox(text, secsLeft, idx, total) {
   ctx.textAlign = "center";
   ctx.fillText(
     lang === "es"
-      ? `EL PADRE · PARTE ${idx + 1}/${total} (${secsLeft}s restantes)`
-      : `THE PRIEST · PART ${idx + 1}/${total} (${secsLeft}s left)`,
+      ? `EL PADRE · PARTE ${idx + 1}/${total} (${partSecsLeft}s parte · ${totalSecsLeft}s total)`
+      : `THE PRIEST · PART ${idx + 1}/${total} (${partSecsLeft}s part · ${totalSecsLeft}s total)`,
     canvas.width / 2,
     64
   );
@@ -3369,14 +3389,12 @@ function drawChurchMassScene() {
   });
 
   if (!massState.preachingDone) {
-    const elapsed = massState.preachingDuration - massState.preachingTimer;
-    const idx = Math.min(
-      MASS_SERMON_LINES.length - 1,
-      Math.floor((elapsed / massState.preachingDuration) * MASS_SERMON_LINES.length)
-    );
-    const secsLeft = Math.max(1, Math.ceil(massState.preachingTimer / 60));
+    const elapsed = Math.max(0, massState.preachingDuration - massState.preachingTimer);
+    const { index: idx, partRemainingFrames } = getSermonPartAtElapsed(elapsed);
+    const partSecsLeft = Math.max(1, Math.ceil(partRemainingFrames / 60));
+    const totalSecsLeft = Math.max(1, Math.ceil(massState.preachingTimer / 60));
     const currentLine = MASS_SERMON_LINES[idx][lang] || MASS_SERMON_LINES[idx].es;
-    drawWrappedSermonBox(currentLine, secsLeft, idx, MASS_SERMON_LINES.length);
+    drawWrappedSermonBox(currentLine, partSecsLeft, totalSecsLeft, idx, MASS_SERMON_LINES.length);
   } else if (massState.dismissalAnimActive) {
     ctx.fillStyle = "#1e3a8a";
     ctx.font = "800 14px system-ui, sans-serif";
