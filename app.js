@@ -88,42 +88,63 @@ const storyFlags = {
   carryingSuitcase: false
 };
 
-/* ================= MENSAJE EXACTO DE NAMMIGRIS AL LLEGAR A CASA ================= */
+/* ================= MENSAJE DE NAMMIGRIS AL LLEGAR A CASA (ES / EN) ================= */
 const HOME_CHAT_MESSAGES = [
   {
-    sender: "Nammigris",
+    sender: { es: "Nammigris", en: "Nammigris" },
     side: "left",
-    text: "Tengo algo que quiero preguntarte, pero me da un poco de miedo, jaja. No es nada grave, jaja, creo."
+    text: {
+      es: "Tengo algo que quiero preguntarte, pero me da un poco de miedo, jaja. No es nada grave, jaja, creo.",
+      en: "I have something I want to ask you, but I'm a little scared, haha. It's nothing serious, haha, I think."
+    }
   },
   {
-    sender: "Tú",
+    sender: { es: "Tú", en: "You" },
     side: "right",
-    text: "Dale dale. Pregunta lo que quieras."
+    text: {
+      es: "Dale dale. Pregunta lo que quieras.",
+      en: "Go ahead, go ahead. Ask whatever you want."
+    }
   },
   {
-    sender: "Nammigris",
+    sender: { es: "Nammigris", en: "Nammigris" },
     side: "left",
-    text: "Steysys menciono algo, creo que por accidente, pero luego me dijo que no te contara que ella me lo habia dicho, asi que, por favor, no le digas que te lo conte. No quiero que se enfade conmigo."
+    text: {
+      es: "Steysys menciono algo, creo que por accidente, pero luego me dijo que no te contara que ella me lo habia dicho, asi que, por favor, no le digas que te lo conte. No quiero que se enfade conmigo.",
+      en: "Steysys mentioned something, I think by accident, but then she told me not to tell you that she had told me, so please don't tell her I told you. I don't want her to get mad at me."
+    }
   },
   {
-    sender: "Tú",
+    sender: { es: "Tú", en: "You" },
     side: "right",
-    text: "Ok."
+    text: {
+      es: "Ok.",
+      en: "Ok."
+    }
   },
   {
-    sender: "Nammigris",
+    sender: { es: "Nammigris", en: "Nammigris" },
     side: "left",
-    text: 'Ella (y Esterlin, más o menos) dijeron que te gusto un poco y que tienes un "algo" por mí. Luego dijeron que no debería enviar señales contradictorias ni hacerme ilusiones si al final no iba a salir nada. Mencionaron que cuando estás en una relación, te importas mucho por la otra persona—igual que yo—y que no querían verte sufrir otra vez si yo no sentía lo mismo por ti. Así que supongo que mi pregunta es simplemente si lo que dijeron era cierto. Y lamento si esto resulta incómodo. El corazón me late muy rápido, estoy muy nervioso. Jajaja.'
+    text: {
+      es: 'Ella (y Esterlin, más o menos) dijeron que te gusto un poco y que tienes un "algo" por mí. Luego dijeron que no debería enviar señales contradictorias ni hacerme ilusiones si al final no iba a salir nada. Mencionaron que cuando estás en una relación, te importas mucho por la otra persona—igual que yo—y que no querían verte sufrir otra vez si yo no sentía lo mismo por ti. Así que supongo que mi pregunta es simplemente si lo que dijeron era cierto. Y lamento si esto resulta incómodo. El corazón me late muy rápido, estoy muy nervioso. Jajaja.',
+      en: 'She (and Esterlin, more or less) said that I like you a little and that you have a "something" for me. Then they said I shouldn\'t send mixed signals or get my hopes up if nothing was going to come out of it in the end. They mentioned that when you\'re in a relationship, you care a lot about the other person—just like me—and they didn\'t want to see you hurt again if I didn\'t feel the same way about you. So I guess my question is simply whether what they said was true. And I\'m sorry if this is awkward. My heart is beating so fast, I\'m really nervous. Hahaha.'
+    }
   },
   {
-    sender: "Tú",
+    sender: { es: "Tú", en: "You" },
     side: "right",
-    text: "Tranquila sientete en confianza me puedes contar cualquier cosa, pero no le digas a Steisy y Sterling. Es cierto que la paso heavy contigo y que en algunos puntos te me haces atractiva pero no quiero hacer que nuestro vinculo sea incomodo entre nosotros. ¿Que opinas?"
+    text: {
+      es: "Tranquila sientete en confianza me puedes contar cualquier cosa, pero no le digas a Steisy y Sterling. Es cierto que la paso heavy contigo y que en algunos puntos te me haces atractiva pero no quiero hacer que nuestro vinculo sea incomodo entre nosotros. ¿Que opinas?",
+      en: "Take it easy, feel comfortable telling me anything, just don't tell Steisy and Sterling. It's true that I have a really great time with you and that at some points I find you attractive, but I don't want to make our bond awkward between us. What do you think?"
+    }
   },
   {
-    sender: "Nammigris",
+    sender: { es: "Nammigris", en: "Nammigris" },
     side: "left",
-    text: "Bueno, la verdad es que realmente me gustas, y desde hace un tiempo. He intentado ocultarlo, pero claramente no muy bien, jaja."
+    text: {
+      es: "Bueno, la verdad es que realmente me gustas, y desde hace un tiempo. He intentado ocultarlo, pero claramente no muy bien, jaja.",
+      en: "Well, the truth is I really like you, and for a little while now. I've tried to hide it, but clearly not very well, haha."
+    }
   }
 ];
 
@@ -1292,8 +1313,8 @@ const scenes = [
   {
     id: "tito-villa-pool-chat",
     title: {
-      es: "12. Villa de Tito · Dominó vs. Tramposos 1 y 2 · Piscina (Topado) · Mensaje en Casa",
-      en: "12. Tito's Villa · Dominoes vs. Cheaters 1 & 2 · Pool (Tag) · Message at Home"
+      es: "12. Villa de Tito · Casa de Madera, Flores y Árboles · Dominó vs. Tramposos · Piscina · Chat",
+      en: "12. Tito's Villa · Wooden House, Flowers & Trees · Dominoes vs. Cheaters · Pool · Chat"
     },
     type: "tito-villa",
     hasTraffic: false,
@@ -1301,7 +1322,7 @@ const scenes = [
       {
         id: "tito-host",
         name: { es: "Tito", en: "Tito" },
-        x: 245,
+        x: 215,
         y: 365,
         skin: "#b57649",
         hair: "#27272a",
@@ -1309,14 +1330,14 @@ const scenes = [
         wantsToTalk: true,
         moodLabel: { es: "Amigo del tío · Dueño de la villa", en: "Uncle's friend · Villa host" },
         dialogue: {
-          es: ["¡Bienvenidos a mi villa! Tienen la mesa de dominó y la piscina lista."],
-          en: ["Welcome to my villa! The dominoes table and pool are ready for you."]
+          es: ["¡Bienvenidos a mi villa! Tienen la mesa de dominó, la piscina y el patio con flores listo."],
+          en: ["Welcome to my villa! The dominoes table, the pool, and the flowery yard are ready for you."]
         }
       },
       {
         id: "cheater-1",
         name: { es: "Tramposo 1", en: "Cheater 1" },
-        x: 335,
+        x: 300,
         y: 365,
         skin: "#8d5836",
         hair: "#cbd5e1",
@@ -1331,7 +1352,7 @@ const scenes = [
       {
         id: "cheater-2",
         name: { es: "Tramposo 2", en: "Cheater 2" },
-        x: 415,
+        x: 380,
         y: 365,
         skin: "#7c4a2b",
         hair: "#e2e8f0",
@@ -1346,8 +1367,8 @@ const scenes = [
       {
         id: "chiquito-tito",
         name: { es: "Chiquito", en: "Chiquito" },
-        x: 185,
-        y: 415,
+        x: 155,
+        y: 425,
         skin: "#c48456",
         hair: "#1e1b18",
         shirt: "#1f2937",
@@ -1356,6 +1377,82 @@ const scenes = [
         dialogue: {
           es: ["¡Vamos arriba, bro! Juguemos dominó contra Tramposo 1 y Tramposo 2."],
           en: ["Let's go, bro! Let's play dominoes against Cheater 1 and Cheater 2."]
+        }
+      },
+      {
+        id: "nammi-tito",
+        name: { es: "Nammigris", en: "Nammigris" },
+        x: 245,
+        y: 448,
+        skin: "#ffe2ce",
+        hair: "#e5be53",
+        shirt: "#24324d",
+        wantsToTalk: true,
+        moodLabel: { es: "En la villa de Tito", en: "At Tito's villa" },
+        dialogue: {
+          es: ["¡Qué bonita está la villa con las flores y la casa de madera!"],
+          en: ["How pretty the villa is with the flowers and the wooden house!"]
+        }
+      },
+      {
+        id: "mom-tito",
+        name: { es: "Madre", en: "Mom" },
+        x: 335,
+        y: 452,
+        skin: "#c98b5b",
+        hair: "#5c3822",
+        shirt: "#253149",
+        wantsToTalk: true,
+        moodLabel: { es: "En la villa de Tito", en: "At Tito's villa" },
+        dialogue: {
+          es: ["Qué agradable ambiente aquí con tantas plantas y flores."],
+          en: ["Such a pleasant vibe here with so many plants and flowers."]
+        }
+      },
+      {
+        id: "dad-tito",
+        name: { es: "Padre", en: "Dad" },
+        x: 410,
+        y: 452,
+        skin: "#c98b5b",
+        hair: "#2c2520",
+        shirt: "#f8fafc",
+        shirtOutline: "#cbd5e1",
+        wantsToTalk: true,
+        moodLabel: { es: "Polo blanco · En la villa", en: "White polo · At the villa" },
+        dialogue: {
+          es: ["Buen lugar nos invitó Tito a pasar el domingo."],
+          en: ["Nice place Tito invited us to spend Sunday."]
+        }
+      },
+      {
+        id: "steysy-tito",
+        name: { es: "Steysy", en: "Steysy" },
+        x: 495,
+        y: 342,
+        skin: "#d49e76",
+        hair: "#2c1f18",
+        shirt: "#3b2336",
+        wantsToTalk: true,
+        moodLabel: { es: "Cerca de la piscina", en: "Near the pool" },
+        dialogue: {
+          es: ["¡La piscina y el patio se ven súper alegres!"],
+          en: ["The pool and yard look super lively!"]
+        }
+      },
+      {
+        id: "esterling-tito",
+        name: { es: "Esterling", en: "Esterling" },
+        x: 585,
+        y: 342,
+        skin: "#6e442b",
+        hair: "#1c1918",
+        shirt: "#1e222b",
+        wantsToTalk: true,
+        moodLabel: { es: "Cerca de la piscina", en: "Near the pool" },
+        dialogue: {
+          es: ["A ver cómo salen de esa mesa de dominó con Tramposo 1 y Tramposo 2."],
+          en: ["Let's see how you do at that dominoes table with Cheater 1 and Cheater 2."]
         }
       }
     ]
@@ -1602,7 +1699,6 @@ function finishDominoMatch(wonByPlayerTeam) {
   dominoState.finished = true;
 
   if (dominoState.mode === "tito") {
-    // En la villa de Tito: pierden de repente contra Tramposo 1 y Tramposo 2
     titoVillaState.lostToCheaters = true;
     dominoState.rivalTeamScore = Math.max(100, dominoState.rivalTeamScore + 35);
     dominoState.reactionLine = CHEATERS_LOSS_QUOTE;
@@ -1654,7 +1750,6 @@ function finishDominoMatch(wonByPlayerTeam) {
 
 function applyRivalTurnAndCheckWinner() {
   if (dominoState.mode === "tito") {
-    // Pierden de repente contra Tramposo 1 y Tramposo 2
     finishDominoMatch(false);
     return;
   }
@@ -1869,7 +1964,7 @@ function drawDominoOverlay() {
   ctx.restore();
 }
 
-/* ================= MENSAJE DE NAMMIGRIS AL LLEGAR A CASA ================= */
+/* ================= MENSAJE DE NAMMIGRIS AL LLEGAR A CASA (TRADUCIBLE ES / EN) ================= */
 let homeChatOpen = false;
 
 function openHomeChatWithNammigris() {
@@ -1891,7 +1986,13 @@ function drawHomeChatOverlay() {
   ctx.fillStyle = "#fde68a";
   ctx.font = "800 16px system-ui, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("TELÉFONO · MENSAJES CON NAMMIGRIS (AL LLEGAR A CASA)", canvas.width / 2, 66);
+  ctx.fillText(
+    lang === "es"
+      ? "TELÉFONO · MENSAJES CON NAMMIGRIS (AL LLEGAR A CASA)"
+      : "PHONE · MESSAGES WITH NAMMIGRIS (ARRIVING HOME)",
+    canvas.width / 2,
+    66
+  );
 
   const visibleCount = Math.min(4, homeChatIndex + 1);
   const startIdx = Math.max(0, homeChatIndex - visibleCount + 1);
@@ -1902,6 +2003,8 @@ function drawHomeChatOverlay() {
     const isLeft = msg.side === "left";
     const boxW = canvas.width - 230;
     const boxX = isLeft ? 85 : 145;
+    const senderName = msg.sender[lang] || msg.sender.es;
+    const messageBody = msg.text[lang] || msg.text.es;
 
     ctx.fillStyle = isLeft ? "#1e293b" : "#1d4ed8";
     ctx.beginPath();
@@ -1911,11 +2014,11 @@ function drawHomeChatOverlay() {
     ctx.fillStyle = isLeft ? "#fde68a" : "#bfdbfe";
     ctx.font = "700 11px system-ui, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText(msg.sender, boxX + 12, yCursor + 16);
+    ctx.fillText(senderName, boxX + 12, yCursor + 16);
 
     ctx.fillStyle = "#f8fafc";
     ctx.font = "500 11.5px system-ui, sans-serif";
-    const words = msg.text.split(" ");
+    const words = messageBody.split(" ");
     let line = "";
     let lineY = yCursor + 32;
     for (let w = 0; w < words.length; w++) {
@@ -1939,7 +2042,9 @@ function drawHomeChatOverlay() {
   ctx.font = "600 12px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(
-    `Mensaje ${homeChatIndex + 1} de ${HOME_CHAT_MESSAGES.length} · [← / →] Leer mensaje anterior/siguiente · [Esc] Cerrar`,
+    lang === "es"
+      ? `Mensaje ${homeChatIndex + 1} de ${HOME_CHAT_MESSAGES.length} · [← / →] Leer anterior/siguiente · [ES/EN] Traducir · [Esc] Cerrar`
+      : `Message ${homeChatIndex + 1} of ${HOME_CHAT_MESSAGES.length} · [← / →] Prev/Next · [ES/EN] Translate · [Esc] Close`,
     canvas.width / 2,
     canvas.height - 48
   );
@@ -3140,20 +3245,17 @@ function drawPatioTitoInviteScene() {
   ctx.fillStyle = "#4d7c0f";
   ctx.fillRect(0, 320, canvas.width, canvas.height - 320);
 
-  // Mesa del patio con galletas y vasos de leche con chocolate
   ctx.fillStyle = "#78350f";
   ctx.beginPath();
   ctx.roundRect(380, 385, 200, 56, 10);
   ctx.fill();
 
-  // Galletas
   ctx.fillStyle = "#d97706";
   ctx.beginPath();
   ctx.arc(430, 412, 11, 0, Math.PI * 2);
   ctx.arc(455, 415, 11, 0, Math.PI * 2);
   ctx.fill();
 
-  // Vasos de leche con chocolate
   [505, 540].forEach((gx) => {
     ctx.fillStyle = "#e2e8f0";
     ctx.fillRect(gx - 8, 396, 16, 22);
@@ -3171,15 +3273,101 @@ function drawPatioTitoInviteScene() {
   );
 }
 
+function drawVillaTreeAndFlowers(tx, ty, flowerColors = ["#f472b6", "#facc15", "#fb7185"]) {
+  // Tronco y copa frondosa
+  ctx.fillStyle = "#78350f";
+  ctx.fillRect(tx - 6, ty - 28, 12, 30);
+  ctx.fillStyle = "#15803d";
+  ctx.beginPath();
+  ctx.arc(tx, ty - 42, 24, 0, Math.PI * 2);
+  ctx.arc(tx - 15, ty - 34, 17, 0, Math.PI * 2);
+  ctx.arc(tx + 15, ty - 34, 17, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Flores alrededor de la base
+  flowerColors.forEach((col, i) => {
+    const fx = tx - 22 + i * 16;
+    const fy = ty + 4 + (i % 2) * 4;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(fx, fy, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+function drawTitoWoodenHouseRight(hx, hy) {
+  ctx.save();
+  // Paredes de madera a la derecha
+  ctx.fillStyle = "#854d27";
+  ctx.fillRect(hx, hy, 185, 125);
+
+  ctx.strokeStyle = "#5c2f12";
+  ctx.lineWidth = 2;
+  for (let ly = hy + 14; ly < hy + 125; ly += 14) {
+    ctx.beginPath();
+    ctx.moveTo(hx, ly);
+    ctx.lineTo(hx + 185, ly);
+    ctx.stroke();
+  }
+
+  // Techo de madera
+  ctx.fillStyle = "#4a250e";
+  ctx.beginPath();
+  ctx.moveTo(hx - 14, hy);
+  ctx.lineTo(hx + 92, hy - 54);
+  ctx.lineTo(hx + 199, hy);
+  ctx.closePath();
+  ctx.fill();
+
+  // Puerta y ventanas
+  ctx.fillStyle = "#3b1d0a";
+  ctx.fillRect(hx + 24, hy + 52, 34, 73);
+  ctx.fillStyle = "#bae6fd";
+  ctx.fillRect(hx + 84, hy + 34, 34, 30);
+  ctx.fillRect(hx + 132, hy + 34, 34, 30);
+
+  ctx.restore();
+}
+
 function drawTitoVillaScene() {
   const sky = ctx.createLinearGradient(0, 0, 0, 300);
   sky.addColorStop(0, "#0f172a");
-  sky.addColorStop(1, "#0369a1");
+  sky.addColorStop(1, "#0284c7");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, canvas.width, 300);
 
-  ctx.fillStyle = "#3f6212";
+  // Árboles de fondo
+  drawVillaTreeAndFlowers(85, 298, ["#f472b6", "#fde047", "#38bdf8"]);
+  drawVillaTreeAndFlowers(315, 298, ["#fb7185", "#facc15", "#c084fc"]);
+  drawVillaTreeAndFlowers(645, 298, ["#f472b6", "#fde047", "#fb923c"]);
+
+  // Casa de madera en la parte derecha
+  drawTitoWoodenHouseRight(735, 175);
+
+  // Jardín / césped vivo
+  const grass = ctx.createLinearGradient(0, 300, 0, canvas.height);
+  grass.addColorStop(0, "#4d7c0f");
+  grass.addColorStop(1, "#365314");
+  ctx.fillStyle = grass;
   ctx.fillRect(0, 300, canvas.width, canvas.height - 300);
+
+  // Flores esparcidas por el jardín
+  const gardenFlowers = [
+    { x: 110, y: 478, c: "#f472b6" },
+    { x: 145, y: 492, c: "#facc15" },
+    { x: 355, y: 495, c: "#fb7185" },
+    { x: 390, y: 508, c: "#38bdf8" },
+    { x: 865, y: 465, c: "#f472b6" },
+    { x: 905, y: 485, c: "#facc15" }
+  ];
+  gardenFlowers.forEach((f) => {
+    ctx.fillStyle = "#16a34a";
+    ctx.fillRect(f.x - 1, f.y, 2, 7);
+    ctx.fillStyle = f.c;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y - 2, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
 
   // Mesa de dominó a la izquierda
   ctx.fillStyle = "#78350f";
@@ -3188,14 +3376,14 @@ function drawTitoVillaScene() {
   ctx.fill();
   drawDominoTileWithPips(272, 396, 44, 24, 4, 6, false);
 
-  // Piscina azul a la derecha para jugar al topado
+  // Piscina azul en el centro-derecha para jugar al topado
   ctx.fillStyle = "#0284c7";
   ctx.beginPath();
-  ctx.roundRect(410, 345, 430, 145, 18);
+  ctx.roundRect(410, 355, 305, 132, 18);
   ctx.fill();
   ctx.strokeStyle = "#bae6fd";
   ctx.lineWidth = 4;
-  ctx.strokeRect(410, 345, 430, 145);
+  ctx.strokeRect(410, 355, 305, 132);
 
   if (titoVillaState.poolTagActive) {
     titoVillaState.swimmers.forEach((sw) => {
@@ -3220,9 +3408,9 @@ function drawTitoVillaScene() {
   ctx.font = "800 14px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(
-    "VILLA DE TITO · DOMINÓ VS. TRAMPOSOS 1 Y 2 · PISCINA (TOPADO)",
+    "VILLA DE TITO · CASA DE MADERA, FLORES Y ÁRBOLES · DOMINÓ · PISCINA",
     canvas.width / 2,
-    78
+    72
   );
 }
 
@@ -3748,8 +3936,8 @@ function updateWorld() {
         sw.x = player.x;
         sw.y = player.y;
       } else {
-        sw.x = 520 + Math.cos(t + i * 1.3) * 145;
-        sw.y = 415 + Math.sin(t * 1.2 + i * 1.7) * 45;
+        sw.x = 560 + Math.cos(t + i * 1.3) * 115;
+        sw.y = 420 + Math.sin(t * 1.2 + i * 1.7) * 42;
       }
       if (titoVillaState.tagCooldown === 0 && sw.id !== titoVillaState.taggerId) {
         const tagger = titoVillaState.swimmers.find((s) => s.id === titoVillaState.taggerId);
