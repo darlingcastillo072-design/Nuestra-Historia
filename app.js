@@ -31,11 +31,39 @@ const farewellState = {
   transitionedToKiko: false
 };
 
-// Estado de la misa del domingo 20 de septiembre (animación del sacerdote >= 20s + cierre y patio)
+// Sermón del Padre en la misa del domingo 20 de septiembre (ES / EN)
+const MASS_SERMON_LINES = [
+  {
+    es: 'Queridos hermanos, hoy quiero compartir con ustedes una hermosa enseñanza que encontramos en la Palabra de Dios, en Cantares 8:7: «Las muchas aguas no podrán apagar el amor, ni lo ahogarán los ríos».',
+    en: 'Dear brothers and sisters, today I want to share with you a beautiful teaching we find in the Word of God, in Song of Solomon 8:7: "Many waters cannot quench love, neither can the floods drown it."'
+  },
+  {
+    es: "Estas palabras nos recuerdan que el amor verdadero no se demuestra únicamente en los momentos de felicidad, sino también en los tiempos de dificultad, cuando la distancia, las circunstancias o las pruebas de la vida nos exigen paciencia, comprensión y fe.",
+    en: "These words remind us that true love is not shown only in moments of happiness, but also in times of difficulty, when distance, circumstances, or life's trials call for patience, understanding, and faith."
+  },
+  {
+    es: "En una relación, amar significa aprender a esperar, saber escuchar, perdonar y comprender que no todo sucede en el momento que deseamos. El amor que viene de Dios no es impaciente ni egoísta; es bondadoso, perseverante y lleno de esperanza.",
+    en: "In a relationship, to love means learning to wait, knowing how to listen, forgiving, and understanding that not everything happens at the exact moment we wish. Love that comes from God is not impatient or selfish; it is kind, persevering, and full of hope."
+  },
+  {
+    es: "Por eso, cuando dos personas se aman sinceramente, deben recordar que las dificultades no siempre son el final de una historia, sino que pueden ser una oportunidad para fortalecer sus sentimientos, madurar juntos y confiar en los planes del Señor.",
+    en: "That is why, when two people love each other sincerely, they should remember that difficulties are not always the end of a story, but can be an opportunity to strengthen their feelings, grow mature together, and trust in the Lord's plans."
+  },
+  {
+    es: "Que Dios nos enseñe a amar con paciencia, a esperar con esperanza y a permanecer unidos en el amor, porque aquello que se construye con sinceridad, respeto y fe puede superar muchas de las pruebas que la vida nos presenta.",
+    en: "May God teach us to love with patience, to wait with hope, and to remain united in love, because what is built with sincerity, respect, and faith can overcome many of the trials life brings us."
+  },
+  {
+    es: "Amén.",
+    en: "Amen."
+  }
+];
+
+// Estado de la misa del domingo 20 de septiembre (animación del sacerdote + cierre y patio)
 const massState = {
   preachingDone: false,
-  preachingTimer: 1200,
-  preachingDuration: 1200,
+  preachingTimer: 1680,
+  preachingDuration: 1680,
   talkedTo: {},
   dismissalAnimActive: false,
   dismissalTimer: 0
@@ -148,7 +176,16 @@ const HOME_CHAT_MESSAGES = [
   }
 ];
 
+const HOME_NARRATOR_CLOSING = {
+  speaker: { es: "Narrador", en: "Narrator" },
+  text: {
+    es: "En ese momento, Darlyng, aunque sentía nervios por lo que el futuro pudiera traer consigo, comprendió que hay sentimientos que merecen ser vividos incluso cuando el camino es incierto. Tenía miedo de las dificultades, de la distancia y de todo aquello que no podía controlar, pero había algo que sí sabía con certeza: quería a Iris, y quería descubrir junto a ella todo lo que la vida aún tenía por ofrecerles. Porque a veces, el amor no consiste en saber cómo terminará la historia, sino en encontrar a alguien con quien valga la pena escribir cada página.",
+    en: "At that moment, Darlyng, even though he felt nervous about what the future might bring with it, understood that there are feelings worth living even when the path is uncertain. He was afraid of the difficulties, of the distance, and of everything he could not control, yet there was something he knew for certain: he cared for Iris, and he wanted to discover alongside her everything life still had to offer them. Because sometimes, love is not about knowing how the story will end, but finding someone with whom it is worth writing every page."
+  }
+};
+
 let homeChatIndex = 0;
+let homeNarratorRevealed = false;
 
 /* ================= MÚSICA DE FONDO BACHATA (VILLA DE KIKO) ================= */
 let bachataCtx = null;
@@ -1010,8 +1047,8 @@ const scenes = [
   {
     id: "sunday-mass-sept20",
     title: {
-      es: "10. Domingo 20 de septiembre, 2026 · La Misa (20s+ · Familia izq · Gente der)",
-      en: "10. Sunday, September 20, 2026 · Mass (20s+ · Family Left · Others Right)"
+      es: "10. Domingo 20 de septiembre, 2026 · La Misa (Familia izq · Gente der)",
+      en: "10. Sunday, September 20, 2026 · Mass (Family Left · Others Right)"
     },
     type: "church-mass",
     hasTraffic: false,
@@ -1970,6 +2007,7 @@ let homeChatOpen = false;
 function openHomeChatWithNammigris() {
   homeChatOpen = true;
   homeChatIndex = HOME_CHAT_MESSAGES.length - 1;
+  homeNarratorRevealed = true;
 }
 
 function drawHomeChatOverlay() {
@@ -1977,11 +2015,11 @@ function drawHomeChatOverlay() {
 
   ctx.save();
   ctx.fillStyle = "rgba(9, 13, 22, 0.94)";
-  ctx.fillRect(55, 36, canvas.width - 110, canvas.height - 72);
+  ctx.fillRect(55, 32, canvas.width - 110, canvas.height - 64);
 
   ctx.strokeStyle = "#93c5fd";
   ctx.lineWidth = 2;
-  ctx.strokeRect(55, 36, canvas.width - 110, canvas.height - 72);
+  ctx.strokeRect(55, 32, canvas.width - 110, canvas.height - 64);
 
   ctx.fillStyle = "#fde68a";
   ctx.font = "800 16px system-ui, sans-serif";
@@ -1991,51 +2029,121 @@ function drawHomeChatOverlay() {
       ? "TELÉFONO · MENSAJES CON NAMMIGRIS (AL LLEGAR A CASA)"
       : "PHONE · MESSAGES WITH NAMMIGRIS (ARRIVING HOME)",
     canvas.width / 2,
-    66
+    60
   );
 
-  const visibleCount = Math.min(4, homeChatIndex + 1);
-  const startIdx = Math.max(0, homeChatIndex - visibleCount + 1);
-  let yCursor = 90;
+  const isLastMsg = homeChatIndex === HOME_CHAT_MESSAGES.length - 1;
+  const showNarrator = isLastMsg && homeNarratorRevealed;
 
-  for (let i = startIdx; i <= homeChatIndex; i++) {
-    const msg = HOME_CHAT_MESSAGES[i];
-    const isLeft = msg.side === "left";
-    const boxW = canvas.width - 230;
-    const boxX = isLeft ? 85 : 145;
-    const senderName = msg.sender[lang] || msg.sender.es;
-    const messageBody = msg.text[lang] || msg.text.es;
+  if (showNarrator) {
+    const lastMsg = HOME_CHAT_MESSAGES[homeChatIndex];
+    const senderName = lastMsg.sender[lang] || lastMsg.sender.es;
+    const messageBody = lastMsg.text[lang] || lastMsg.text.es;
+    const boxW = canvas.width - 150;
+    const boxX = 75;
 
-    ctx.fillStyle = isLeft ? "#1e293b" : "#1d4ed8";
+    ctx.fillStyle = "#1e293b";
     ctx.beginPath();
-    ctx.roundRect(boxX, yCursor, boxW, 84, 10);
+    ctx.roundRect(boxX, 78, boxW, 96, 10);
     ctx.fill();
 
-    ctx.fillStyle = isLeft ? "#fde68a" : "#bfdbfe";
+    ctx.fillStyle = "#fde68a";
     ctx.font = "700 11px system-ui, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText(senderName, boxX + 12, yCursor + 16);
+    ctx.fillText(senderName, boxX + 12, 95);
 
     ctx.fillStyle = "#f8fafc";
     ctx.font = "500 11.5px system-ui, sans-serif";
-    const words = messageBody.split(" ");
-    let line = "";
-    let lineY = yCursor + 32;
-    for (let w = 0; w < words.length; w++) {
-      const testLine = line ? `${line} ${words[w]}` : words[w];
+    const mWords = messageBody.split(" ");
+    let mLine = "";
+    let mY = 112;
+    for (let w = 0; w < mWords.length; w++) {
+      const testLine = mLine ? `${mLine} ${mWords[w]}` : mWords[w];
       if (ctx.measureText(testLine).width > boxW - 24) {
-        ctx.fillText(line, boxX + 12, lineY);
-        line = words[w];
-        lineY += 14;
+        ctx.fillText(mLine, boxX + 12, mY);
+        mLine = mWords[w];
+        mY += 14;
       } else {
-        line = testLine;
+        mLine = testLine;
       }
     }
-    if (line) {
-      ctx.fillText(line, boxX + 12, lineY);
-    }
+    if (mLine) ctx.fillText(mLine, boxX + 12, mY);
 
-    yCursor += 94;
+    ctx.fillStyle = "#2b1d38";
+    ctx.beginPath();
+    ctx.roundRect(boxX, 188, boxW, 290, 12);
+    ctx.fill();
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(boxX, 188, boxW, 290);
+
+    const narratorTitle = HOME_NARRATOR_CLOSING.speaker[lang] || HOME_NARRATOR_CLOSING.speaker.es;
+    const narratorBody = HOME_NARRATOR_CLOSING.text[lang] || HOME_NARRATOR_CLOSING.text.es;
+
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "800 13px system-ui, sans-serif";
+    ctx.fillText(`✦ ${narratorTitle}`, boxX + 16, 212);
+
+    ctx.fillStyle = "#fef3c7";
+    ctx.font = "500 13.5px system-ui, sans-serif";
+    const nWords = narratorBody.split(" ");
+    let nLine = "";
+    let nY = 238;
+    for (let w = 0; w < nWords.length; w++) {
+      const testLine = nLine ? `${nLine} ${nWords[w]}` : nWords[w];
+      if (ctx.measureText(testLine).width > boxW - 32) {
+        ctx.fillText(nLine, boxX + 16, nY);
+        nLine = nWords[w];
+        nY += 20;
+      } else {
+        nLine = testLine;
+      }
+    }
+    if (nLine) ctx.fillText(nLine, boxX + 16, nY);
+  } else {
+    const visibleCount = Math.min(4, homeChatIndex + 1);
+    const startIdx = Math.max(0, homeChatIndex - visibleCount + 1);
+    let yCursor = 84;
+
+    for (let i = startIdx; i <= homeChatIndex; i++) {
+      const msg = HOME_CHAT_MESSAGES[i];
+      const isLeft = msg.side === "left";
+      const boxW = canvas.width - 230;
+      const boxX = isLeft ? 85 : 145;
+      const senderName = msg.sender[lang] || msg.sender.es;
+      const messageBody = msg.text[lang] || msg.text.es;
+
+      ctx.fillStyle = isLeft ? "#1e293b" : "#1d4ed8";
+      ctx.beginPath();
+      ctx.roundRect(boxX, yCursor, boxW, 84, 10);
+      ctx.fill();
+
+      ctx.fillStyle = isLeft ? "#fde68a" : "#bfdbfe";
+      ctx.font = "700 11px system-ui, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(senderName, boxX + 12, yCursor + 16);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "500 11.5px system-ui, sans-serif";
+      const words = messageBody.split(" ");
+      let line = "";
+      let lineY = yCursor + 32;
+      for (let w = 0; w < words.length; w++) {
+        const testLine = line ? `${line} ${words[w]}` : words[w];
+        if (ctx.measureText(testLine).width > boxW - 24) {
+          ctx.fillText(line, boxX + 12, lineY);
+          line = words[w];
+          lineY += 14;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) {
+        ctx.fillText(line, boxX + 12, lineY);
+      }
+
+      yCursor += 94;
+    }
   }
 
   ctx.fillStyle = "#93c5fd";
@@ -2043,10 +2151,10 @@ function drawHomeChatOverlay() {
   ctx.textAlign = "center";
   ctx.fillText(
     lang === "es"
-      ? `Mensaje ${homeChatIndex + 1} de ${HOME_CHAT_MESSAGES.length} · [← / →] Leer anterior/siguiente · [ES/EN] Traducir · [Esc] Cerrar`
-      : `Message ${homeChatIndex + 1} of ${HOME_CHAT_MESSAGES.length} · [← / →] Prev/Next · [ES/EN] Translate · [Esc] Close`,
+      ? `Clic / [→ / D] Avanzar (Narrador al final) · [← / A] Anterior · [ES/EN] Traducir · [Esc] Cerrar`
+      : `Click / [→ / D] Advance (Narrator at end) · [← / A] Prev · [ES/EN] Translate · [Esc] Close`,
     canvas.width / 2,
-    canvas.height - 48
+    canvas.height - 44
   );
   ctx.restore();
 }
@@ -2336,6 +2444,7 @@ function enterGame(sceneIdx) {
   titoVillaState.poolTagActive = false;
   titoVillaState.poolTagTimer = 0;
   homeChatOpen = false;
+  homeNarratorRevealed = false;
   dominoState.open = false;
   dominoState.finished = false;
   riverSplashTimer = 0;
@@ -3113,6 +3222,49 @@ function drawKikoVillaScene() {
   }
 }
 
+function drawWrappedSermonBox(text, secsLeft, idx, total) {
+  ctx.save();
+  ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+  ctx.beginPath();
+  ctx.roundRect(70, 44, canvas.width - 140, 108, 12);
+  ctx.fill();
+  ctx.strokeStyle = "#d97706";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(70, 44, canvas.width - 140, 108);
+
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "800 12px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(
+    lang === "es"
+      ? `EL PADRE · PARTE ${idx + 1}/${total} (${secsLeft}s restantes)`
+      : `THE PRIEST · PART ${idx + 1}/${total} (${secsLeft}s left)`,
+    canvas.width / 2,
+    64
+  );
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "600 12.5px system-ui, sans-serif";
+  const maxW = canvas.width - 175;
+  const words = text.split(" ");
+  let line = "";
+  let y = 84;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? `${line} ${words[i]}` : words[i];
+    if (ctx.measureText(test).width > maxW) {
+      ctx.fillText(line, canvas.width / 2, y);
+      line = words[i];
+      y += 16;
+    } else {
+      line = test;
+    }
+  }
+  if (line) {
+    ctx.fillText(line, canvas.width / 2, y);
+  }
+  ctx.restore();
+}
+
 function drawChurchMassScene() {
   ctx.fillStyle = "#f8fafc";
   ctx.fillRect(0, 0, canvas.width, 320);
@@ -3121,32 +3273,32 @@ function drawChurchMassScene() {
   ctx.lineWidth = 3;
   [175, 480, 785].forEach((ax) => {
     ctx.beginPath();
-    ctx.arc(ax, 145, 65, Math.PI, 0);
-    ctx.lineTo(ax + 65, 290);
-    ctx.moveTo(ax - 65, 145);
-    ctx.lineTo(ax - 65, 290);
+    ctx.arc(ax, 155, 58, Math.PI, 0);
+    ctx.lineTo(ax + 58, 290);
+    ctx.moveTo(ax - 58, 155);
+    ctx.lineTo(ax - 58, 290);
     ctx.stroke();
   });
 
   ctx.fillStyle = "#e2e8f0";
-  ctx.fillRect(365, 175, 230, 135);
+  ctx.fillRect(365, 182, 230, 128);
   ctx.fillStyle = "#d9a066";
   ctx.beginPath();
-  ctx.roundRect(410, 240, 140, 50, 6);
+  ctx.roundRect(410, 242, 140, 48, 6);
   ctx.fill();
   ctx.strokeStyle = "#b47b44";
   ctx.lineWidth = 2;
-  ctx.strokeRect(410, 240, 140, 50);
+  ctx.strokeRect(410, 242, 140, 48);
 
   ctx.fillStyle = "#eab308";
-  ctx.fillRect(475, 165, 10, 42);
-  ctx.fillRect(463, 177, 34, 9);
+  ctx.fillRect(475, 174, 10, 38);
+  ctx.fillRect(463, 185, 34, 9);
 
   const preachPulse = Math.sin(Date.now() * 0.008);
   const armWave = preachPulse * 0.35;
 
   ctx.save();
-  ctx.translate(480, 226);
+  ctx.translate(480, 228);
 
   ctx.fillStyle = "#f8fafc";
   ctx.beginPath();
@@ -3217,21 +3369,22 @@ function drawChurchMassScene() {
   });
 
   if (!massState.preachingDone) {
-    const secsLeft = Math.max(1, Math.ceil(massState.preachingTimer / 60));
-    ctx.fillStyle = "#78350f";
-    ctx.font = "800 13px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(
-      `El Padre (${secsLeft}s): "El amor es paciente, es bondadoso... todo lo soporta en el amor de Dios."`,
-      canvas.width / 2,
-      118
+    const elapsed = massState.preachingDuration - massState.preachingTimer;
+    const idx = Math.min(
+      MASS_SERMON_LINES.length - 1,
+      Math.floor((elapsed / massState.preachingDuration) * MASS_SERMON_LINES.length)
     );
+    const secsLeft = Math.max(1, Math.ceil(massState.preachingTimer / 60));
+    const currentLine = MASS_SERMON_LINES[idx][lang] || MASS_SERMON_LINES[idx].es;
+    drawWrappedSermonBox(currentLine, secsLeft, idx, MASS_SERMON_LINES.length);
   } else if (massState.dismissalAnimActive) {
     ctx.fillStyle = "#1e3a8a";
     ctx.font = "800 14px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(
-      "El Padre da por finalizada la misa... ¡Vamos al patio a comer galletas y leche con chocolate!",
+      lang === "es"
+        ? "El Padre da por finalizada la misa... ¡Vamos al patio a comer galletas y leche con chocolate!"
+        : "The priest brings Mass to a close... Let's head to the yard for cookies and chocolate milk!",
       canvas.width / 2,
       128
     );
@@ -3274,7 +3427,6 @@ function drawPatioTitoInviteScene() {
 }
 
 function drawVillaTreeAndFlowers(tx, ty, flowerColors = ["#f472b6", "#facc15", "#fb7185"]) {
-  // Tronco y copa frondosa
   ctx.fillStyle = "#78350f";
   ctx.fillRect(tx - 6, ty - 28, 12, 30);
   ctx.fillStyle = "#15803d";
@@ -3284,7 +3436,6 @@ function drawVillaTreeAndFlowers(tx, ty, flowerColors = ["#f472b6", "#facc15", "
   ctx.arc(tx + 15, ty - 34, 17, 0, Math.PI * 2);
   ctx.fill();
 
-  // Flores alrededor de la base
   flowerColors.forEach((col, i) => {
     const fx = tx - 22 + i * 16;
     const fy = ty + 4 + (i % 2) * 4;
@@ -3297,7 +3448,6 @@ function drawVillaTreeAndFlowers(tx, ty, flowerColors = ["#f472b6", "#facc15", "
 
 function drawTitoWoodenHouseRight(hx, hy) {
   ctx.save();
-  // Paredes de madera a la derecha
   ctx.fillStyle = "#854d27";
   ctx.fillRect(hx, hy, 185, 125);
 
@@ -3310,7 +3460,6 @@ function drawTitoWoodenHouseRight(hx, hy) {
     ctx.stroke();
   }
 
-  // Techo de madera
   ctx.fillStyle = "#4a250e";
   ctx.beginPath();
   ctx.moveTo(hx - 14, hy);
@@ -3319,7 +3468,6 @@ function drawTitoWoodenHouseRight(hx, hy) {
   ctx.closePath();
   ctx.fill();
 
-  // Puerta y ventanas
   ctx.fillStyle = "#3b1d0a";
   ctx.fillRect(hx + 24, hy + 52, 34, 73);
   ctx.fillStyle = "#bae6fd";
@@ -3336,22 +3484,18 @@ function drawTitoVillaScene() {
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, canvas.width, 300);
 
-  // Árboles de fondo
   drawVillaTreeAndFlowers(85, 298, ["#f472b6", "#fde047", "#38bdf8"]);
   drawVillaTreeAndFlowers(315, 298, ["#fb7185", "#facc15", "#c084fc"]);
   drawVillaTreeAndFlowers(645, 298, ["#f472b6", "#fde047", "#fb923c"]);
 
-  // Casa de madera en la parte derecha
   drawTitoWoodenHouseRight(735, 175);
 
-  // Jardín / césped vivo
   const grass = ctx.createLinearGradient(0, 300, 0, canvas.height);
   grass.addColorStop(0, "#4d7c0f");
   grass.addColorStop(1, "#365314");
   ctx.fillStyle = grass;
   ctx.fillRect(0, 300, canvas.width, canvas.height - 300);
 
-  // Flores esparcidas por el jardín
   const gardenFlowers = [
     { x: 110, y: 478, c: "#f472b6" },
     { x: 145, y: 492, c: "#facc15" },
@@ -3369,14 +3513,12 @@ function drawTitoVillaScene() {
     ctx.fill();
   });
 
-  // Mesa de dominó a la izquierda
   ctx.fillStyle = "#78350f";
   ctx.beginPath();
   ctx.roundRect(225, 382, 140, 52, 8);
   ctx.fill();
   drawDominoTileWithPips(272, 396, 44, 24, 4, 6, false);
 
-  // Piscina azul en el centro-derecha para jugar al topado
   ctx.fillStyle = "#0284c7";
   ctx.beginPath();
   ctx.roundRect(410, 355, 305, 132, 18);
@@ -4182,11 +4324,23 @@ function gameLoop() {
 
 /* ================= EVENTOS ================= */
 canvas.addEventListener("click", (e) => {
-  if (!dominoState.open || dominoState.finished) return;
-
   const rect = canvas.getBoundingClientRect();
   const clickX = ((e.clientX - rect.left) / rect.width) * canvas.width;
   const clickY = ((e.clientY - rect.top) / rect.height) * canvas.height;
+
+  if (homeChatOpen) {
+    if (homeChatIndex < HOME_CHAT_MESSAGES.length - 1) {
+      homeChatIndex += 1;
+      if (homeChatIndex === HOME_CHAT_MESSAGES.length - 1) {
+        homeNarratorRevealed = true;
+      }
+    } else {
+      homeNarratorRevealed = !homeNarratorRevealed;
+    }
+    return;
+  }
+
+  if (!dominoState.open || dominoState.finished) return;
 
   if (clickY >= 212 && clickY <= 242) {
     if (clickX >= canvas.width / 2 - 220 && clickX <= canvas.width / 2 - 90) {
@@ -4357,12 +4511,23 @@ window.addEventListener("keydown", (e) => {
     }
     if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
       e.preventDefault();
-      homeChatIndex = Math.min(HOME_CHAT_MESSAGES.length - 1, homeChatIndex + 1);
+      if (homeChatIndex < HOME_CHAT_MESSAGES.length - 1) {
+        homeChatIndex += 1;
+        if (homeChatIndex === HOME_CHAT_MESSAGES.length - 1) {
+          homeNarratorRevealed = true;
+        }
+      } else {
+        homeNarratorRevealed = true;
+      }
       return;
     }
     if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") {
       e.preventDefault();
-      homeChatIndex = Math.max(0, homeChatIndex - 1);
+      if (homeNarratorRevealed) {
+        homeNarratorRevealed = false;
+      } else {
+        homeChatIndex = Math.max(0, homeChatIndex - 1);
+      }
       return;
     }
   }
