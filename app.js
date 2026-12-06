@@ -9,7 +9,7 @@ let riverSplashTimer = 0;
 const riverDayState = {
   introStarted: false,
   introDone: false,
-  introProgress: 0, // 0 -> 1 (~12.8s a 60fps con 0.0013)
+  introProgress: 0,
   uncleAwayTimer: 0,
   uncleGone: false,
   uncleReturned: false,
@@ -25,36 +25,34 @@ let motoSurvivalTimer = MOTO_SURVIVAL_SECONDS;
 let motoLastTickTime = 0;
 let motoCrashBannerTimer = 0;
 
-// Estado de despedida en casa de Steysy y pantalla negra con corazones cayendo
+// Estado de despedida en casa de Steysy
 const farewellState = {
   talkedTo: {},
-  noteShown: false,
-  noteOpen: false
+  transitionedToKiko: false
 };
 
-const FAREWELL_BLACK_SCREEN_TEXT =
-  "Estoy en proceso mi hermosa Nammigris aun me falta muchas anecdotas para tenerlas presentes al menos en este juego, se que estamos pasando por una situacion y espero que seas fuerte te amo mucho por siempre, para siempre.";
-
-// Corazones rojos cayendo como nieve sobre la pantalla negra
-const fallingHearts = Array.from({ length: 48 }, (_, i) => ({
-  x: ((i * 97) % 940) + 10,
-  y: ((i * 53) % 520) - 520,
-  size: 8 + (i % 7) * 1.8,
-  speedY: 1.05 + (i % 5) * 0.35,
-  swayOffset: i * 0.75,
-  swaySpeed: 0.0018 + (i % 4) * 0.0004
-}));
-
-// Minijuego de dominó en la villa de Kiko (Tú + Nammigris vs. Esterling + Chiquito)
+// Estado de comida y dominó en la Villa de Kiko
 const DOMINO_WIN_QUOTE = "TU TA LOCO GANAMOS, LOS MEJORES, USTEDES SON UNOS PALOMO.";
+
+const villaState = {
+  ateChicken: false,
+  chickenBannerTimer: 0
+};
 
 const dominoState = {
   open: false,
   finished: false,
   playerTeamScore: 0,
   rivalTeamScore: 0,
-  tableEnds: [4, 6],
+  leftEnd: 4,
+  rightEnd: 6,
+  selectedTileIdx: 0,
+  playedChain: [
+    { a: 4, b: 6 }
+  ],
   hand: [],
+  rivalHandCount: 7,
+  statusMsg: "",
   reactionLine: ""
 };
 
@@ -82,7 +80,7 @@ const uiStrings = {
     openC4Btn: "🟡 Jugar 4 en Raya",
     swimRiverBtn: "💦 Nadar en el río",
     rideMotosBtn: "🏍️ ¡Up! Vamos en moto",
-    openFinalNoteBtn: "♥ Ver mensaje en negro ♥",
+    eatChickenBtn: "🍗 Comer pollo con todos",
     playDominoBtn: "🁫 Jugar dominó (Tú + Nammigris vs. Esterling + Chiquito)",
     tip: "WASD / Flechas para moverte · E para interactuar",
     noOneNear: "Camina cerca de alguien para interactuar."
@@ -103,7 +101,7 @@ const uiStrings = {
     openC4Btn: "🟡 Play Connect 4",
     swimRiverBtn: "💦 Swim in the river",
     rideMotosBtn: "🏍️ Up! Ride the bikes",
-    openFinalNoteBtn: "♥ Open black screen note ♥",
+    eatChickenBtn: "🍗 Eat chicken with everyone",
     playDominoBtn: "🁫 Play dominoes (You + Nammigris vs. Esterling + Chiquito)",
     tip: "WASD / Arrows to move · E to interact",
     noOneNear: "Walk closer to someone to interact."
@@ -572,8 +570,8 @@ const scenes = [
   {
     id: "steysy-farewell-note",
     title: {
-      es: "8. Casa de Steysy · Nos vemos luego rumbo a la noche",
-      en: "8. Steysy's House · See You Later Heading Into the Night"
+      es: "8. Casa de Steysy · Nos vemos luego rumbo a la villa de Kiko",
+      en: "8. Steysy's House · See You Later Heading to Kiko's Villa"
     },
     type: "steysy-farewell",
     hasTraffic: false,
@@ -590,8 +588,8 @@ const scenes = [
         wantsToTalk: false,
         moodLabel: { es: "No habla · Contigo en casa de Steysy", en: "Doesn't speak · With you at Steysy's house" },
         refusal: {
-          es: "(Nammigris no habla; está ahí contigo despidiéndose rápido para seguir en la noche).",
-          en: "(Nammigris doesn't speak; she stays right there saying a quick goodbye to continue into the night)."
+          es: "(Nammigris no habla; está ahí contigo despidiéndose rápido para ir a la villa de Kiko).",
+          en: "(Nammigris doesn't speak; she stays right there saying goodbye to head to Kiko's villa)."
         },
         dialogue: { es: [""], en: [""] }
       },
@@ -606,8 +604,8 @@ const scenes = [
         wantsToTalk: true,
         moodLabel: { es: "Despidiéndose", en: "Saying goodbye" },
         dialogue: {
-          es: ["¡Nos vemos luego! Cuídense mucho y pásenla súper en la noche."],
-          en: ["See you later! Take good care and have a great time tonight."]
+          es: ["¡Nos vemos luego! Cuídense mucho y disfruten en la villa de Kiko."],
+          en: ["See you later! Take good care and enjoy at Kiko's villa."]
         }
       },
       {
@@ -621,8 +619,8 @@ const scenes = [
         wantsToTalk: true,
         moodLabel: { es: "Despidiéndose", en: "Saying goodbye" },
         dialogue: {
-          es: ["¡Nos vemos luego, bro! Más tarde nos topamos."],
-          en: ["See you later, bro! We'll catch up later."]
+          es: ["¡Nos vemos luego, bro! Ahí nos vemos en la villa para el pollo y el dominó."],
+          en: ["See you later, bro! See you at the villa for chicken and dominoes."]
         }
       },
       {
@@ -635,9 +633,6 @@ const scenes = [
         shirt: "#283645",
         isChild: true,
         childScale: 0.72,
-        paceMinX: 640,
-        paceMaxX: 730,
-        paceSpeed: 1.35,
         wantsToTalk: true,
         moodLabel: { es: "7 años · Despidiéndose", en: "7 years old · Saying goodbye" },
         dialogue: {
@@ -656,8 +651,8 @@ const scenes = [
         wantsToTalk: true,
         moodLabel: { es: "Despidiéndose", en: "Saying goodbye" },
         dialogue: {
-          es: ["¡Nos vemos luego! Ahí nos vemos en la noche."],
-          en: ["See you later! Catch you tonight."]
+          es: ["¡Nos vemos luego! En la villa nos sentamos a jugar dominó."],
+          en: ["See you later! At the villa we'll sit down to play dominoes."]
         }
       },
       {
@@ -680,8 +675,8 @@ const scenes = [
   {
     id: "kiko-villa-night",
     title: {
-      es: "9. Noche en Villa de Kiko (Madera y Luces) · Pollo y Dominó",
-      en: "9. Night at Kiko's Wooden Villa (String Lights) · Chicken & Dominoes"
+      es: "9. Villa de Kiko (Madera y Luces) · Todos sentados, pollo primero y dominó",
+      en: "9. Kiko's Wooden Villa (String Lights) · All Seated, Chicken First & Dominoes"
     },
     type: "kiko-villa",
     hasTraffic: false,
@@ -689,66 +684,66 @@ const scenes = [
       {
         id: "kiko-night",
         name: { es: "Kiko", en: "Kiko" },
-        x: 200,
-        y: 382,
+        x: 480,
+        y: 332,
         skin: "#d59868",
         hair: null,
         hasBlackBeard: true,
         tallScale: 1.12,
         shirt: "#0f766e",
         wantsToTalk: true,
-        moodLabel: { es: "Muy alto · Calvo con barba negra", en: "Very tall · Bald with black beard" },
+        moodLabel: { es: "Sentado · Muy alto, calvo con barba negra", en: "Seated · Very tall, bald with black beard" },
         dialogue: {
           es: [
-            "¡Llegaron de noche a la villa! Primero comemos pollo todos tranquilos bajo estas luces, y después arman su dominó."
+            "¡Llegaron a la villa! Siéntense todos alrededor de la mesa, comemos pollo primero y después le dan al dominó."
           ],
           en: [
-            "You made it to the villa at night! First let's eat chicken calmly under these lights, and then play dominoes."
+            "Welcome to the villa! Sit around the table, we eat chicken first and then play dominoes."
           ]
         }
       },
       {
         id: "tio-night",
         name: { es: "Tío", en: "Uncle" },
-        x: 285,
-        y: 392,
+        x: 345,
+        y: 356,
         skin: "#9c633b",
         hair: "#27272a",
         shirt: "#334155",
         wantsToTalk: true,
-        moodLabel: { es: "Comiendo pollo en la noche", en: "Eating chicken at night" },
+        moodLabel: { es: "Sentado en la mesa", en: "Seated at the table" },
         dialogue: {
-          es: ["Ese pollo está bien bueno. Coman tranquilos antes de darle al dominó."],
-          en: ["That chicken is real good. Eat up before getting into dominoes."]
+          es: ["Ese pollo está bien bueno. Coman tranquilos antes de jugar dominó."],
+          en: ["That chicken is real good. Eat calmly before playing dominoes."]
         }
       },
       {
         id: "chabe-night",
         name: { es: "Chabe", en: "Chabe" },
-        x: 365,
-        y: 392,
+        x: 615,
+        y: 356,
         skin: "#a86c43",
         hair: "#1f1916",
         shirt: "#4c2a3c",
         wantsToTalk: true,
-        moodLabel: { es: "En la villa de noche", en: "At the villa at night" },
+        moodLabel: { es: "Sentada en la mesa", en: "Seated at the table" },
         dialogue: {
-          es: ["Qué linda noche aquí con la madera y las luces bonitas comiendo pollo en familia."],
-          en: ["Such a nice night here with the wood and pretty lights eating chicken together."]
+          es: ["Qué linda noche aquí en la villa con estas luces bonitas comiendo pollo en familia."],
+          en: ["Such a nice night here at the villa with these pretty lights eating chicken together."]
         }
       },
       {
         id: "brailing-night",
         name: { es: "Brailing", en: "Brailing" },
-        x: 440,
-        y: 414,
+        x: 285,
+        y: 416,
         skin: "#5a3721",
         hair: "#18181b",
         shirt: "#283645",
         isChild: true,
         childScale: 0.72,
         wantsToTalk: true,
-        moodLabel: { es: "7 años · Comiendo pollo", en: "7 years old · Eating chicken" },
+        moodLabel: { es: "7 años · Sentado comiendo pollo", en: "7 years old · Seated eating chicken" },
         dialogue: {
           es: ["¡Darlyng, el pollo está rico! ¡Después quiero ver quién gana en el dominó!"],
           en: ["Darlyng, the chicken is tasty! Later I wanna see who wins dominoes!"]
@@ -757,13 +752,13 @@ const scenes = [
       {
         id: "mom-night",
         name: { es: "Madre", en: "Mom" },
-        x: 515,
-        y: 392,
+        x: 675,
+        y: 410,
         skin: "#c98b5b",
         hair: "#5c3822",
         shirt: "#253149",
         wantsToTalk: true,
-        moodLabel: { es: "En la noche", en: "At night" },
+        moodLabel: { es: "Sentada en la mesa", en: "Seated at the table" },
         dialogue: {
           es: ["Coman bien primero y luego jueguen su partida de dominó tranquilos."],
           en: ["Eat well first and then play your dominoes game calmly."]
@@ -772,14 +767,14 @@ const scenes = [
       {
         id: "dad-night",
         name: { es: "Padre", en: "Dad" },
-        x: 595,
-        y: 392,
+        x: 645,
+        y: 468,
         skin: "#c98b5b",
         hair: "#2c2520",
         shirt: "#f8fafc",
         shirtOutline: "#cbd5e1",
         wantsToTalk: true,
-        moodLabel: { es: "Polo blanco · En la noche", en: "White polo · At night" },
+        moodLabel: { es: "Sentado · Polo blanco", en: "Seated · White polo" },
         dialogue: {
           es: ["Buen provecho con el pollo; a ver cómo les va en la mesa de dominó."],
           en: ["Enjoy the chicken; let's see how you do at the dominoes table."]
@@ -788,14 +783,14 @@ const scenes = [
       {
         id: "nammi-night",
         name: { es: "Nammigris", en: "Nammigris" },
-        x: 680,
-        y: 392,
+        x: 545,
+        y: 484,
         skin: "#ffe2ce",
         hair: "#e5be53",
         shirt: "#24324d",
-        hasBlackBackpack: true,
+        hasBlackBackpack: false,
         wantsToTalk: true,
-        moodLabel: { es: "Contigo · Lista para comer pollo y jugar dominó", en: "With you · Ready for chicken & dominoes" },
+        moodLabel: { es: "Sentada contigo · Sin mochila", en: "Seated with you · No backpack" },
         dialogue: {
           es: [
             "¡Qué rico el pollo! Sí, jugamos dominó juntos contra Esterling y Chiquito."
@@ -808,13 +803,13 @@ const scenes = [
       {
         id: "esterling-night",
         name: { es: "Esterling", en: "Esterling" },
-        x: 770,
-        y: 392,
+        x: 325,
+        y: 468,
         skin: "#6e442b",
         hair: "#1c1918",
         shirt: "#1e222b",
         wantsToTalk: true,
-        moodLabel: { es: "Pareja de dominó con Chiquito", en: "Dominoes partner with Chiquito" },
+        moodLabel: { es: "Sentado · Pareja con Chiquito", en: "Seated · Partner with Chiquito" },
         dialogue: {
           es: [
             "Primero metámosle al pollo, que después en el dominó Chiquito y yo les vamos a dar duro a ti y a Nammigris."
@@ -827,13 +822,13 @@ const scenes = [
       {
         id: "chiquito-night",
         name: { es: "Chiquito", en: "Chiquito" },
-        x: 855,
-        y: 392,
+        x: 275,
+        y: 386,
         skin: "#c48456",
         hair: "#1e1b18",
         shirt: "#1f2937",
         wantsToTalk: true,
-        moodLabel: { es: "Pareja de dominó con Esterling", en: "Dominoes partner with Esterling" },
+        moodLabel: { es: "Sentado · Pareja con Esterling", en: "Seated · Partner with Esterling" },
         dialogue: {
           es: [
             "¡Ya tú sabes! Comemos pollo y nos sentamos Esterling y yo contra ti y Nammigris en el dominó."
@@ -980,7 +975,12 @@ function goToSteysyFarewell() {
   if (idx !== -1) enterGame(idx);
 }
 
-/* ================= DESPEDIDA EN CASA DE STEYSY Y PANTALLA NEGRA CON CORAZONES ================= */
+function goToKikoVillaNight() {
+  const idx = scenes.findIndex((s) => s.type === "kiko-villa");
+  if (idx !== -1) enterGame(idx);
+}
+
+/* ================= DESPEDIDA EN CASA DE STEYSY ================= */
 function checkAllFarewellTalked() {
   const scene = scenes.find((s) => s.type === "steysy-farewell");
   if (!scene) return false;
@@ -988,106 +988,61 @@ function checkAllFarewellTalked() {
   return talkableIds.every((id) => Boolean(farewellState.talkedTo[id]));
 }
 
-function drawRedHeart(cx, cy, size, swayAngle = 0) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(swayAngle);
-  const s = size / 16;
-  ctx.scale(s, s);
-
-  ctx.fillStyle = "#ef4444";
-  ctx.beginPath();
-  ctx.moveTo(0, 6);
-  ctx.bezierCurveTo(-14, -6, -16, -18, -6, -18);
-  ctx.bezierCurveTo(-1, -18, 0, -13, 0, -11);
-  ctx.bezierCurveTo(0, -13, 1, -18, 6, -18);
-  ctx.bezierCurveTo(16, -18, 14, -6, 0, 6);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-}
-
-function updateAndDrawFallingHearts() {
-  const now = Date.now();
-  for (const h of fallingHearts) {
-    h.y += h.speedY;
-    const swayX = Math.sin(now * h.swaySpeed + h.swayOffset) * 14;
-    const swayAngle = Math.sin(now * h.swaySpeed + h.swayOffset) * 0.25;
-    if (h.y > canvas.height + 24) {
-      h.y = -24;
-      h.x = 20 + ((h.x * 37 + now) % (canvas.width - 40));
-    }
-    drawRedHeart(h.x + swayX, h.y, h.size, swayAngle);
-  }
-}
-
-function drawWrappedText(text, x, y, maxWidth, lineHeight) {
-  const words = text.split(" ");
-  let line = "";
-  let currentY = y;
-
-  for (let i = 0; i < words.length; i++) {
-    const testLine = line ? `${line} ${words[i]}` : words[i];
-    if (ctx.measureText(testLine).width > maxWidth && line) {
-      ctx.fillText(line, x, currentY);
-      line = words[i];
-      currentY += lineHeight;
-    } else {
-      line = testLine;
-    }
-  }
-  if (line) {
-    ctx.fillText(line, x, currentY);
-  }
-}
-
-function drawFarewellBlackScreen() {
-  ctx.save();
-  ctx.fillStyle = "#000000";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  updateAndDrawFallingHearts();
-
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "600 18px system-ui, sans-serif";
-  ctx.textAlign = "center";
-  drawWrappedText(
-    FAREWELL_BLACK_SCREEN_TEXT,
-    canvas.width / 2,
-    canvas.height / 2 - 42,
-    canvas.width - 140,
-    30
-  );
-
-  ctx.fillStyle = "rgba(255, 255, 255, 0.58)";
-  ctx.font = "500 13px system-ui, sans-serif";
-  ctx.fillText(
+/* ================= COMER POLLO Y MINIJUEGO DE DOMINÓ ================= */
+function eatChickenInVilla() {
+  villaState.ateChicken = true;
+  villaState.chickenBannerTimer = 150;
+  dlgText.textContent =
     lang === "es"
-      ? "Presiona [E] o haz clic para cerrar la pantalla negra"
-      : "Press [E] or click to close the black screen",
-    canvas.width / 2,
-    canvas.height - 36
-  );
-  ctx.restore();
+      ? "¡Comieron pollo todos juntos en la villa de Kiko! Ya pueden jugar dominó."
+      : "Everyone ate chicken together at Kiko's villa! You can now play dominoes.";
 }
 
-/* ================= MINIJUEGO DE DOMINÓ (TÚ + NAMMIGRIS VS. ESTERLING + CHIQUITO) ================= */
 function resetDominoMatch() {
   dominoState.finished = false;
   dominoState.playerTeamScore = 0;
   dominoState.rivalTeamScore = 0;
-  dominoState.tableEnds = [4, 6];
+  dominoState.leftEnd = 4;
+  dominoState.rightEnd = 6;
+  dominoState.selectedTileIdx = 0;
+  dominoState.playedChain = [{ a: 4, b: 6 }];
+  // Tus 7 fichas iniciales de dominó (doble-seis)
   dominoState.hand = [
     { a: 6, b: 6 },
     { a: 6, b: 3 },
     { a: 4, b: 2 },
     { a: 5, b: 1 },
-    { a: 2, b: 0 }
+    { a: 2, b: 0 },
+    { a: 5, b: 4 },
+    { a: 3, b: 1 }
   ];
+  dominoState.rivalHandCount = 7;
+  dominoState.statusMsg =
+    lang === "es"
+      ? "Elige una ficha [1-7] y juégala por Izquierda [A / ←] o Derecha [D / →], o pasa [P]."
+      : "Pick a tile [1-7] and play Left [A / ←] or Right [D / →], or pass [P].";
   dominoState.reactionLine = "";
 }
 
 function openDominoMatch() {
+  if (!villaState.ateChicken) {
+    closeDialogue();
+    activeDialogueNpc = {
+      id: "kiko-eat-first",
+      name: { es: "Kiko", en: "Kiko" },
+      wantsToTalk: true,
+      moodLabel: { es: "Pollo primero", en: "Chicken first" },
+      dialogue: {
+        es: ["¡Hey, primero comemos pollo todos juntos y después jugamos dominó!"],
+        en: ["Hey, we eat chicken together first and then play dominoes!"]
+      }
+    };
+    activeDialogueStep = 0;
+    dialogueCard.classList.remove("hidden");
+    renderDialogueBox();
+    return;
+  }
+
   closeDialogue();
   resetDominoMatch();
   dominoState.open = true;
@@ -1126,56 +1081,140 @@ function finishDominoMatch(wonByPlayerTeam) {
   renderDialogueBox();
 }
 
-function playDominoTileAt(tileIndex) {
-  if (!dominoState.open || dominoState.finished) return;
-  const tile = dominoState.hand[tileIndex];
-  if (!tile) return;
-
-  const [leftEnd, rightEnd] = dominoState.tableEnds;
-  const canMatch =
-    tile.a === leftEnd ||
-    tile.b === leftEnd ||
-    tile.a === rightEnd ||
-    tile.b === rightEnd;
-
-  if (canMatch) {
-    dominoState.playerTeamScore += 35;
-    if (tile.a === rightEnd) dominoState.tableEnds[1] = tile.b;
-    else if (tile.b === rightEnd) dominoState.tableEnds[1] = tile.a;
-    else if (tile.a === leftEnd) dominoState.tableEnds[0] = tile.b;
-    else if (tile.b === leftEnd) dominoState.tableEnds[0] = tile.a;
-  } else {
-    dominoState.rivalTeamScore += 25;
-  }
-
-  dominoState.hand.splice(tileIndex, 1);
-
+function applyRivalTurnAndCheckWinner() {
   if (dominoState.playerTeamScore >= 100 || dominoState.hand.length === 0) {
     finishDominoMatch(true);
     return;
   }
-
   if (dominoState.rivalTeamScore >= 100) {
     finishDominoMatch(false);
     return;
   }
 
-  dominoState.rivalTeamScore += 20;
-  if (dominoState.rivalTeamScore >= 100) {
+  // Esterling y Chiquito juegan su ficha
+  if (dominoState.rivalHandCount > 0) {
+    dominoState.rivalHandCount -= 1;
+    dominoState.rivalTeamScore += 20;
+    const nextPip = (dominoState.rightEnd + 2) % 7;
+    dominoState.playedChain.push({ a: dominoState.rightEnd, b: nextPip });
+    dominoState.rightEnd = nextPip;
+  }
+
+  if (dominoState.rivalTeamScore >= 100 || dominoState.rivalHandCount === 0) {
     finishDominoMatch(false);
   }
+}
+
+function playSelectedDominoOnSide(side) {
+  if (!dominoState.open || dominoState.finished) return;
+  const idx = dominoState.selectedTileIdx;
+  const tile = dominoState.hand[idx];
+  if (!tile) return;
+
+  if (side === "left") {
+    if (tile.b === dominoState.leftEnd) {
+      dominoState.playedChain.unshift({ a: tile.a, b: tile.b });
+      dominoState.leftEnd = tile.a;
+      dominoState.hand.splice(idx, 1);
+      dominoState.playerTeamScore += 35;
+      dominoState.statusMsg = `Jugaste [${tile.a}|${tile.b}] a la izquierda.`;
+    } else if (tile.a === dominoState.leftEnd) {
+      dominoState.playedChain.unshift({ a: tile.b, b: tile.a });
+      dominoState.leftEnd = tile.b;
+      dominoState.hand.splice(idx, 1);
+      dominoState.playerTeamScore += 35;
+      dominoState.statusMsg = `Jugaste [${tile.b}|${tile.a}] a la izquierda.`;
+    } else {
+      dominoState.statusMsg = `Esa ficha no pega con el extremo izquierdo [${dominoState.leftEnd}].`;
+      return;
+    }
+  } else {
+    if (tile.a === dominoState.rightEnd) {
+      dominoState.playedChain.push({ a: tile.a, b: tile.b });
+      dominoState.rightEnd = tile.b;
+      dominoState.hand.splice(idx, 1);
+      dominoState.playerTeamScore += 35;
+      dominoState.statusMsg = `Jugaste [${tile.a}|${tile.b}] a la derecha.`;
+    } else if (tile.b === dominoState.rightEnd) {
+      dominoState.playedChain.push({ a: tile.b, b: tile.a });
+      dominoState.rightEnd = tile.a;
+      dominoState.hand.splice(idx, 1);
+      dominoState.playerTeamScore += 35;
+      dominoState.statusMsg = `Jugaste [${tile.b}|${tile.a}] a la derecha.`;
+    } else {
+      dominoState.statusMsg = `Esa ficha no pega con el extremo derecho [${dominoState.rightEnd}].`;
+      return;
+    }
+  }
+
+  dominoState.selectedTileIdx = Math.max(0, Math.min(dominoState.selectedTileIdx, dominoState.hand.length - 1));
+  applyRivalTurnAndCheckWinner();
+}
+
+function passDominoTurn() {
+  if (!dominoState.open || dominoState.finished) return;
+  dominoState.rivalTeamScore += 25;
+  dominoState.statusMsg = "Pasaste turno · Esterling y Chiquito sumaron 25 pts.";
+  applyRivalTurnAndCheckWinner();
+}
+
+function drawDominoPips(cx, cy, value, dotRadius = 2.4, offset = 7.5) {
+  const layouts = {
+    0: [],
+    1: [[0, 0]],
+    2: [[-offset, -offset], [offset, offset]],
+    3: [[-offset, -offset], [0, 0], [offset, offset]],
+    4: [[-offset, -offset], [offset, -offset], [-offset, offset], [offset, offset]],
+    5: [[-offset, -offset], [offset, -offset], [0, 0], [-offset, offset], [offset, offset]],
+    6: [
+      [-offset, -offset], [offset, -offset],
+      [-offset, 0], [offset, 0],
+      [-offset, offset], [offset, offset]
+    ]
+  };
+  const coords = layouts[value] || [];
+  ctx.fillStyle = "#0f172a";
+  coords.forEach(([dx, dy]) => {
+    ctx.beginPath();
+    ctx.arc(cx + dx, cy + dy, dotRadius, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+function drawDominoTileWithPips(x, y, w, h, a, b, isSelected = false) {
+  ctx.save();
+  ctx.fillStyle = "#f8fafc";
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 6);
+  ctx.fill();
+
+  ctx.strokeStyle = isSelected ? "#facc15" : "#0f172a";
+  ctx.lineWidth = isSelected ? 3 : 2;
+  ctx.strokeRect(x, y, w, h);
+
+  // División central de la ficha
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x + w / 2, y + 5);
+  ctx.lineTo(x + w / 2, y + h - 5);
+  ctx.stroke();
+
+  drawDominoPips(x + w * 0.25, y + h / 2, a, 2.2, 6.5);
+  drawDominoPips(x + w * 0.75, y + h / 2, b, 2.2, 6.5);
+  ctx.restore();
 }
 
 function drawDominoOverlay() {
   if (!dominoState.open || dominoState.finished) return;
 
   ctx.save();
-  ctx.fillStyle = "rgba(9, 13, 22, 0.9)";
-  ctx.fillRect(90, 85, canvas.width - 180, canvas.height - 170);
+  ctx.fillStyle = "rgba(9, 13, 22, 0.92)";
+  ctx.fillRect(65, 62, canvas.width - 130, canvas.height - 124);
 
   ctx.strokeStyle = "#fde68a";
   ctx.lineWidth = 2;
-  ctx.strokeRect(90, 85, canvas.width - 180, canvas.height - 170);
+  ctx.strokeRect(65, 62, canvas.width - 130, canvas.height - 124);
 
   ctx.fillStyle = "#fde68a";
   ctx.font = "800 17px system-ui, sans-serif";
@@ -1185,58 +1224,74 @@ function drawDominoOverlay() {
       ? "DOMINÓ · Tú + Nammigris vs. Esterling + Chiquito"
       : "DOMINOES · You + Nammigris vs. Esterling + Chiquito",
     canvas.width / 2,
-    122
+    96
   );
 
   ctx.fillStyle = "#f8fafc";
-  ctx.font = "700 14px system-ui, sans-serif";
+  ctx.font = "700 13px system-ui, sans-serif";
   ctx.fillText(
-    `Tú + Nammigris: ${dominoState.playerTeamScore} pts   |   Esterling + Chiquito: ${dominoState.rivalTeamScore} pts`,
+    `Tú + Nammigris: ${dominoState.playerTeamScore} pts (${dominoState.hand.length} fichas)   |   Esterling + Chiquito: ${dominoState.rivalTeamScore} pts (${dominoState.rivalHandCount} fichas)`,
     canvas.width / 2,
-    152
+    122
   );
 
-  ctx.fillStyle = "#93c5fd";
-  ctx.fillText(
-    `Extremos en mesa: [ ${dominoState.tableEnds[0]} ]  —  [ ${dominoState.tableEnds[1]} ]`,
-    canvas.width / 2,
-    186
-  );
-
-  const startX = canvas.width / 2 - (dominoState.hand.length * 76) / 2;
-  dominoState.hand.forEach((tile, idx) => {
-    const tx = startX + idx * 76;
-    const ty = 230;
-    ctx.fillStyle = "#f8fafc";
-    ctx.beginPath();
-    ctx.roundRect(tx, ty, 62, 34, 6);
-    ctx.fill();
-
-    ctx.strokeStyle = "#0f172a";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(tx + 31, ty + 4);
-    ctx.lineTo(tx + 31, ty + 30);
-    ctx.stroke();
-
-    ctx.fillStyle = "#0f172a";
-    ctx.font = "800 14px system-ui, sans-serif";
-    ctx.fillText(`${tile.a}`, tx + 15, ty + 22);
-    ctx.fillText(`${tile.b}`, tx + 46, ty + 22);
-
-    ctx.fillStyle = "#cbd5e1";
-    ctx.font = "600 11px system-ui, sans-serif";
-    ctx.fillText(`[${idx + 1}]`, tx + 31, ty + 52);
+  // Cadena de fichas jugadas en el centro
+  const visibleChain = dominoState.playedChain.slice(-6);
+  const chainW = 54;
+  const chainGap = 8;
+  const chainStartX = canvas.width / 2 - (visibleChain.length * (chainW + chainGap)) / 2;
+  visibleChain.forEach((t, i) => {
+    drawDominoTileWithPips(chainStartX + i * (chainW + chainGap), 146, chainW, 28, t.a, t.b, false);
   });
 
-  ctx.fillStyle = "rgba(255,255,255,0.65)";
+  ctx.fillStyle = "#93c5fd";
+  ctx.font = "700 13px system-ui, sans-serif";
+  ctx.fillText(
+    `Izquierda: [ ${dominoState.leftEnd} ]   ·   Derecha: [ ${dominoState.rightEnd} ]`,
+    canvas.width / 2,
+    196
+  );
+
+  // Botones para jugar a la izquierda, derecha o pasar
+  ctx.fillStyle = "#1e3a8a";
+  ctx.fillRect(canvas.width / 2 - 220, 212, 130, 30);
+  ctx.fillStyle = "#14532d";
+  ctx.fillRect(canvas.width / 2 - 65, 212, 130, 30);
+  ctx.fillStyle = "#7f1d1d";
+  ctx.fillRect(canvas.width / 2 + 90, 212, 130, 30);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 12px system-ui, sans-serif";
+  ctx.fillText("← Izquierda [A]", canvas.width / 2 - 155, 231);
+  ctx.fillText("Derecha [D] →", canvas.width / 2, 231);
+  ctx.fillText("Pasar [P]", canvas.width / 2 + 155, 231);
+
+  // Tus fichas de dominó en mano (hasta 7)
+  const tileW = 64;
+  const tileH = 38;
+  const gap = 10;
+  const handStartX = canvas.width / 2 - (dominoState.hand.length * (tileW + gap)) / 2;
+
+  dominoState.hand.forEach((tile, idx) => {
+    const tx = handStartX + idx * (tileW + gap);
+    const ty = 270;
+    drawDominoTileWithPips(tx, ty, tileW, tileH, tile.a, tile.b, idx === dominoState.selectedTileIdx);
+
+    ctx.fillStyle = idx === dominoState.selectedTileIdx ? "#facc15" : "#cbd5e1";
+    ctx.font = "700 11px system-ui, sans-serif";
+    ctx.fillText(`[${idx + 1}]`, tx + tileW / 2, ty + tileH + 15);
+  });
+
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "600 13px system-ui, sans-serif";
+  ctx.fillText(dominoState.statusMsg, canvas.width / 2, 368);
+
+  ctx.fillStyle = "rgba(255,255,255,0.62)";
   ctx.font = "500 12px system-ui, sans-serif";
   ctx.fillText(
-    lang === "es"
-      ? "Presiona teclas [1]-[5] o haz clic en una ficha para jugar · [Esc] para salir"
-      : "Press keys [1]-[5] or click a tile to play · [Esc] to exit",
+    "Clic en ficha para elegir · [A/←] Izquierda · [D/→] Derecha · [P] Pasar · [Esc] Salir",
     canvas.width / 2,
-    canvas.height - 108
+    canvas.height - 82
   );
   ctx.restore();
 }
@@ -1514,8 +1569,9 @@ function enterGame(sceneIdx) {
   cars.length = 0;
   resetMotoRunTraffic();
   farewellState.talkedTo = {};
-  farewellState.noteShown = false;
-  farewellState.noteOpen = false;
+  farewellState.transitionedToKiko = false;
+  villaState.ateChicken = false;
+  villaState.chickenBannerTimer = 0;
   dominoState.open = false;
   dominoState.finished = false;
   riverSplashTimer = 0;
@@ -1536,9 +1592,13 @@ function enterGame(sceneIdx) {
   } else if (scene.type === "moto-run") {
     player.x = 540;
     player.y = 345;
-  } else if (scene.type === "steysy-farewell" || scene.type === "kiko-villa") {
+  } else if (scene.type === "steysy-farewell") {
     player.x = 240;
     player.y = 395;
+  } else if (scene.type === "kiko-villa") {
+    // Sentado alrededor de la mesa central en la Villa de Kiko
+    player.x = 425;
+    player.y = 484;
   } else {
     player.x = 150;
     player.y = 395;
@@ -1600,9 +1660,6 @@ function renderDialogueBox() {
       btnActionExtra.textContent = t.openPhoneBtn;
       btnActionExtra2.classList.remove("hidden");
       btnActionExtra2.textContent = t.openC4Btn;
-    } else if (scene && scene.type === "steysy-farewell") {
-      btnActionExtra.classList.remove("hidden");
-      btnActionExtra.textContent = t.openFinalNoteBtn;
     }
     btnNextLine.textContent = t.closeBtn;
     return;
@@ -1626,12 +1683,11 @@ function renderDialogueBox() {
     btnActionExtra.textContent = t.swimRiverBtn;
     btnActionExtra2.classList.remove("hidden");
     btnActionExtra2.textContent = t.rideMotosBtn;
-  } else if (scene && scene.type === "steysy-farewell") {
-    btnActionExtra.classList.remove("hidden");
-    btnActionExtra.textContent = t.openFinalNoteBtn;
   } else if (scene && scene.type === "kiko-villa") {
     btnActionExtra.classList.remove("hidden");
-    btnActionExtra.textContent = t.playDominoBtn;
+    btnActionExtra.textContent = t.eatChickenBtn;
+    btnActionExtra2.classList.remove("hidden");
+    btnActionExtra2.textContent = t.playDominoBtn;
   }
 }
 
@@ -1643,11 +1699,6 @@ function triggerInteract() {
   }
 
   if (scene.type === "river-day" && !riverDayState.introDone) {
-    return;
-  }
-
-  if (scene.type === "steysy-farewell" && farewellState.noteOpen) {
-    farewellState.noteOpen = false;
     return;
   }
 
@@ -1689,10 +1740,10 @@ function triggerInteract() {
 
     if (scene.type === "steysy-farewell" && activeDialogueNpc) {
       farewellState.talkedTo[activeDialogueNpc.id] = true;
-      if (checkAllFarewellTalked() && !farewellState.noteShown) {
-        farewellState.noteShown = true;
-        farewellState.noteOpen = true;
+      if (checkAllFarewellTalked() && !farewellState.transitionedToKiko) {
+        farewellState.transitionedToKiko = true;
         closeDialogue();
+        goToKikoVillaNight();
         return;
       }
     }
@@ -1715,12 +1766,11 @@ function triggerInteract() {
       btnActionExtra.textContent = uiStrings[lang].swimRiverBtn;
       btnActionExtra2.classList.remove("hidden");
       btnActionExtra2.textContent = uiStrings[lang].rideMotosBtn;
-    } else if (scene.type === "steysy-farewell") {
-      btnActionExtra.classList.remove("hidden");
-      btnActionExtra.textContent = uiStrings[lang].openFinalNoteBtn;
     } else if (scene.type === "kiko-villa") {
       btnActionExtra.classList.remove("hidden");
-      btnActionExtra.textContent = uiStrings[lang].playDominoBtn;
+      btnActionExtra.textContent = uiStrings[lang].eatChickenBtn;
+      btnActionExtra2.classList.remove("hidden");
+      btnActionExtra2.textContent = uiStrings[lang].playDominoBtn;
     }
     btnNextLine.textContent = uiStrings[lang].closeBtn;
     return;
@@ -2124,7 +2174,6 @@ function drawSteysyFarewellScene() {
 function drawKikoVillaScene() {
   const now = Date.now();
 
-  // Cielo nocturno cálido en la villa de madera
   const nightSky = ctx.createLinearGradient(0, 0, 0, 330);
   nightSky.addColorStop(0, "#12101d");
   nightSky.addColorStop(0.65, "#231924");
@@ -2132,7 +2181,7 @@ function drawKikoVillaScene() {
   ctx.fillStyle = nightSky;
   ctx.fillRect(0, 0, canvas.width, 330);
 
-  // Cabaña de madera de Kiko con tablones cálidos y techo de madera oscura
+  // Cabaña de madera de Kiko
   ctx.fillStyle = "#7c4724";
   ctx.fillRect(470, 125, 410, 205);
 
@@ -2145,13 +2194,11 @@ function drawKikoVillaScene() {
     ctx.stroke();
   }
 
-  // Vigas verticales de madera
   ctx.fillStyle = "#4a2711";
   ctx.fillRect(470, 125, 16, 205);
   ctx.fillRect(665, 125, 16, 205);
   ctx.fillRect(864, 125, 16, 205);
 
-  // Techo de madera a dos aguas
   ctx.fillStyle = "#3b1e0c";
   ctx.beginPath();
   ctx.moveTo(445, 125);
@@ -2169,7 +2216,7 @@ function drawKikoVillaScene() {
     112
   );
 
-  // Piso de tablas de madera donde comen pollo y juegan dominó
+  // Piso de tablas de madera
   const woodFloor = ctx.createLinearGradient(0, 330, 0, canvas.height);
   woodFloor.addColorStop(0, "#5c3419");
   woodFloor.addColorStop(1, "#3b200e");
@@ -2185,28 +2232,32 @@ function drawKikoVillaScene() {
     ctx.stroke();
   }
 
-  // Mesa de madera en el centro con platos de pollo y fichas de dominó
+  // Mesa central de madera para comer pollo y jugar dominó
   ctx.fillStyle = "#4a2711";
   ctx.beginPath();
-  ctx.roundRect(455, 448, 220, 44, 10);
+  ctx.roundRect(375, 378, 220, 74, 14);
   ctx.fill();
-  ctx.strokeStyle = "#92542b";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(455, 448, 220, 44);
+  ctx.strokeStyle = "#a16237";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(375, 378, 220, 74);
 
-  // Platos de pollo en la mesa
-  [505, 565, 625].forEach((px) => {
-    ctx.fillStyle = "#f8fafc";
-    ctx.beginPath();
-    ctx.ellipse(px, 466, 15, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#d97706";
-    ctx.beginPath();
-    ctx.ellipse(px, 464, 9, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-  });
+  // Platos de pollo antes de jugar dominó (o fichas de dominó listas después de comer)
+  if (!villaState.ateChicken) {
+    [420, 485, 550].forEach((px) => {
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.ellipse(px, 415, 16, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#d97706";
+      ctx.beginPath();
+      ctx.ellipse(px, 413, 10, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else {
+    drawDominoTileWithPips(455, 401, 44, 24, 4, 6, false);
+  }
 
-  // Guirnaldas con luces bonitas cálidas cruzando la escena
+  // Guirnaldas con luces bonitas
   ctx.strokeStyle = "#fde68a";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -2237,6 +2288,19 @@ function drawKikoVillaScene() {
     ctx.beginPath();
     ctx.arc(bx, by + 6, 4.5, 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  if (villaState.chickenBannerTimer > 0) {
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "800 14px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      lang === "es"
+        ? "¡Pollo comido! Ya pueden jugar dominó."
+        : "Chicken eaten! You can now play dominoes.",
+      canvas.width / 2,
+      138
+    );
   }
 }
 
@@ -2519,7 +2583,7 @@ function drawRandomDayScene() {
   ctx.fillRect(0, 320, canvas.width, canvas.height - 320);
 }
 
-function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = false) {
+function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = false, isSeated = false) {
   if (person.hidden) return;
 
   if (person.isVehicle) {
@@ -2608,10 +2672,19 @@ function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = fa
     tallScale
   } = person;
   const scale = isChild ? childScale || 0.72 : tallScale || 1;
+  const torsoHeight = isSeated ? 28 : 44;
 
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
+
+  if (isSeated) {
+    // Silla de madera
+    ctx.fillStyle = "#5c3419";
+    ctx.beginPath();
+    ctx.roundRect(-18, 12, 36, 12, 4);
+    ctx.fill();
+  }
 
   ctx.fillStyle = "rgba(0,0,0,0.36)";
   ctx.beginPath();
@@ -2627,7 +2700,7 @@ function drawPerson(person, label, isHighlighted, canTalk, carryingSuitcase = fa
 
   ctx.fillStyle = shirt;
   ctx.beginPath();
-  ctx.roundRect(-16, -4, 32, 44, 9);
+  ctx.roundRect(-16, -4, 32, torsoHeight, 9);
   ctx.fill();
   if (shirtOutline) {
     ctx.strokeStyle = shirtOutline;
@@ -2685,6 +2758,7 @@ function updateWorld() {
 
   if (riverSplashTimer > 0) riverSplashTimer -= 1;
   if (motoCrashBannerTimer > 0) motoCrashBannerTimer -= 1;
+  if (villaState.chickenBannerTimer > 0) villaState.chickenBannerTimer -= 1;
   if (gameScreen.classList.contains("hidden")) return;
   if (
     !photoModal.classList.contains("hidden") ||
@@ -2702,11 +2776,6 @@ function updateWorld() {
       riverDayState.introProgress = 1;
       riverDayState.introDone = true;
     }
-    nearbyHint.classList.add("hidden");
-    return;
-  }
-
-  if (scene.type === "steysy-farewell" && farewellState.noteOpen) {
     nearbyHint.classList.add("hidden");
     return;
   }
@@ -2753,6 +2822,8 @@ function updateWorld() {
     player.y = Math.max(195, Math.min(canvas.height - 45, player.y));
   } else if (scene.type === "moto-run") {
     player.y = Math.max(265, Math.min(canvas.height - 55, player.y));
+  } else if (scene.type === "kiko-villa") {
+    player.y = Math.max(320, Math.min(canvas.height - 48, player.y));
   } else {
     player.y = Math.max(365, Math.min(canvas.height - 52, player.y));
   }
@@ -2856,8 +2927,9 @@ function renderWorld() {
 
   if (scene.type !== "moto-run") {
     const near = findNearestNpc();
+    const isVillaSeated = scene.type === "kiko-villa";
     scene.npcs.forEach((npc) => {
-      drawPerson(npc, npc.name[lang], near && near.id === npc.id, npc.wantsToTalk, false);
+      drawPerson(npc, npc.name[lang], near && near.id === npc.id, npc.wantsToTalk, false, isVillaSeated);
     });
   }
 
@@ -2908,15 +2980,17 @@ function renderWorld() {
   if (scene.type !== "moto-run") {
     const showSuitcaseInHand =
       storyFlags.carryingSuitcase && (scene.type === "building" || scene.type === "crossing");
-    drawPerson(player, lang === "es" ? "Tú" : "You", false, true, showSuitcaseInHand);
+    drawPerson(
+      player,
+      lang === "es" ? "Tú" : "You",
+      false,
+      true,
+      showSuitcaseInHand,
+      scene.type === "kiko-villa"
+    );
   }
 
   drawDominoOverlay();
-
-  if (scene.type === "steysy-farewell" && farewellState.noteOpen) {
-    drawFarewellBlackScreen();
-    nearbyHint.classList.add("hidden");
-  }
 }
 
 function gameLoop() {
@@ -2927,26 +3001,43 @@ function gameLoop() {
 
 /* ================= EVENTOS ================= */
 canvas.addEventListener("click", (e) => {
-  const scene = scenes[currentSceneIdx];
-  if (scene && scene.type === "steysy-farewell" && farewellState.noteOpen) {
-    farewellState.noteOpen = false;
-    return;
+  if (!dominoState.open || dominoState.finished) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const clickX = ((e.clientX - rect.left) / rect.width) * canvas.width;
+  const clickY = ((e.clientY - rect.top) / rect.height) * canvas.height;
+
+  // Botones Izquierda / Derecha / Pasar
+  if (clickY >= 212 && clickY <= 242) {
+    if (clickX >= canvas.width / 2 - 220 && clickX <= canvas.width / 2 - 90) {
+      playSelectedDominoOnSide("left");
+      return;
+    }
+    if (clickX >= canvas.width / 2 - 65 && clickX <= canvas.width / 2 + 65) {
+      playSelectedDominoOnSide("right");
+      return;
+    }
+    if (clickX >= canvas.width / 2 + 90 && clickX <= canvas.width / 2 + 220) {
+      passDominoTurn();
+      return;
+    }
   }
 
-  if (dominoState.open && !dominoState.finished) {
-    const rect = canvas.getBoundingClientRect();
-    const clickX = ((e.clientX - rect.left) / rect.width) * canvas.width;
-    const clickY = ((e.clientY - rect.top) / rect.height) * canvas.height;
-    const startX = canvas.width / 2 - (dominoState.hand.length * 76) / 2;
+  // Selección de ficha en tu mano
+  const tileW = 64;
+  const tileH = 38;
+  const gap = 10;
+  const handStartX = canvas.width / 2 - (dominoState.hand.length * (tileW + gap)) / 2;
 
-    dominoState.hand.forEach((_, idx) => {
-      const tx = startX + idx * 76;
-      const ty = 230;
-      if (clickX >= tx && clickX <= tx + 62 && clickY >= ty && clickY <= ty + 34) {
-        playDominoTileAt(idx);
-      }
-    });
-  }
+  dominoState.hand.forEach((_, idx) => {
+    const tx = handStartX + idx * (tileW + gap);
+    const ty = 270;
+    if (clickX >= tx && clickX <= tx + tileW && clickY >= ty && clickY <= ty + tileH) {
+      dominoState.selectedTileIdx = idx;
+      const t = dominoState.hand[idx];
+      dominoState.statusMsg = `Ficha [${t.a}|${t.b}] seleccionada · Elige Izquierda [A] o Derecha [D].`;
+    }
+  });
 });
 
 btnEs.addEventListener("click", () => {
@@ -2981,14 +3072,8 @@ btnCloseDlg.addEventListener("click", closeDialogue);
 
 btnActionExtra.addEventListener("click", () => {
   const scene = scenes[currentSceneIdx];
-  if (scene && scene.type === "steysy-farewell") {
-    closeDialogue();
-    farewellState.noteShown = true;
-    farewellState.noteOpen = true;
-    return;
-  }
   if (scene && scene.type === "kiko-villa") {
-    openDominoMatch();
+    eatChickenInVilla();
     return;
   }
   if (!activeDialogueNpc && riverDayState.unlockedActivities) {
@@ -3017,6 +3102,11 @@ btnActionExtra.addEventListener("click", () => {
 });
 
 btnActionExtra2.addEventListener("click", () => {
+  const scene = scenes[currentSceneIdx];
+  if (scene && scene.type === "kiko-villa") {
+    openDominoMatch();
+    return;
+  }
   if (!activeDialogueNpc) return;
   if (activeDialogueNpc.id === "nammi-car") {
     openC4Modal();
@@ -3050,6 +3140,7 @@ window.addEventListener("keydown", (e) => {
   if (gameScreen.classList.contains("hidden")) return;
 
   if (dominoState.open && !dominoState.finished) {
+    const k = e.key.toLowerCase();
     if (e.key === "Escape") {
       e.preventDefault();
       dominoState.open = false;
@@ -3058,7 +3149,24 @@ window.addEventListener("keydown", (e) => {
     const num = parseInt(e.key, 10);
     if (num >= 1 && num <= dominoState.hand.length) {
       e.preventDefault();
-      playDominoTileAt(num - 1);
+      dominoState.selectedTileIdx = num - 1;
+      const t = dominoState.hand[num - 1];
+      dominoState.statusMsg = `Ficha [${t.a}|${t.b}] seleccionada · [A/←] Izquierda · [D/→] Derecha.`;
+      return;
+    }
+    if (k === "a" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      playSelectedDominoOnSide("left");
+      return;
+    }
+    if (k === "d" || e.key === "ArrowRight") {
+      e.preventDefault();
+      playSelectedDominoOnSide("right");
+      return;
+    }
+    if (k === "p") {
+      e.preventDefault();
+      passDominoTurn();
       return;
     }
   }
