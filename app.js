@@ -2475,6 +2475,10 @@ function enterGame(sceneIdx) {
   c4Modal.classList.add("hidden");
 
   const scene = scenes[currentSceneIdx];
+  if (scene.type !== "river-day") {
+    riverDayState.unlockedActivities = false;
+  }
+
   if (scene.type === "crossing") {
     player.x = 240;
     player.y = 445;
@@ -2582,7 +2586,7 @@ function renderDialogueBox() {
     btnNextLine.textContent = activeDialogueStep < lines.length - 1 ? t.continueBtn : t.closeBtn;
   }
 
-  if (riverDayState.unlockedActivities) {
+  if (scene && scene.type === "river-day" && riverDayState.unlockedActivities) {
     btnActionExtra.classList.remove("hidden");
     btnActionExtra.textContent = t.swimRiverBtn;
     btnActionExtra2.classList.remove("hidden");
@@ -2662,7 +2666,7 @@ function triggerInteract() {
       triggerUncleSandTrip();
     }
 
-    if (activeDialogueNpc && checkAllRiverTalked() && !riverDayState.unlockedActivities) {
+    if (scene.type === "river-day" && activeDialogueNpc && checkAllRiverTalked() && !riverDayState.unlockedActivities) {
       riverDayState.unlockedActivities = true;
       riverDayState.uncleReturned = true;
       activeDialogueNpc.hidden = false;
@@ -2692,7 +2696,7 @@ function triggerInteract() {
     dlgText.textContent = uiStrings[lang].noOneNear;
     btnActionExtra.classList.add("hidden");
     btnActionExtra2.classList.add("hidden");
-    if (riverDayState.unlockedActivities) {
+    if (scene.type === "river-day" && riverDayState.unlockedActivities) {
       btnActionExtra.classList.remove("hidden");
       btnActionExtra.textContent = uiStrings[lang].swimRiverBtn;
       btnActionExtra2.classList.remove("hidden");
@@ -2718,7 +2722,9 @@ function triggerInteract() {
 
   activeDialogueNpc = npc;
   activeDialogueStep = 0;
-  riverDayState.talkedTo[npc.id] = true;
+  if (scene.type === "river-day") {
+    riverDayState.talkedTo[npc.id] = true;
+  }
   if (scene.type === "steysy-farewell") {
     farewellState.talkedTo[npc.id] = true;
   }
@@ -4445,12 +4451,12 @@ btnActionExtra.addEventListener("click", () => {
     openDominoMatch("tito");
     return;
   }
-  if (!activeDialogueNpc && riverDayState.unlockedActivities) {
+  if (scene && scene.type === "river-day" && riverDayState.unlockedActivities) {
     riverSplashTimer = 60;
     dlgText.textContent =
       lang === "es"
-        ? "¡Chapuzón en el río con todos! Ahora también pueden darle a ir en moto."
-        : "River splash with everyone! You can also hit ride bikes now.";
+        ? "¡Nadando en el río en familia este 13 de septiembre!"
+        : "Swimming in the river with the family this September 13!";
     return;
   }
   if (!activeDialogueNpc) return;
@@ -4461,12 +4467,6 @@ btnActionExtra.addEventListener("click", () => {
     photoModal.classList.remove("hidden");
   } else if (activeDialogueNpc.id === "nammi-car") {
     openTttModal();
-  } else if (riverDayState.unlockedActivities) {
-    riverSplashTimer = 60;
-    dlgText.textContent =
-      lang === "es"
-        ? "¡Nadando en el río en familia este 13 de septiembre!"
-        : "Swimming in the river with the family this September 13!";
   }
 });
 
@@ -4489,12 +4489,14 @@ btnActionExtra2.addEventListener("click", () => {
     openHomeChatWithNammigris();
     return;
   }
+  if (scene && scene.type === "river-day" && riverDayState.unlockedActivities) {
+    const runIdx = scenes.findIndex((s) => s.type === "moto-run");
+    if (runIdx !== -1) enterGame(runIdx);
+    return;
+  }
   if (!activeDialogueNpc) return;
   if (activeDialogueNpc.id === "nammi-car") {
     openC4Modal();
-  } else if (riverDayState.unlockedActivities) {
-    const runIdx = scenes.findIndex((s) => s.type === "moto-run");
-    if (runIdx !== -1) enterGame(runIdx);
   }
 });
 
