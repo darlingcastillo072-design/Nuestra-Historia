@@ -129,6 +129,14 @@ const titoVillaState = {
   ]
 };
 
+// Estado del 4 de octubre de 2026 (CR-V negra de Miguel, lluvia, yeso, rosas rojas, helado y vuelta tarde)
+const oct4State = {
+  phase: "rain-house", // "rain-house" | "crv-icecream" | "late-return"
+  gaveRoses: false,
+  ateIceCream: false,
+  uncleWentToCalm: false
+};
+
 // Progreso de la historia principal
 const storyFlags = {
   photoTaken: false,
@@ -290,7 +298,7 @@ const uiStrings = {
   es: {
     date: "7 DE SEPTIEMBRE – 25 DE NOVIEMBRE, 2026",
     title: "Nuestra Historia",
-    desc: "Desde el encuentro en el edificio en Santo Domingo, cruzando la calle, jugando 0 Mata 0 y 4 en Raya en la RAV4 blanca, el parador, casa de Steysy, el día del río y motores, la noche de bachata, pollo y dominó en la villa de Kiko, y la misa del domingo 20 de septiembre con patio, villa de Tito, piscina y mensaje en casa.",
+    desc: "Desde el encuentro en el edificio en Santo Domingo, cruzando la calle, jugando 0 Mata 0 y 4 en Raya en la RAV4 blanca, el parador, casa de Steysy, el día del río y motores, la noche de bachata, pollo y dominó en la villa de Kiko, la misa del domingo 20 de septiembre y nuestra primera salida el 4 de octubre en la CR-V negra de Miguel.",
     startMain: "Iniciar Nuestra Historia",
     startSide: "Historias Aparte / Días Randoms",
     backMenu: "← Menú",
@@ -311,13 +319,18 @@ const uiStrings = {
     playTitoDominoBtn: "🁫 Jugar dominó (Tú + Chiquito vs Tramposos 1 y 2)",
     poolTagBtn: "🏊 Piscina · Jugar al topado",
     goHomeChatBtn: "🏠 Ir a casa y ver mensaje de Nammigris →",
+    goOct4DateBtn: "🌹 Ir al 4 de octubre (Primera salida) →",
+    oct4FetchCrvRosesBtn: "🚗 Buscar la CR-V negra y darle las rosas rojas",
+    oct4IceCreamBtn: "🍨 Pedir helado (Kiwi, fresa y caramelo)",
+    oct4ReturnLateBtn: "🌙 Regresar tarde a casa de Steysy",
+    oct4UncleCalmBtn: "🏡 Ir atrás con Chabe/Junior y que Tío calme a Steysy",
     tip: "WASD / Flechas para moverte · E para interactuar",
     noOneNear: "Camina cerca de alguien para interactuar."
   },
   en: {
     date: "SEPTEMBER 7 – NOVEMBER 25, 2026",
     title: "Our Story",
-    desc: "From meeting inside the building in Santo Domingo, crossing the street, playing Tic-Tac-Toe & Connect 4 in the white RAV4, the parador, Steysy's house, the river & bikes day, the night of bachata, chicken & dominoes at Kiko's villa, and Sunday Mass on September 20 with yard, Tito's villa, pool & message at home.",
+    desc: "From meeting inside the building in Santo Domingo, crossing the street, playing Tic-Tac-Toe & Connect 4 in the white RAV4, the parador, Steysy's house, the river & bikes day, the night of bachata, chicken & dominoes at Kiko's villa, Sunday Mass on September 20, and our first outing on October 4 in Miguel's black CR-V.",
     startMain: "Start Our Story",
     startSide: "Side Stories / Random Days",
     backMenu: "← Menu",
@@ -338,6 +351,11 @@ const uiStrings = {
     playTitoDominoBtn: "🁫 Play dominoes (You + Chiquito vs Cheaters 1 & 2)",
     poolTagBtn: "🏊 Pool · Play tag",
     goHomeChatBtn: "🏠 Go home & read Nammigris's message →",
+    goOct4DateBtn: "🌹 Go to October 4 (First Outing) →",
+    oct4FetchCrvRosesBtn: "🚗 Bring the black CR-V & give her red roses",
+    oct4IceCreamBtn: "🍨 Order ice cream (Kiwi, strawberry & caramel)",
+    oct4ReturnLateBtn: "🌙 Head back late to Steysy's house",
+    oct4UncleCalmBtn: "🏡 Go to the back with Chabe/Junior while Uncle calms Steysy",
     tip: "WASD / Arrows to move · E to interact",
     noOneNear: "Walk closer to someone to interact."
   }
@@ -1514,6 +1532,100 @@ const scenes = [
     ]
   },
   {
+    id: "oct4-first-date",
+    title: {
+      es: "13. 4 de octubre, 2026 · Primera salida: Lluvia, CR-V Negra de Miguel, Rosas y Helado",
+      en: "13. October 4, 2026 · First Outing: Rain, Miguel's Black CR-V, Roses & Ice Cream"
+    },
+    type: "oct4-date",
+    hasTraffic: false,
+    npcs: [
+      {
+        id: "nammi-oct4",
+        name: { es: "Nammigris", en: "Nammigris" },
+        x: 470,
+        y: 392,
+        skin: "#ffe2ce",
+        hair: "#e5be53",
+        shirt: "#24324d",
+        hasBlackBackpack: false,
+        wantsToTalk: true,
+        moodLabel: { es: "Primera salida juntos", en: "First outing together" },
+        dialogue: {
+          es: ["¿Ya te quieres ir?"],
+          en: ["Do you want to leave already?"]
+        }
+      },
+      {
+        id: "steysy-oct4",
+        name: { es: "Steysy", en: "Steysy" },
+        x: 235,
+        y: 382,
+        skin: "#d49e76",
+        hair: "#2c1f18",
+        shirt: "#3b2336",
+        hidden: true,
+        wantsToTalk: true,
+        moodLabel: { es: "Muy enojada en la puerta", en: "Very angry at the door" },
+        dialogue: {
+          es: ["YO SE EN LO QUE USTEDES ESTABAN, USTEDES FUERON AH UNA CABAÑA, USTEDES CREEN QUE YO SOY LOCA."],
+          en: ["I KNOW WHAT YOU TWO WERE UP TO, YOU WENT TO A CABIN, DO YOU THINK I'M CRAZY."]
+        }
+      },
+      {
+        id: "tio-oct4",
+        name: { es: "Tío", en: "Uncle" },
+        x: 685,
+        y: 392,
+        skin: "#9c633b",
+        hair: "#27272a",
+        shirt: "#334155",
+        hidden: true,
+        wantsToTalk: true,
+        moodLabel: { es: "Casa de atrás · Va a calmar a Steysy", en: "Back house · Going to calm Steysy" },
+        dialogue: {
+          es: ["Quédense aquí atrás con Chabe y Junior. Yo voy ahora mismo para la casa de Steysy a tranquilizarla y saber por qué está tan enojada."],
+          en: ["Stay here in the back with Chabe and Junior. I'm heading over to Steysy's house right now to calm her down and find out why she's so mad."]
+        }
+      },
+      {
+        id: "chabe-oct4",
+        name: { es: "Chabe", en: "Chabe" },
+        x: 775,
+        y: 392,
+        skin: "#a86c43",
+        hair: "#1f1916",
+        shirt: "#4c2a3c",
+        hidden: true,
+        wantsToTalk: true,
+        moodLabel: { es: "Casa de atrás · Con Nammigris y Junior", en: "Back house · With Nammigris & Junior" },
+        dialogue: {
+          es: ["Tranquila Nammigris, quédate aquí conmigo y con Junior mientras él va a hablar con Steysy."],
+          en: ["Don't worry Nammigris, stay right here with me and Junior while he goes to talk to Steysy."]
+        }
+      },
+      {
+        id: "junior-oct4",
+        name: { es: "Junior (3 años)", en: "Junior (3 yrs)" },
+        x: 845,
+        y: 420,
+        skin: "#8a5432",
+        hair: "#18181b",
+        shirt: "#1d4ed8",
+        isChild: true,
+        childScale: 0.48,
+        hidden: true,
+        wantsToTalk: false,
+        moodLabel: { es: "3 años · En la casa de atrás", en: "3 years old · In the back house" },
+        refusal: {
+          es: "(Junior está tranquilo junto a Chabe y Nammigris en la casa de atrás).",
+          en: "(Junior stays calmly next to Chabe and Nammigris in the back house)."
+        },
+        dialogue: { es: [""], en: [""] }
+      }
+    ]
+  },
+  {
     id: "side-randoms",
     title: {
       es: "Historias Aparte / Días Randoms",
@@ -1666,6 +1778,91 @@ function goToPatioTitoInvite() {
 function goToTitoVilla() {
   const idx = scenes.findIndex((s) => s.type === "tito-villa");
   if (idx !== -1) enterGame(idx);
+}
+
+function goToOct4FirstDate() {
+  const idx = scenes.findIndex((s) => s.type === "oct4-date");
+  if (idx !== -1) enterGame(idx);
+}
+
+function initOct4Scene() {
+  oct4State.phase = "rain-house";
+  oct4State.gaveRoses = false;
+  oct4State.ateIceCream = false;
+  oct4State.uncleWentToCalm = false;
+
+  const scene = scenes.find((s) => s.type === "oct4-date");
+  if (!scene) return;
+  const nammi = scene.npcs.find((n) => n.id === "nammi-oct4");
+  const steysy = scene.npcs.find((n) => n.id === "steysy-oct4");
+  const tio = scene.npcs.find((n) => n.id === "tio-oct4");
+  const chabe = scene.npcs.find((n) => n.id === "chabe-oct4");
+  const junior = scene.npcs.find((n) => n.id === "junior-oct4");
+
+  if (nammi) {
+    nammi.x = 470;
+    nammi.y = 392;
+    nammi.hidden = false;
+    nammi.dialogue = {
+      es: ["¿Ya te quieres ir?"],
+      en: ["Do you want to leave already?"]
+    };
+    nammi.moodLabel = { es: "Primera salida juntos", en: "First outing together" };
+  }
+  if (steysy) steysy.hidden = true;
+  if (tio) tio.hidden = true;
+  if (chabe) chabe.hidden = true;
+  if (junior) junior.hidden = true;
+}
+
+function setOct4Phase(nextPhase) {
+  oct4State.phase = nextPhase;
+  const scene = scenes.find((s) => s.type === "oct4-date");
+  if (!scene) return;
+
+  const nammi = scene.npcs.find((n) => n.id === "nammi-oct4");
+  const steysy = scene.npcs.find((n) => n.id === "steysy-oct4");
+  const tio = scene.npcs.find((n) => n.id === "tio-oct4");
+  const chabe = scene.npcs.find((n) => n.id === "chabe-oct4");
+  const junior = scene.npcs.find((n) => n.id === "junior-oct4");
+
+  if (nextPhase === "crv-icecream") {
+    oct4State.gaveRoses = true;
+    if (nammi) {
+      nammi.x = 530;
+      nammi.y = 392;
+      nammi.moodLabel = { es: "Con su ramo de rosas rojas", en: "Holding her bouquet of red roses" };
+      nammi.dialogue = {
+        es: [
+          "Tú: ¿Quieres helado?",
+          "Nammigris: Siempre.",
+          "(Escogiste kiwi, fresa y caramelo en la heladería; un detalle que la próxima vez ella no olvidó)."
+        ],
+        en: [
+          "You: Do you want ice cream?",
+          "Nammigris: Always.",
+          "(You picked kiwi, strawberry, and caramel at the ice cream shop—a small detail she never forgot next time)."
+        ]
+      };
+    }
+  } else if (nextPhase === "late-return") {
+    if (steysy) steysy.hidden = false;
+    if (tio) tio.hidden = false;
+    if (chabe) chabe.hidden = false;
+    if (junior) junior.hidden = false;
+
+    if (nammi) {
+      nammi.x = 625;
+      nammi.y = 395;
+      nammi.moodLabel = { es: "En la casa de atrás con Chabe y Junior", en: "In the back house with Chabe & Junior" };
+      nammi.dialogue = {
+        es: ["Se nos hizo tarde regresando... Steysy está muy enojada y no quiere abrir la puerta."],
+        en: ["We got back really late... Steysy is super mad and won't open the door."]
+      };
+    }
+    player.x = 340;
+    player.y = 398;
+  }
 }
 
 /* ================= DESPEDIDA EN CASA DE STEYSY ================= */
@@ -2090,11 +2287,11 @@ function drawHomeChatOverlay() {
 
     ctx.fillStyle = "#2b1d38";
     ctx.beginPath();
-    ctx.roundRect(boxX, 188, boxW, 290, 12);
+    ctx.roundRect(boxX, 188, boxW, 250, 12);
     ctx.fill();
     ctx.strokeStyle = "#f59e0b";
     ctx.lineWidth = 1.8;
-    ctx.strokeRect(boxX, 188, boxW, 290);
+    ctx.strokeRect(boxX, 188, boxW, 250);
 
     const narratorTitle = HOME_NARRATOR_CLOSING.speaker[lang] || HOME_NARRATOR_CLOSING.speaker.es;
     const narratorBody = HOME_NARRATOR_CLOSING.text[lang] || HOME_NARRATOR_CLOSING.text.es;
@@ -2104,21 +2301,31 @@ function drawHomeChatOverlay() {
     ctx.fillText(`✦ ${narratorTitle}`, boxX + 16, 212);
 
     ctx.fillStyle = "#fef3c7";
-    ctx.font = "500 13.5px system-ui, sans-serif";
+    ctx.font = "500 13px system-ui, sans-serif";
     const nWords = narratorBody.split(" ");
     let nLine = "";
-    let nY = 238;
+    let nY = 236;
     for (let w = 0; w < nWords.length; w++) {
       const testLine = nLine ? `${nLine} ${nWords[w]}` : nWords[w];
       if (ctx.measureText(testLine).width > boxW - 32) {
         ctx.fillText(nLine, boxX + 16, nY);
         nLine = nWords[w];
-        nY += 20;
+        nY += 19;
       } else {
         nLine = testLine;
       }
     }
     if (nLine) ctx.fillText(nLine, boxX + 16, nY);
+
+    // Botón para continuar al 4 de octubre
+    ctx.fillStyle = "#be123c";
+    ctx.beginPath();
+    ctx.roundRect(canvas.width / 2 - 195, canvas.height - 96, 390, 32, 8);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 12.5px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(uiStrings[lang].goOct4DateBtn, canvas.width / 2, canvas.height - 76);
   } else {
     const visibleCount = Math.min(4, homeChatIndex + 1);
     const startIdx = Math.max(0, homeChatIndex - visibleCount + 1);
@@ -2170,8 +2377,8 @@ function drawHomeChatOverlay() {
   ctx.textAlign = "center";
   ctx.fillText(
     lang === "es"
-      ? `Clic / [→ / D] Avanzar (Narrador al final) · [← / A] Anterior · [ES/EN] Traducir · [Esc] Cerrar`
-      : `Click / [→ / D] Advance (Narrator at end) · [← / A] Prev · [ES/EN] Translate · [Esc] Close`,
+      ? `Clic / [→ / D] Avanzar · [← / A] Anterior · [Enter] Ir al 4 de octubre · [Esc] Cerrar`
+      : `Click / [→ / D] Advance · [← / A] Prev · [Enter] Go to Oct 4 · [Esc] Close`,
     canvas.width / 2,
     canvas.height - 44
   );
@@ -2506,6 +2713,10 @@ function enterGame(sceneIdx) {
   } else if (scene.type === "tito-villa") {
     player.x = 140;
     player.y = 415;
+  } else if (scene.type === "oct4-date") {
+    player.x = 395;
+    player.y = 395;
+    initOct4Scene();
   } else {
     player.x = 150;
     player.y = 395;
@@ -2615,6 +2826,19 @@ function renderDialogueBox() {
     btnActionExtra.textContent = t.playTitoDominoBtn;
     btnActionExtra2.classList.remove("hidden");
     btnActionExtra2.textContent = titoVillaState.lostToCheaters ? t.poolTagBtn : t.goHomeChatBtn;
+  } else if (scene && scene.type === "oct4-date") {
+    if (oct4State.phase === "rain-house") {
+      btnActionExtra.classList.remove("hidden");
+      btnActionExtra.textContent = t.oct4FetchCrvRosesBtn;
+    } else if (oct4State.phase === "crv-icecream") {
+      btnActionExtra.classList.remove("hidden");
+      btnActionExtra.textContent = t.oct4IceCreamBtn;
+      btnActionExtra2.classList.remove("hidden");
+      btnActionExtra2.textContent = t.oct4ReturnLateBtn;
+    } else if (oct4State.phase === "late-return") {
+      btnActionExtra.classList.remove("hidden");
+      btnActionExtra.textContent = t.oct4UncleCalmBtn;
+    }
   }
 }
 
@@ -2715,6 +2939,19 @@ function triggerInteract() {
       btnActionExtra.textContent = uiStrings[lang].playTitoDominoBtn;
       btnActionExtra2.classList.remove("hidden");
       btnActionExtra2.textContent = uiStrings[lang].poolTagBtn;
+    } else if (scene.type === "oct4-date") {
+      if (oct4State.phase === "rain-house") {
+        btnActionExtra.classList.remove("hidden");
+        btnActionExtra.textContent = uiStrings[lang].oct4FetchCrvRosesBtn;
+      } else if (oct4State.phase === "crv-icecream") {
+        btnActionExtra.classList.remove("hidden");
+        btnActionExtra.textContent = uiStrings[lang].oct4IceCreamBtn;
+        btnActionExtra2.classList.remove("hidden");
+        btnActionExtra2.textContent = uiStrings[lang].oct4ReturnLateBtn;
+      } else if (oct4State.phase === "late-return") {
+        btnActionExtra.classList.remove("hidden");
+        btnActionExtra.textContent = uiStrings[lang].oct4UncleCalmBtn;
+      }
     }
     btnNextLine.textContent = uiStrings[lang].closeBtn;
     return;
@@ -2798,6 +3035,87 @@ function drawSmallSuv(x, y, scale = 1) {
   ctx.textAlign = "center";
   ctx.fillText("JIPETA", 76, 34);
 
+  ctx.restore();
+}
+
+function drawBlackCrv(x, y, scale = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+
+  ctx.fillStyle = "rgba(0,0,0,0.42)";
+  ctx.beginPath();
+  ctx.ellipse(92, 62, 90, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath();
+  ctx.roundRect(0, 16, 184, 40, 12);
+  ctx.fill();
+
+  ctx.fillStyle = "#1e293b";
+  ctx.beginPath();
+  ctx.roundRect(22, -4, 128, 26, 10);
+  ctx.fill();
+
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillRect(32, 1, 46, 16);
+  ctx.fillRect(84, 1, 52, 16);
+
+  ctx.fillStyle = "#090d16";
+  ctx.beginPath();
+  ctx.arc(38, 56, 16, 0, Math.PI * 2);
+  ctx.arc(144, 56, 16, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#cbd5e1";
+  ctx.beginPath();
+  ctx.arc(38, 56, 7, 0, Math.PI * 2);
+  ctx.arc(144, 56, 7, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "800 10.5px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("CR-V NEGRA", 92, 40);
+
+  ctx.restore();
+}
+
+function drawRedRosesBouquet(x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = "#15803d";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, 12);
+  ctx.lineTo(-7, -6);
+  ctx.moveTo(0, 12);
+  ctx.lineTo(0, -9);
+  ctx.moveTo(0, 12);
+  ctx.lineTo(7, -6);
+  ctx.stroke();
+
+  ctx.fillStyle = "#fde68a";
+  ctx.beginPath();
+  ctx.moveTo(-9, 2);
+  ctx.lineTo(9, 2);
+  ctx.lineTo(0, 16);
+  ctx.closePath();
+  ctx.fill();
+
+  [
+    [-7, -7],
+    [0, -10],
+    [7, -7],
+    [-3, -3],
+    [4, -3]
+  ].forEach(([rx, ry]) => {
+    ctx.fillStyle = "#e11d48";
+    ctx.beginPath();
+    ctx.arc(rx, ry, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
   ctx.restore();
 }
 
@@ -3580,6 +3898,127 @@ function drawTitoVillaScene() {
   );
 }
 
+function drawOct4DateScene() {
+  const isNight = oct4State.phase === "late-return";
+  const sky = ctx.createLinearGradient(0, 0, 0, 320);
+  if (isNight) {
+    sky.addColorStop(0, "#090d16");
+    sky.addColorStop(1, "#1e1b4b");
+  } else {
+    sky.addColorStop(0, "#1e293b");
+    sky.addColorStop(1, "#475569");
+  }
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, canvas.width, 320);
+
+  // Casa de Steysy (adelante)
+  ctx.fillStyle = "#475569";
+  ctx.fillRect(110, 130, 270, 195);
+  ctx.fillStyle = "#1e293b";
+  ctx.beginPath();
+  ctx.moveTo(95, 130);
+  ctx.lineTo(245, 76);
+  ctx.lineTo(395, 130);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#3b1d0a";
+  ctx.fillRect(218, 240, 44, 85);
+
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "700 12px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(
+    lang === "es" ? "Casa de Steysy" : "Steysy's House",
+    245,
+    114
+  );
+
+  // Casa de atrás (Tío, Chabe y Junior) en la etapa de regreso tarde
+  if (isNight) {
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(620, 145, 260, 180);
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.moveTo(605, 145);
+    ctx.lineTo(750, 92);
+    ctx.lineTo(895, 145);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#93c5fd";
+    ctx.fillText(
+      lang === "es" ? "Casa de atrás (Tío, Chabe y Junior)" : "Back House (Uncle, Chabe & Junior)",
+      750,
+      132
+    );
+  }
+
+  // Suelo
+  ctx.fillStyle = "#29303d";
+  ctx.fillRect(0, 325, canvas.width, canvas.height - 325);
+
+  // Lluvia intensa en la etapa inicial
+  if (oct4State.phase === "rain-house") {
+    const t = Date.now() * 0.35;
+    ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 65; i++) {
+      const rx = ((i * 53 + t * 0.45) % canvas.width);
+      const ry = ((i * 37 + t * 1.4) % 330);
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 5, ry + 14);
+      ctx.stroke();
+    }
+  }
+
+  // CR-V Negra de Miguel y Heladería en la etapa de paseo
+  if (oct4State.phase === "crv-icecream") {
+    drawBlackCrv(130, 272, 0.95);
+
+    ctx.fillStyle = "#be185d";
+    ctx.fillRect(650, 150, 220, 34);
+    ctx.fillStyle = "#fdf2f8";
+    ctx.fillRect(665, 184, 190, 140);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 13px system-ui, sans-serif";
+    ctx.fillText(
+      lang === "es" ? "HELADERÍA" : "ICE CREAM SHOP",
+      760,
+      172
+    );
+    ctx.fillStyle = "#9d174d";
+    ctx.font = "700 11.5px system-ui, sans-serif";
+    ctx.fillText(
+      lang === "es" ? "Kiwi · Fresa · Caramelo" : "Kiwi · Strawberry · Caramel",
+      760,
+      215
+    );
+  }
+
+  // Ramo de rosas rojas junto a Nammigris si ya se las entregaste
+  if (oct4State.gaveRoses && oct4State.phase !== "late-return") {
+    drawRedRosesBouquet(505, 385);
+  }
+
+  // Encabezado de estado
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "800 13.5px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  const banner =
+    oct4State.phase === "rain-house"
+      ? lang === "es"
+        ? "4 DE OCTUBRE · LLUVIA EN CASA DE STEYSY · YESO Y CR-V NEGRA DE MIGUEL"
+        : "OCTOBER 4 · RAIN AT STEYSY'S HOUSE · CAST & MIGUEL'S BLACK CR-V"
+      : oct4State.phase === "crv-icecream"
+        ? lang === "es"
+          ? "CR-V NEGRA · ROSAS ROJAS · HELADO: KIWI, FRESA Y CARAMELO"
+          : "BLACK CR-V · RED ROSES · ICE CREAM: KIWI, STRAWBERRY & CARAMEL"
+        : lang === "es"
+          ? "REGRESO TARDE · STEYSY ENOJADA · TÍO VA A CALMARLA MIENTRAS SE QUEDAN ATRÁS"
+          : "LATE RETURN · STEYSY ANGRY · UNCLE CALMS HER WHILE YOU STAY IN BACK";
+  ctx.fillText(banner, canvas.width / 2, 54);
+}
+
 function drawRiverDayScene() {
   const p = riverDayState.introProgress;
   const isBadRoadPhase = !riverDayState.introDone && p >= 0.45;
@@ -4252,6 +4691,7 @@ function renderWorld() {
   else if (scene.type === "church-mass") drawChurchMassScene();
   else if (scene.type === "patio-tito-invite") drawPatioTitoInviteScene();
   else if (scene.type === "tito-villa") drawTitoVillaScene();
+  else if (scene.type === "oct4-date") drawOct4DateScene();
   else drawRandomDayScene();
 
   if (scene.type === "river-day" && !riverDayState.introDone) {
@@ -4353,6 +4793,20 @@ canvas.addEventListener("click", (e) => {
   const clickY = ((e.clientY - rect.top) / rect.height) * canvas.height;
 
   if (homeChatOpen) {
+    const isLastMsg = homeChatIndex === HOME_CHAT_MESSAGES.length - 1;
+    if (
+      isLastMsg &&
+      homeNarratorRevealed &&
+      clickY >= canvas.height - 96 &&
+      clickY <= canvas.height - 64 &&
+      clickX >= canvas.width / 2 - 195 &&
+      clickX <= canvas.width / 2 + 195
+    ) {
+      homeChatOpen = false;
+      goToOct4FirstDate();
+      return;
+    }
+
     if (homeChatIndex < HOME_CHAT_MESSAGES.length - 1) {
       homeChatIndex += 1;
       if (homeChatIndex === HOME_CHAT_MESSAGES.length - 1) {
@@ -4451,6 +4905,41 @@ btnActionExtra.addEventListener("click", () => {
     openDominoMatch("tito");
     return;
   }
+  if (scene && scene.type === "oct4-date") {
+    if (oct4State.phase === "rain-house") {
+      setOct4Phase("crv-icecream");
+      dlgSpeaker.textContent = lang === "es" ? "Tú y Nammigris" : "You & Nammigris";
+      dlgMood.textContent = lang === "es" ? "· CR-V Negra de Miguel y Rosas Rojas" : "· Miguel's Black CR-V & Red Roses";
+      dlgText.textContent =
+        lang === "es"
+          ? "Tú: «Solo te esperaba a ti, es que no quería que te mojaras con el yeso». Ella caminó hacia la calle mientras buscabas la CR-V negra de Miguel para que no se mojara tanto como tú, y al entrar le regalaste un ramo de rosas rojas."
+          : "You: \"I was only waiting for you—I didn't want you to get wet with the cast.\" She walked toward the street while you brought Miguel's black CR-V so she wouldn't get as soaked as you, and when she got in you gave her a bouquet of red roses.";
+      renderDialogueBox();
+      return;
+    }
+    if (oct4State.phase === "crv-icecream") {
+      oct4State.ateIceCream = true;
+      dlgSpeaker.textContent = lang === "es" ? "Heladería · 4 de octubre" : "Ice Cream Shop · October 4";
+      dlgMood.textContent = lang === "es" ? "· Kiwi, fresa y caramelo" : "· Kiwi, strawberry & caramel";
+      dlgText.textContent =
+        lang === "es"
+          ? "En la CR-V le preguntaste: «¿Quieres helado?» y ella respondió: «Siempre». En la heladería pediste kiwi, fresa y caramelo —algo que ella nunca olvidó la próxima vez que volvieron."
+          : "In the CR-V you asked her: \"Do you want ice cream?\" and she answered: \"Always.\" At the ice cream shop you chose kiwi, strawberry, and caramel—something she never forgot the next time you went back.";
+      return;
+    }
+    if (oct4State.phase === "late-return") {
+      oct4State.uncleWentToCalm = true;
+      const tio = scene.npcs.find((n) => n.id === "tio-oct4");
+      if (tio) tio.x = 305;
+      dlgSpeaker.textContent = lang === "es" ? "Casa de atrás · Tío, Chabe y Junior" : "Back House · Uncle, Chabe & Junior";
+      dlgMood.textContent = lang === "es" ? "· Tío fue a hablar con Steysy" : "· Uncle went to talk to Steysy";
+      dlgText.textContent =
+        lang === "es"
+          ? "Nammigris se quedó tranquila en la casa de atrás con Chabe y Junior mientras Tío fue a la casa de Steysy a tranquilizarla y averiguar por qué estaba tan enojada."
+          : "Nammigris stayed calmly in the back house with Chabe and Junior while Uncle went over to Steysy's house to calm her down and find out why she was so angry.";
+      return;
+    }
+  }
   if (scene && scene.type === "river-day" && riverDayState.unlockedActivities) {
     riverSplashTimer = 60;
     dlgText.textContent =
@@ -4487,6 +4976,15 @@ btnActionExtra2.addEventListener("click", () => {
     }
     closeDialogue();
     openHomeChatWithNammigris();
+    return;
+  }
+  if (scene && scene.type === "oct4-date" && oct4State.phase === "crv-icecream") {
+    setOct4Phase("late-return");
+    dlgSpeaker.textContent = "Steysy";
+    dlgMood.textContent = lang === "es" ? "· Puerta cerrada y muy enojada" : "· Door locked & very angry";
+    dlgText.textContent =
+      "YO SE EN LO QUE USTEDES ESTABAN, USTEDES FUERON AH UNA CABAÑA, USTEDES CREEN QUE YO SOY LOCA.";
+    renderDialogueBox();
     return;
   }
   if (scene && scene.type === "river-day" && riverDayState.unlockedActivities) {
@@ -4527,6 +5025,12 @@ window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       e.preventDefault();
       homeChatOpen = false;
+      return;
+    }
+    if (e.key === "Enter" && homeChatIndex === HOME_CHAT_MESSAGES.length - 1 && homeNarratorRevealed) {
+      e.preventDefault();
+      homeChatOpen = false;
+      goToOct4FirstDate();
       return;
     }
     if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
