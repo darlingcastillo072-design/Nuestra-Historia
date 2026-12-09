@@ -59,7 +59,6 @@ const MASS_SERMON_LINES = [
   }
 ];
 
-// 1 min 45 seg = 105s (6300 frames a 60fps): 20s por cada una de las primeras 5 partes + 5s la última
 const MASS_SERMON_DURATIONS_FRAMES = [1200, 1200, 1200, 1200, 1200, 300];
 const TOTAL_SERMON_FRAMES = MASS_SERMON_DURATIONS_FRAMES.reduce((sum, n) => sum + n, 0);
 
@@ -78,7 +77,6 @@ function getSermonPartAtElapsed(elapsedFrames) {
   return { index: MASS_SERMON_DURATIONS_FRAMES.length - 1, partRemainingFrames: 0 };
 }
 
-// Estado de la misa del domingo 20 de septiembre (animación del sacerdote + cierre y patio)
 const massState = {
   preachingDone: false,
   preachingTimer: TOTAL_SERMON_FRAMES,
@@ -88,7 +86,6 @@ const massState = {
   dismissalTimer: 0
 };
 
-// Estado de comida y dominó en la Villa de Kiko
 const DOMINO_WIN_QUOTE = "TU TA LOCO GANAMOS, LOS MEJORES, USTEDES SON UNOS PALOMO.";
 const CHEATERS_LOSS_QUOTE = "Esos viejos son unos tramposos";
 
@@ -113,7 +110,6 @@ const dominoState = {
   reactionLine: ""
 };
 
-// Estado en la Villa de Tito (dominó + piscina/topado + llegada a casa)
 const titoVillaState = {
   lostToCheaters: false,
   poolTagActive: false,
@@ -129,15 +125,11 @@ const titoVillaState = {
   ]
 };
 
-// Estado del 4 de octubre de 2026:
-// 20s conducción a Helados Bon ("Yo sé" de Yan Block y Torres) -> entrada/prueba/sabores/segunda y última planta frente a frente ->
-// 20s vuelta en la autovía (hip hop mientras baja el helado) -> Burger King (2 número 9 y 1 King Mix de Oreo, comen los 2 número 9 y en el regreso comen el King Mix de Oreo) ->
-// regreso con Nammigris jugando con Junior (haciéndole caras y Junior riéndose con Chabe) mientras Tío tranquiliza a Steysy
 const OCT4_BON_DRIVE_SECONDS = 20;
 const OCT4_HIGHWAY_BK_DRIVE_SECONDS = 20;
 
 const oct4State = {
-  phase: "rain-house", // "rain-house" | "drive-to-bon" | "bon-entrance" | "bon-upstairs" | "drive-highway-bk" | "burger-king" | "late-return"
+  phase: "rain-house",
   gaveRoses: false,
   bonDriveElapsed: 0,
   triedSeasonalFlavor: false,
@@ -145,10 +137,10 @@ const oct4State = {
   highwayDriveElapsed: 0,
   orderedAndAteBk9: false,
   ateKingMixOnReturn: false,
-  uncleWentToCalm: false
+  uncleWentToCalm: false,
+  uncleApproachingSteysy: false
 };
 
-// Progreso de la historia principal
 const storyFlags = {
   photoTaken: false,
   carryingSuitcase: false
@@ -225,119 +217,212 @@ const HOME_NARRATOR_CLOSING = {
 let homeChatIndex = 0;
 let homeNarratorRevealed = false;
 
-/* ================= AUDIO DESDE ./audios/ + RESPALDO SINTETIZADO ================= */
-const localAudioFiles = {
-  yoSe: new Audio("./audios/yo-se.mp4"),
-  hipHop: new Audio("./audios/autovia-hiphop.mp4")
+/* ================= AUDIO REAL (.MP3) + RESPALDO SINTETIZADO AUDIBLE ================= */
+const AUDIO_SOURCES = {
+  yoSe: ["./audios/yo-se.mp3", "audios/yo-se.mp3", "/audios/yo-se.mp3"],
+  hipHop: ["./audios/autovia-hiphop.mp3", "audios/autovia-hiphop.mp3", "/audios/autovia-hiphop.mp3"]
 };
-Object.values(localAudioFiles).forEach((el) => {
-  el.loop = true;
-  el.volume = 0.72;
-});
 
-let activeMediaElement = null;
+let activeAudioEl = null;
 let audioBlockedByBrowser = false;
-let bachataCtx = null;
-let bachataTimer = null;
-let bachataStep = 0;
+let synthCtx = null;
+let synthTimer = null;
+let synthStep = 0;
+let activeSynthTheme = null;
 
-function stopBachataBg() {
-  if (bachataTimer) {
-    clearInterval(bachataTimer);
-    bachataTimer = null;
+function stopSynthLoop() {
+  if (synthTimer) {
+    clearInterval(synthTimer);
+    synthTimer = null;
   }
-  if (activeMediaElement) {
-    try {
-      activeMediaElement.pause();
-      activeMediaElement.currentTime = 0;
-    } catch (_) {}
-    activeMediaElement = null;
-  }
-  audioBlockedByBrowser = false;
+  activeSynthTheme = null;
 }
 
-function playBachataPluck(freq, duration, gainVal, type = "triangle") {
-  if (!bachataCtx) return;
-  const now = bachataCtx.currentTime;
-  const osc = bachataCtx.createOscillator();
-  const gain = bachataCtx.createGain();
+function playSynthTone(freq, duration, gainVal, type = "triangle", whenOffset = 0) {
+  if (!synthCtx || freq <= 0) return;
+  const startAt = synthCtx.currentTime + whenOffset;
+  const osc = synthCtx.createOscillator();
+  const gain = synthCtx.createGain();
   osc.type = type;
-  osc.frequency.setValueAtTime(freq, now);
+  osc.frequency.setValueAtTime(freq, startAt);
 
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  gain.gain.setValueAtTime(0.0001, startAt);
+  gain.gain.exponentialRampToValueAtTime(gainVal, startAt + 0.018);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
 
   osc.connect(gain);
-  gain.connect(bachataCtx.destination);
-  osc.start(now);
-  osc.stop(now + duration + 0.02);
+  gain.connect(synthCtx.destination);
+  osc.start(startAt);
+  osc.stop(startAt + duration + 0.02);
+}
+
+function playSynthDrumHit(isKick, gainVal = 0.09) {
+  if (!synthCtx) return;
+  const now = synthCtx.currentTime;
+  const osc = synthCtx.createOscillator();
+  const gain = synthCtx.createGain();
+  if (isKick) {
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(135, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+    osc.connect(gain);
+    gain.connect(synthCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  } else {
+    osc.type = "square";
+    osc.frequency.setValueAtTime(880, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
+    gain.gain.setValueAtTime(gainVal * 0.35, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+    osc.connect(gain);
+    gain.connect(synthCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.055);
+  }
+}
+
+function ensureSynthContext() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return null;
+  if (!synthCtx) {
+    synthCtx = new AudioContextClass();
+  }
+  if (synthCtx.state === "suspended") {
+    synthCtx.resume().catch(() => {});
+  }
+  return synthCtx;
+}
+
+function startSynthTheme(themeName) {
+  stopSynthLoop();
+  if (!ensureSynthContext()) return;
+  activeSynthTheme = themeName;
+  synthStep = 0;
+
+  const presets = {
+    bachata: {
+      interval: 270,
+      lead: [440.0, 523.25, 659.25, 523.25, 349.23, 440.0, 523.25, 440.0, 523.25, 659.25, 783.99, 659.25, 392.0, 493.88, 587.33, 493.88],
+      bass: [110.0, 0, 164.81, 110.0, 87.31, 0, 130.81, 87.31, 130.81, 0, 196.0, 130.81, 98.0, 0, 146.83, 98.0],
+      leadType: "triangle",
+      kickSteps: [0, 4, 8, 12],
+      snareSteps: []
+    },
+    "yo-se": {
+      interval: 250,
+      lead: [392.0, 466.16, 587.33, 523.25, 392.0, 349.23, 466.16, 587.33, 440.0, 523.25, 659.25, 587.33, 466.16, 392.0, 349.23, 392.0],
+      bass: [98.0, 0, 98.0, 116.54, 87.31, 0, 87.31, 116.54, 110.0, 0, 110.0, 130.81, 116.54, 0, 98.0, 98.0],
+      leadType: "sawtooth",
+      kickSteps: [0, 3, 6, 8, 11, 14],
+      snareSteps: [4, 12]
+    },
+    "hip-hop": {
+      interval: 230,
+      lead: [329.63, 0, 392.0, 440.0, 0, 392.0, 329.63, 293.66, 329.63, 0, 440.0, 493.88, 0, 440.0, 392.0, 329.63],
+      bass: [82.41, 82.41, 0, 98.0, 73.42, 73.42, 0, 82.41, 82.41, 82.41, 0, 110.0, 98.0, 0, 82.41, 73.42],
+      leadType: "triangle",
+      kickSteps: [0, 2, 5, 8, 10, 13],
+      snareSteps: [4, 12]
+    }
+  };
+
+  const cfg = presets[themeName] || presets.bachata;
+
+  synthTimer = setInterval(() => {
+    const scene = scenes[currentSceneIdx];
+    if (!scene || gameScreen.classList.contains("hidden")) {
+      stopSynthLoop();
+      return;
+    }
+    if (themeName === "bachata" && scene.type !== "kiko-villa") {
+      stopSynthLoop();
+      return;
+    }
+
+    ensureSynthContext();
+    const idx = synthStep % cfg.lead.length;
+    if (cfg.lead[idx] > 0) {
+      playSynthTone(cfg.lead[idx], 0.3, themeName === "yo-se" ? 0.032 : 0.05, cfg.leadType);
+    }
+    if (cfg.bass[idx] > 0) {
+      playSynthTone(cfg.bass[idx], 0.34, 0.075, "sine");
+    }
+    if (cfg.kickSteps.includes(idx)) {
+      playSynthDrumHit(true, 0.11);
+    }
+    if (cfg.snareSteps.includes(idx)) {
+      playSynthDrumHit(false, 0.08);
+    }
+    synthStep += 1;
+  }, cfg.interval);
+}
+
+function tryPlayLocalAudioWithFallback(candidates, fallbackTheme) {
+  let index = 0;
+
+  function attemptNext() {
+    if (index >= candidates.length) {
+      startSynthTheme(fallbackTheme);
+      return;
+    }
+    const src = candidates[index++];
+    const el = new Audio(src);
+    el.loop = true;
+    el.volume = 0.85;
+    activeAudioEl = el;
+
+    el.addEventListener(
+      "error",
+      () => {
+        if (activeAudioEl === el) {
+          activeAudioEl = null;
+        }
+        attemptNext();
+      },
+      { once: true }
+    );
+
+    el.play().then(
+      () => {
+        audioBlockedByBrowser = false;
+      },
+      () => {
+        audioBlockedByBrowser = true;
+        startSynthTheme(fallbackTheme);
+      }
+    );
+  }
+
+  attemptNext();
+}
+
+function stopBachataBg() {
+  stopSynthLoop();
+  if (activeAudioEl) {
+    try {
+      activeAudioEl.pause();
+      activeAudioEl.currentTime = 0;
+    } catch (_) {}
+    activeAudioEl = null;
+  }
+  audioBlockedByBrowser = false;
 }
 
 function startThemeMusic(themeName) {
   stopBachataBg();
 
-  if (themeName === "yo-se" || themeName === "hip-hop") {
-    const mediaEl = themeName === "yo-se" ? localAudioFiles.yoSe : localAudioFiles.hipHop;
-    activeMediaElement = mediaEl;
-    mediaEl.currentTime = 0;
-    mediaEl.play().catch(() => {
-      audioBlockedByBrowser = true;
-    });
+  if (themeName === "yo-se") {
+    tryPlayLocalAudioWithFallback(AUDIO_SOURCES.yoSe, "yo-se");
     return;
   }
-
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) return;
-  if (!bachataCtx) {
-    bachataCtx = new AudioContextClass();
+  if (themeName === "hip-hop") {
+    tryPlayLocalAudioWithFallback(AUDIO_SOURCES.hipHop, "hip-hop");
+    return;
   }
-  if (bachataCtx.state === "suspended") {
-    bachataCtx.resume().catch(() => {});
-  }
-
-  const leadNotes = [
-    440.0, 523.25, 659.25, 523.25,
-    349.23, 440.0, 523.25, 440.0,
-    523.25, 659.25, 783.99, 659.25,
-    392.0, 493.88, 587.33, 493.88
-  ];
-  const bassNotes = [
-    110.0, 0, 164.81, 110.0,
-    87.31, 0, 130.81, 87.31,
-    130.81, 0, 196.0, 130.81,
-    98.0, 0, 146.83, 98.0
-  ];
-  const intervalMs = 270;
-
-  bachataStep = 0;
-  bachataTimer = setInterval(() => {
-    const scene = scenes[currentSceneIdx];
-    if (!scene || gameScreen.classList.contains("hidden")) {
-      stopBachataBg();
-      return;
-    }
-    if (themeName === "bachata" && scene.type !== "kiko-villa") {
-      stopBachataBg();
-      return;
-    }
-
-    if (bachataCtx && bachataCtx.state === "suspended") {
-      bachataCtx.resume().catch(() => {});
-    }
-
-    const idx = bachataStep % leadNotes.length;
-    const leadFreq = leadNotes[idx];
-    const bassFreq = bassNotes[idx];
-
-    if (leadFreq > 0) {
-      playBachataPluck(leadFreq, 0.34, 0.045, "triangle");
-    }
-    if (bassFreq > 0) {
-      playBachataPluck(bassFreq, 0.38, 0.055, "sine");
-    }
-    bachataStep += 1;
-  }, intervalMs);
+  startSynthTheme("bachata");
 }
 
 function startBachataBg() {
@@ -345,13 +430,25 @@ function startBachataBg() {
 }
 
 function retryBlockedAudioOnGesture() {
-  if (activeMediaElement && activeMediaElement.paused) {
-    activeMediaElement.play().then(() => {
-      audioBlockedByBrowser = false;
-    }).catch(() => {});
+  if (synthCtx && synthCtx.state === "suspended") {
+    synthCtx.resume().catch(() => {});
   }
-  if (bachataCtx && bachataCtx.state === "suspended") {
-    bachataCtx.resume().catch(() => {});
+  if (activeAudioEl && activeAudioEl.paused) {
+    activeAudioEl
+      .play()
+      .then(() => {
+        audioBlockedByBrowser = false;
+      })
+      .catch(() => {
+        if (!activeSynthTheme) {
+          const scene = scenes[currentSceneIdx];
+          if (scene && scene.type === "oct4-date" && oct4State.phase === "drive-to-bon") {
+            startSynthTheme("yo-se");
+          } else if (scene && scene.type === "oct4-date" && oct4State.phase === "drive-highway-bk") {
+            startSynthTheme("hip-hop");
+          }
+        }
+      });
   }
 }
 
@@ -388,7 +485,7 @@ const uiStrings = {
     oct4HighwayBkBtn: "🎶 Salir y dar vuelta en la autovía con hip hop (mín. 20s)",
     oct4EatBk9Btn: "🍔 Entrar a Burger King · 2 #9 y 1 King Mix de Oreo · Comer los #9",
     oct4ReturnLateBtn: "🌙 Camino de regreso (King Mix de Oreo) · Llegar con Chabe, Junior, Tío y Steysy",
-    oct4UncleCalmBtn: "😄 Nammigris juega y hace caras a Junior (risa) · Tío tranquiliza a Steysy",
+    oct4UncleCalmBtn: "🗣️ Tío se acerca a Steysy y le dice que se calme · Nammigris juega con Junior",
     tip: "WASD / Flechas para moverte · E para interactuar",
     noOneNear: "Camina cerca de alguien para interactuar."
   },
@@ -423,13 +520,13 @@ const uiStrings = {
     oct4HighwayBkBtn: "🎶 Leave & loop highway with hip hop (min. 20s)",
     oct4EatBk9Btn: "🍔 Enter Burger King · 2 #9s & 1 Oreo King Mix · Eat the #9s",
     oct4ReturnLateBtn: "🌙 Ride home (Oreo King Mix) · Arrive with Chabe, Junior, Uncle & Steysy",
-    oct4UncleCalmBtn: "😄 Nammigris plays & makes funny faces at Junior (laughs) · Uncle calms Steysy",
+    oct4UncleCalmBtn: "🗣️ Uncle walks up to Steysy to calm her · Nammigris plays with Junior",
     tip: "WASD / Arrows to move · E to interact",
     noOneNear: "Walk closer to someone to interact."
   }
 };
 
-/* ================= ESCENAS (CRONOLOGÍA PRINCIPAL + HISTORIAS APARTE) ================= */
+/* ================= ESCENAS ================= */
 const scenes = [
   {
     id: "afs-building",
@@ -1659,17 +1756,17 @@ const scenes = [
       {
         id: "tio-oct4",
         name: { es: "Tío", en: "Uncle" },
-        x: 560,
-        y: 392,
+        x: 345,
+        y: 382,
         skin: "#9c633b",
         hair: "#27272a",
         shirt: "#334155",
         hidden: true,
         wantsToTalk: true,
-        moodLabel: { es: "Tranquilizando a Steysy", en: "Calming Steysy down" },
+        moodLabel: { es: "Acercándose a Steysy", en: "Walking up to Steysy" },
         dialogue: {
-          es: ["Tranquila Steysy, respira y hablemos con calma aquí."],
-          en: ["Calm down Steysy, take a breath and let's talk calmly here."]
+          es: ["¿Qué es lo que pasa Steysy? Solo cálmate y deja esa ira."],
+          en: ["What's going on Steysy? Just calm down and let go of that anger."]
         }
       },
       {
@@ -1817,9 +1914,9 @@ function spawnTrafficCar() {
 
 setInterval(spawnTrafficCar, 2000);
 
-/* ================= CARROS EN VÍA CONTRARIA (ESCENA FINAL DE MOTOS) ================= */
+const oncomingCarsList = oncomingCars;
 function resetMotoRunTraffic() {
-  oncomingCars.length = 0;
+  oncomingCarsList.length = 0;
   oncomingSpawnCooldown = 35;
   motoSurvivalTimer = MOTO_SURVIVAL_SECONDS;
   motoLastTickTime = performance.now();
@@ -1830,7 +1927,7 @@ function spawnOncomingCar() {
   const laneYOptions = [278, 332, 388, 444];
   const y = laneYOptions[Math.floor(Math.random() * laneYOptions.length)];
   const colors = ["#ef4444", "#f97316", "#eab308", "#a855f7", "#ec4899", "#14b8a6"];
-  oncomingCars.push({
+  oncomingCarsList.push({
     x: canvas.width + 95,
     y,
     w: 88,
@@ -1906,6 +2003,7 @@ function initOct4Scene() {
   oct4State.orderedAndAteBk9 = false;
   oct4State.ateKingMixOnReturn = false;
   oct4State.uncleWentToCalm = false;
+  oct4State.uncleApproachingSteysy = false;
 
   const scene = scenes.find((s) => s.type === "oct4-date");
   if (!scene) return;
@@ -1928,10 +2026,44 @@ function initOct4Scene() {
   }
   if (clerk) clerk.hidden = true;
   if (steysy) steysy.hidden = true;
-  if (tio) tio.hidden = true;
+  if (tio) {
+    tio.hidden = true;
+    tio.x = 355;
+    tio.y = 382;
+  }
   if (chabe) chabe.hidden = true;
   if (junior) junior.hidden = true;
   syncSceneLockUi();
+}
+
+function triggerUncleApproachAndCalmSteysy() {
+  const scene = scenes.find((s) => s.type === "oct4-date");
+  if (!scene) return;
+  const tio = scene.npcs.find((n) => n.id === "tio-oct4");
+  const steysy = scene.npcs.find((n) => n.id === "steysy-oct4");
+  if (tio && steysy) {
+    tio.hidden = false;
+    steysy.hidden = false;
+    tio.x = steysy.x + 52;
+    tio.y = steysy.y;
+  }
+  oct4State.uncleApproachingSteysy = true;
+  oct4State.uncleWentToCalm = true;
+  oct4State.ateKingMixOnReturn = true;
+
+  activeDialogueNpc = tio || {
+    id: "tio-oct4",
+    name: { es: "Tío", en: "Uncle" },
+    wantsToTalk: true,
+    moodLabel: { es: "Hablando con Steysy", en: "Talking with Steysy" },
+    dialogue: {
+      es: ["¿Qué es lo que pasa Steysy? Solo cálmate y deja esa ira."],
+      en: ["What's going on Steysy? Just calm down and let go of that anger."]
+    }
+  };
+  activeDialogueStep = 0;
+  dialogueCard.classList.remove("hidden");
+  renderDialogueBox();
 }
 
 function setOct4Phase(nextPhase) {
@@ -2009,8 +2141,16 @@ function setOct4Phase(nextPhase) {
     player.y = 395;
   } else if (nextPhase === "late-return") {
     stopBachataBg();
-    if (steysy) steysy.hidden = false;
-    if (tio) tio.hidden = false;
+    if (steysy) {
+      steysy.x = 235;
+      steysy.y = 382;
+      steysy.hidden = false;
+    }
+    if (tio) {
+      tio.x = 395;
+      tio.y = 382;
+      tio.hidden = false;
+    }
     if (chabe) chabe.hidden = false;
     if (junior) junior.hidden = false;
 
@@ -2020,17 +2160,17 @@ function setOct4Phase(nextPhase) {
       nammi.hidden = false;
       nammi.moodLabel = { es: "Jugando con Junior · Haciéndole caras", en: "Playing with Junior · Making faces" };
       nammi.dialogue = {
-        es: ["En el camino de regreso nos comimos el King Mix de Oreo. ¡Mira cómo se ríe Junior cuando le hago caras mientras Tío tranquiliza a Steysy!"],
-        en: ["On the ride back we ate the Oreo King Mix. Look how Junior laughs when I make faces at him while Uncle calms Steysy down!"]
+        es: ["En el camino de regreso nos comimos el King Mix de Oreo. ¡Mira cómo se ríe Junior cuando le hago caras mientras Tío se acerca a calmar a Steysy!"],
+        en: ["On the ride back we ate the Oreo King Mix. Look how Junior laughs when I make faces at him while Uncle walks up to calm Steysy!"]
       };
     }
-    player.x = 340;
-    player.y = 398;
+    player.x = 460;
+    player.y = 408;
   }
   syncSceneLockUi();
 }
 
-/* ================= DESPEDIDA EN CASA DE STEYSY ================= */
+/* ================= DESPEDIDA, MISA, DOMINÓ Y CHAT ================= */
 function checkAllFarewellTalked() {
   const scene = scenes.find((s) => s.type === "steysy-farewell");
   if (!scene) return false;
@@ -2038,7 +2178,6 @@ function checkAllFarewellTalked() {
   return talkableIds.every((id) => Boolean(farewellState.talkedTo[id]));
 }
 
-/* ================= MISA -> ANIMACIÓN FINAL DEL PADRE Y PATIO ================= */
 function checkAllMassTalked() {
   const scene = scenes.find((s) => s.type === "church-mass");
   if (!scene) return false;
@@ -2052,7 +2191,6 @@ function startMassDismissalAnimation() {
   massState.dismissalTimer = 180;
 }
 
-/* ================= COMER POLLO Y MINIJUEGO DE DOMINÓ ================= */
 function eatChickenInVilla() {
   villaState.ateChicken = true;
   villaState.chickenBannerTimer = 150;
@@ -2382,7 +2520,6 @@ function drawDominoOverlay() {
   ctx.restore();
 }
 
-/* ================= MENSAJE DE NAMMIGRIS AL LLEGAR A CASA (TRADUCIBLE ES / EN) ================= */
 let homeChatOpen = false;
 
 function openHomeChatWithNammigris() {
@@ -3022,22 +3159,15 @@ function triggerInteract() {
   retryBlockedAudioOnGesture();
   const scene = scenes[currentSceneIdx];
 
-  if (homeChatOpen) {
+  if (homeChatOpen || (dominoState.open && !dominoState.finished)) {
     return;
   }
-
-  if (dominoState.open && !dominoState.finished) {
-    return;
-  }
-
   if (scene.type === "river-day" && !riverDayState.introDone) {
     return;
   }
-
   if (isOct4TimedDriveActive()) {
     return;
   }
-
   if (scene.type === "church-mass" && (!massState.preachingDone || massState.dismissalAnimActive)) {
     return;
   }
@@ -3146,6 +3276,11 @@ function triggerInteract() {
     }
     btnNextLine.textContent = uiStrings[lang].closeBtn;
     return;
+  }
+
+  if (scene.type === "oct4-date" && oct4State.phase === "late-return" && npc.id === "tio-oct4") {
+    oct4State.uncleApproachingSteysy = true;
+    oct4State.uncleWentToCalm = true;
   }
 
   activeDialogueNpc = npc;
@@ -4313,7 +4448,6 @@ function drawOct4DateScene() {
     ctx.roundRect(435, 385, 120, 44, 8);
     ctx.fill();
 
-    // Copa Nammigris: fresa + Oreo + chocolate
     ctx.fillStyle = "#f43f5e";
     ctx.beginPath();
     ctx.arc(465, 381, 6, 0, Math.PI * 2);
@@ -4323,7 +4457,6 @@ function drawOct4DateScene() {
     ctx.arc(473, 382, 5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Copa Darlyng: fresa + kiwi + caramelo + mermelada de fresa
     ctx.fillStyle = "#16a34a";
     ctx.beginPath();
     ctx.arc(518, 381, 6, 0, Math.PI * 2);
@@ -4424,8 +4557,8 @@ function drawOct4DateScene() {
               ? "BURGER KING · 2 NÚMERO 9 + 1 KING MIX DE OREO"
               : "BURGER KING · 2 #9S + 1 OREO KING MIX"
             : lang === "es"
-              ? "REGRESO · KING MIX DE OREO · NAMMIGRIS HACE CARAS A JUNIOR (RÍE) · TÍO CALMA A STEYSY"
-              : "RETURN · OREO KING MIX · NAMMIGRIS MAKES FACES AT JUNIOR (LAUGHS) · UNCLE CALMS STEYSY";
+              ? "REGRESO · TÍO SE ACERCA A STEYSY · NAMMIGRIS HACE CARAS A JUNIOR (RÍE)"
+              : "RETURN · UNCLE APPROACHES STEYSY · NAMMIGRIS MAKES FACES AT JUNIOR (LAUGHS)";
   ctx.fillText(banner, canvas.width / 2, 54);
 }
 
@@ -4607,7 +4740,7 @@ function drawMotoRunScene() {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  oncomingCars.forEach((car) => {
+  oncomingCarsList.forEach((car) => {
     ctx.fillStyle = "rgba(0,0,0,0.35)";
     ctx.beginPath();
     ctx.ellipse(car.x + car.w / 2, car.y + car.h + 4, car.w / 2, 7, 0, 0, Math.PI * 2);
@@ -4852,7 +4985,6 @@ function drawPerson(
     ctx.fill();
   }
 
-  // Expresión animada cuando Nammigris hace caras a Junior y Junior se ríe en el regreso
   if (person.id === "nammi-oct4" && oct4State.phase === "late-return") {
     const faceTick = Math.floor(Date.now() / 320) % 2;
     ctx.fillStyle = "#0f172a";
@@ -4967,6 +5099,20 @@ function updateWorld() {
     return;
   }
 
+  if (scene.type === "oct4-date" && oct4State.phase === "late-return" && oct4State.uncleApproachingSteysy) {
+    const tio = scene.npcs.find((n) => n.id === "tio-oct4");
+    const steysy = scene.npcs.find((n) => n.id === "steysy-oct4");
+    if (tio && steysy && !tio.hidden && !steysy.hidden) {
+      const targetX = steysy.x + 48;
+      if (tio.x > targetX + 1.5) {
+        tio.x -= 2.2;
+      } else {
+        tio.x = targetX;
+        oct4State.uncleApproachingSteysy = false;
+      }
+    }
+  }
+
   if (scene.type === "church-mass" && !massState.preachingDone) {
     massState.preachingTimer -= 1;
     if (massState.preachingTimer <= 0) {
@@ -5071,8 +5217,8 @@ function updateWorld() {
       oncomingSpawnCooldown = 55 + Math.floor(Math.random() * 35);
     }
 
-    for (let i = oncomingCars.length - 1; i >= 0; i--) {
-      const car = oncomingCars[i];
+    for (let i = oncomingCarsList.length - 1; i >= 0; i--) {
+      const car = oncomingCarsList[i];
       car.x -= car.speed;
 
       const hitX = player.x + 22 > car.x && player.x - 22 < car.x + car.w;
@@ -5082,12 +5228,12 @@ function updateWorld() {
         player.y = 305;
         motoSurvivalTimer = MOTO_SURVIVAL_SECONDS;
         motoCrashBannerTimer = 90;
-        oncomingCars.splice(i, 1);
+        oncomingCarsList.splice(i, 1);
         continue;
       }
 
       if (car.x < -140) {
-        oncomingCars.splice(i, 1);
+        oncomingCarsList.splice(i, 1);
       }
     }
   }
@@ -5225,8 +5371,6 @@ function renderWorld() {
   }
 
   if (scene.type !== "moto-run" && !(scene.type === "tito-villa" && titoVillaState.poolTagActive)) {
-    const showSuitcaseInHand =
-      storyFlags.carryingSuitcase && (scene.type === "building" || scene.type === "crossing");
     const isSeatedPlayer = scene.type === "kiko-villa" || scene.type === "church-mass";
     const playerLabelColor = scene.type === "church-mass" ? "#0f172a" : "#ffffff";
     drawPerson(
@@ -5234,7 +5378,7 @@ function renderWorld() {
       lang === "es" ? "Tú" : "You",
       false,
       true,
-      showSuitcaseInHand,
+      storyFlags.carryingSuitcase && scene.type === "building",
       isSeatedPlayer,
       playerLabelColor
     );
@@ -5244,78 +5388,13 @@ function renderWorld() {
   drawHomeChatOverlay();
 }
 
-function gameLoop() {
+function loop() {
   updateWorld();
   renderWorld();
-  requestAnimationFrame(gameLoop);
+  requestAnimationFrame(loop);
 }
 
 /* ================= EVENTOS ================= */
-canvas.addEventListener("click", (e) => {
-  retryBlockedAudioOnGesture();
-  const rect = canvas.getBoundingClientRect();
-  const clickX = ((e.clientX - rect.left) / rect.width) * canvas.width;
-  const clickY = ((e.clientY - rect.top) / rect.height) * canvas.height;
-
-  if (homeChatOpen) {
-    const isLastMsg = homeChatIndex === HOME_CHAT_MESSAGES.length - 1;
-    if (
-      isLastMsg &&
-      homeNarratorRevealed &&
-      clickY >= canvas.height - 96 &&
-      clickY <= canvas.height - 64 &&
-      clickX >= canvas.width / 2 - 225 &&
-      clickX <= canvas.width / 2 + 225
-    ) {
-      homeChatOpen = false;
-      goToOct4FirstDate();
-      return;
-    }
-
-    if (homeChatIndex < HOME_CHAT_MESSAGES.length - 1) {
-      homeChatIndex += 1;
-      if (homeChatIndex === HOME_CHAT_MESSAGES.length - 1) {
-        homeNarratorRevealed = true;
-      }
-    } else {
-      homeNarratorRevealed = !homeNarratorRevealed;
-    }
-    return;
-  }
-
-  if (!dominoState.open || dominoState.finished) return;
-
-  if (clickY >= 212 && clickY <= 242) {
-    if (clickX >= canvas.width / 2 - 220 && clickX <= canvas.width / 2 - 90) {
-      playSelectedDominoOnSide("left");
-      return;
-    }
-    if (clickX >= canvas.width / 2 - 65 && clickX <= canvas.width / 2 + 65) {
-      playSelectedDominoOnSide("right");
-      return;
-    }
-    if (clickX >= canvas.width / 2 + 90 && clickX <= canvas.width / 2 + 220) {
-      passDominoTurn();
-      return;
-    }
-  }
-
-  const tileW = 64;
-  const tileH = 38;
-  const gap = 10;
-  const handStartX = canvas.width / 2 - (dominoState.hand.length * (tileW + gap)) / 2;
-
-  dominoState.hand.forEach((_, idx) => {
-    const tx = handStartX + idx * (tileW + gap);
-    const ty = 270;
-    if (clickX >= tx && clickX <= tx + tileW && clickY >= ty && clickY <= ty + tileH) {
-      dominoState.selectedTileIdx = idx;
-      const t = dominoState.hand[idx];
-      dominoState.statusMsg = `Ficha [${t.a}|${t.b}] seleccionada · Elige Izquierda [A] o Derecha [D].`;
-    }
-  });
-});
-
 btnEs.addEventListener("click", () => {
   lang = "es";
   applyLanguage();
@@ -5331,157 +5410,150 @@ btnGameLang.addEventListener("click", () => {
   applyLanguage();
 });
 
-btnStartMain.addEventListener("click", () => enterGame(0));
+btnStartMain.addEventListener("click", () => {
+  ensureSynthContext();
+  enterGame(0);
+});
 btnStartSide.addEventListener("click", () => {
-  const sideIdx = scenes.findIndex((s) => s.type === "random-day");
-  enterGame(sideIdx !== -1 ? sideIdx : scenes.length - 1);
+  ensureSynthContext();
+  enterGame(scenes.length - 1);
 });
 btnBackMenu.addEventListener("click", returnToMenu);
 
 btnSwitchScene.addEventListener("click", () => {
   if (isOct4TimedDriveActive()) return;
-  enterGame((currentSceneIdx + 1) % scenes.length);
+  const nextIdx = (currentSceneIdx + 1) % scenes.length;
+  enterGame(nextIdx);
 });
 
 btnInteract.addEventListener("click", triggerInteract);
-btnNextLine.addEventListener("click", triggerInteract);
-btnCloseDlg.addEventListener("click", closeDialogue);
+
+btnCloseDlg.addEventListener("click", () => {
+  const scene = scenes[currentSceneIdx];
+  if (scene.type === "steysy-farewell" && activeDialogueNpc) {
+    farewellState.talkedTo[activeDialogueNpc.id] = true;
+    if (checkAllFarewellTalked() && !farewellState.transitionedToKiko) {
+      farewellState.transitionedToKiko = true;
+      closeDialogue();
+      goToKikoVillaNight();
+      return;
+    }
+  }
+  closeDialogue();
+});
+
+btnNextLine.addEventListener("click", () => {
+  const scene = scenes[currentSceneIdx];
+  if (
+    activeDialogueNpc &&
+    activeDialogueNpc.wantsToTalk &&
+    activeDialogueNpc.id !== "tio-river" &&
+    activeDialogueStep < activeDialogueNpc.dialogue[lang].length - 1
+  ) {
+    activeDialogueStep += 1;
+    renderDialogueBox();
+    return;
+  }
+
+  if (activeDialogueNpc && activeDialogueNpc.id === "tio-river" && !riverDayState.uncleGone && !riverDayState.uncleReturned) {
+    triggerUncleSandTrip();
+  }
+
+  if (scene.type === "river-day" && activeDialogueNpc && checkAllRiverTalked() && !riverDayState.unlockedActivities) {
+    riverDayState.unlockedActivities = true;
+    riverDayState.uncleReturned = true;
+    activeDialogueNpc.hidden = false;
+    activeDialogueNpc.x = 215;
+  }
+
+  if (scene.type === "steysy-farewell" && activeDialogueNpc) {
+    farewellState.talkedTo[activeDialogueNpc.id] = true;
+    if (checkAllFarewellTalked() && !farewellState.transitionedToKiko) {
+      farewellState.transitionedToKiko = true;
+      closeDialogue();
+      goToKikoVillaNight();
+      return;
+    }
+  }
+
+  closeDialogue();
+});
 
 btnActionExtra.addEventListener("click", () => {
-  retryBlockedAudioOnGesture();
   const scene = scenes[currentSceneIdx];
-  if (scene && scene.type === "kiko-villa") {
+  if (scene.type === "building") {
+    closeDialogue();
+    storyFlags.photoTaken = true;
+    cameraFlash.classList.remove("hidden");
+    setTimeout(() => cameraFlash.classList.add("hidden"), 240);
+    photoModal.classList.remove("hidden");
+  } else if (scene.type === "car-interior") {
+    openTttModal();
+  } else if (scene.type === "river-day" && riverDayState.unlockedActivities) {
+    closeDialogue();
+    riverSplashTimer = 60;
+    player.y = 265;
+  } else if (scene.type === "kiko-villa") {
     if (activeDialogueNpc && activeDialogueNpc.id === "player-domino-reaction") {
       closeDialogue();
       goToSundayMass();
-      return;
+    } else {
+      eatChickenInVilla();
     }
-    eatChickenInVilla();
-    return;
-  }
-  if (scene && scene.type === "church-mass") {
+  } else if (scene.type === "church-mass" && checkAllMassTalked()) {
     startMassDismissalAnimation();
-    return;
-  }
-  if (scene && scene.type === "patio-tito-invite") {
+  } else if (scene.type === "patio-tito-invite") {
     closeDialogue();
     goToTitoVilla();
-    return;
-  }
-  if (scene && scene.type === "tito-villa") {
+  } else if (scene.type === "tito-villa") {
     openDominoMatch("tito");
-    return;
-  }
-  if (scene && scene.type === "oct4-date") {
+  } else if (scene.type === "oct4-date") {
     if (oct4State.phase === "rain-house") {
       setOct4Phase("drive-to-bon");
-      return;
-    }
-    if (oct4State.phase === "bon-entrance") {
+    } else if (oct4State.phase === "bon-entrance") {
       oct4State.triedSeasonalFlavor = true;
-      oct4State.orderedBonFlavors = true;
-      dlgSpeaker.textContent = lang === "es" ? "Helados Bon" : "Helados Bon";
-      dlgMood.textContent = lang === "es" ? "· ¡Sí! Sabor de temporada y sabores" : "· Yes! Seasonal flavor & orders";
-      dlgText.textContent =
-        lang === "es"
-          ? "¡Buenas! ¿Quieren probar el sabor de temporada? Dijimos que sí, lo probamos y pedimos: Nammigris fresa con Oreo y chocolate, y yo fresa, kiwi y caramelo con mermelada de fresa."
-          : "Welcome! Would you like to try the seasonal flavor? We said yes, tried it, and ordered: Nammigris got strawberry with Oreo and chocolate, and I got strawberry, kiwi, and caramel with strawberry jam.";
-      renderDialogueBox();
-      return;
-    }
-    if (oct4State.phase === "bon-upstairs") {
       setOct4Phase("bon-upstairs");
-      renderDialogueBox();
-      return;
-    }
-    if (oct4State.phase === "burger-king") {
+    } else if (oct4State.phase === "bon-upstairs") {
+      setOct4Phase("bon-upstairs");
+    } else if (oct4State.phase === "burger-king") {
       oct4State.orderedAndAteBk9 = true;
-      dlgSpeaker.textContent = "Burger King";
-      dlgMood.textContent = lang === "es" ? "· 2 #9 + 1 King Mix de Oreo" : "· 2 #9s + 1 Oreo King Mix";
-      dlgText.textContent =
-        lang === "es"
-          ? "Entramos a Burger King, ordenamos, nos sentamos y nos llamaron por 2 número 9 y 1 King Mix de Oreo. ¡Ya nos comimos los dos número 9 y guardamos el King Mix de Oreo para el regreso!"
-          : "We went into Burger King, ordered, sat down, and got called for 2 number 9s and 1 Oreo King Mix. We ate both number 9s and kept the Oreo King Mix for the ride back!";
-      renderDialogueBox();
-      return;
+      setOct4Phase("late-return");
+    } else if (oct4State.phase === "late-return") {
+      triggerUncleApproachAndCalmSteysy();
     }
-    if (oct4State.phase === "late-return") {
-      oct4State.ateKingMixOnReturn = true;
-      oct4State.uncleWentToCalm = true;
-      dlgSpeaker.textContent = lang === "es" ? "Regreso en familia" : "Family return";
-      dlgMood.textContent = lang === "es" ? "· Junior se ríe · Tío calma a Steysy" : "· Junior laughs · Uncle calms Steysy";
-      dlgText.textContent =
-        lang === "es"
-          ? "En el camino de regreso nos comimos el King Mix de Oreo. Nammigris se quedó con Chabe y Junior haciéndole caras graciosas (¡Junior se ríe!) mientras Tío tranquiliza a Steysy."
-          : "On the ride back we ate the Oreo King Mix. Nammigris stayed with Chabe and Junior making funny faces (Junior laughs!) while Uncle calms Steysy down.";
-      renderDialogueBox();
-      return;
-    }
-  }
-  if (scene && scene.type === "river-day" && riverDayState.unlockedActivities) {
-    closeDialogue();
-    riverSplashTimer = 60;
-    return;
-  }
-  if (activeDialogueNpc && activeDialogueNpc.id === "nammi-building") {
-    closeDialogue();
-    cameraFlash.classList.remove("flash-active");
-    void cameraFlash.offsetWidth;
-    cameraFlash.classList.add("flash-active");
-    storyFlags.photoTaken = true;
-    photoModal.classList.remove("hidden");
-  } else if (activeDialogueNpc && activeDialogueNpc.id === "nammi-car") {
-    openTttModal();
   }
 });
 
 btnActionExtra2.addEventListener("click", () => {
-  retryBlockedAudioOnGesture();
   const scene = scenes[currentSceneIdx];
-  if (scene && scene.type === "kiko-villa") {
+  if (scene.type === "car-interior") {
+    openC4Modal();
+  } else if (scene.type === "river-day" && riverDayState.unlockedActivities) {
+    closeDialogue();
+    const motoIdx = scenes.findIndex((s) => s.type === "moto-run");
+    if (motoIdx !== -1) enterGame(motoIdx);
+  } else if (scene.type === "kiko-villa") {
     openDominoMatch("kiko");
-    return;
-  }
-  if (scene && scene.type === "tito-villa") {
+  } else if (scene.type === "tito-villa") {
     if (titoVillaState.lostToCheaters) {
       closeDialogue();
       titoVillaState.poolTagActive = true;
-      titoVillaState.poolTagTimer = 600;
+      titoVillaState.poolTagTimer = 900;
       titoVillaState.taggerId = "chiquito";
-      titoVillaState.tagCooldown = 0;
-      player.x = 460;
-      player.y = 415;
+      player.x = 430;
+      player.y = 390;
     } else {
       closeDialogue();
       openHomeChatWithNammigris();
     }
-    return;
-  }
-  if (scene && scene.type === "oct4-date") {
+  } else if (scene.type === "oct4-date") {
     if (oct4State.phase === "bon-entrance") {
       setOct4Phase("bon-upstairs");
-      renderDialogueBox();
-      return;
-    }
-    if (oct4State.phase === "bon-upstairs") {
+    } else if (oct4State.phase === "bon-upstairs") {
       setOct4Phase("drive-highway-bk");
-      return;
-    }
-    if (oct4State.phase === "burger-king") {
-      oct4State.ateKingMixOnReturn = true;
+    } else if (oct4State.phase === "burger-king") {
       setOct4Phase("late-return");
-      renderDialogueBox();
-      return;
     }
-  }
-  if (scene && scene.type === "river-day" && riverDayState.unlockedActivities) {
-    closeDialogue();
-    const motoIdx = scenes.findIndex((s) => s.type === "moto-run");
-    if (motoIdx !== -1) enterGame(motoIdx);
-    return;
-  }
-  if (activeDialogueNpc && activeDialogueNpc.id === "nammi-car") {
-    openC4Modal();
   }
 });
 
@@ -5504,32 +5576,92 @@ btnC4DriveOn.addEventListener("click", () => {
   enterGame(3);
 });
 
-window.addEventListener("keydown", (e) => {
+canvas.addEventListener("click", (ev) => {
   retryBlockedAudioOnGesture();
+
   if (homeChatOpen) {
-    if (e.key === "Escape") {
-      homeChatOpen = false;
-      return;
-    }
-    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D" || e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      const isLastMsg = homeChatIndex === HOME_CHAT_MESSAGES.length - 1;
-      if (isLastMsg && homeNarratorRevealed) {
+    const isLastMsg = homeChatIndex === HOME_CHAT_MESSAGES.length - 1;
+    const showNarrator = isLastMsg && homeNarratorRevealed;
+
+    if (showNarrator) {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = ((ev.clientX - rect.left) / rect.width) * canvas.width;
+      const clickY = ((ev.clientY - rect.top) / rect.height) * canvas.height;
+      const btnX1 = canvas.width / 2 - 225;
+      const btnX2 = canvas.width / 2 + 225;
+      const btnY1 = canvas.height - 96;
+      const btnY2 = canvas.height - 64;
+      if (clickX >= btnX1 && clickX <= btnX2 && clickY >= btnY1 && clickY <= btnY2) {
         homeChatOpen = false;
+        homeNarratorRevealed = false;
         goToOct4FirstDate();
         return;
       }
+      return;
+    }
+
+    if (homeChatIndex < HOME_CHAT_MESSAGES.length - 1) {
+      homeChatIndex += 1;
+    } else {
+      homeNarratorRevealed = true;
+    }
+    return;
+  }
+
+  if (!dominoState.open || dominoState.finished) return;
+  const rect = canvas.getBoundingClientRect();
+  const cx = ((ev.clientX - rect.left) / rect.width) * canvas.width;
+  const cy = ((ev.clientY - rect.top) / rect.height) * canvas.height;
+
+  if (cy >= 212 && cy <= 242) {
+    if (cx >= canvas.width / 2 - 220 && cx <= canvas.width / 2 - 90) {
+      playSelectedDominoOnSide("left");
+      return;
+    }
+    if (cx >= canvas.width / 2 - 65 && cx <= canvas.width / 2 + 65) {
+      playSelectedDominoOnSide("right");
+      return;
+    }
+    if (cx >= canvas.width / 2 + 90 && cx <= canvas.width / 2 + 220) {
+      passDominoTurn();
+      return;
+    }
+  }
+
+  const tileW = 64;
+  const tileH = 38;
+  const gap = 10;
+  const handStartX = canvas.width / 2 - (dominoState.hand.length * (tileW + gap)) / 2;
+  dominoState.hand.forEach((_, idx) => {
+    const tx = handStartX + idx * (tileW + gap);
+    const ty = 270;
+    if (cx >= tx && cx <= tx + tileW && cy >= ty && cy <= ty + tileH) {
+      dominoState.selectedTileIdx = idx;
+      dominoState.statusMsg = `Ficha [${idx + 1}] seleccionada.`;
+    }
+  });
+});
+
+window.addEventListener("keydown", (e) => {
+  retryBlockedAudioOnGesture();
+  const k = e.key.toLowerCase();
+
+  if (homeChatOpen) {
+    if (k === "escape") {
+      homeChatOpen = false;
+      homeNarratorRevealed = false;
+      return;
+    }
+    if (k === "arrowright" || k === "d" || k === "enter") {
+      e.preventDefault();
       if (homeChatIndex < HOME_CHAT_MESSAGES.length - 1) {
         homeChatIndex += 1;
-        if (homeChatIndex === HOME_CHAT_MESSAGES.length - 1) {
-          homeNarratorRevealed = true;
-        }
       } else {
         homeNarratorRevealed = true;
       }
       return;
     }
-    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+    if (k === "arrowleft" || k === "a") {
       e.preventDefault();
       if (homeNarratorRevealed) {
         homeNarratorRevealed = false;
@@ -5542,30 +5674,29 @@ window.addEventListener("keydown", (e) => {
   }
 
   if (dominoState.open && !dominoState.finished) {
-    if (e.key === "Escape") {
+    if (k === "escape") {
       dominoState.open = false;
       return;
     }
-    if (e.key >= "1" && e.key <= "7") {
-      const idx = Number(e.key) - 1;
+    if (k >= "1" && k <= "7") {
+      const idx = parseInt(k, 10) - 1;
       if (idx < dominoState.hand.length) {
         dominoState.selectedTileIdx = idx;
-        const t = dominoState.hand[idx];
-        dominoState.statusMsg = `Ficha [${t.a}|${t.b}] seleccionada · Elige Izquierda [A] o Derecha [D].`;
+        dominoState.statusMsg = `Ficha [${k}] seleccionada.`;
       }
       return;
     }
-    if (e.key === "a" || e.key === "A" || e.key === "ArrowLeft") {
+    if (k === "a" || k === "arrowleft") {
       e.preventDefault();
       playSelectedDominoOnSide("left");
       return;
     }
-    if (e.key === "d" || e.key === "D" || e.key === "ArrowRight") {
+    if (k === "d" || k === "arrowright") {
       e.preventDefault();
       playSelectedDominoOnSide("right");
       return;
     }
-    if (e.key === "p" || e.key === "P") {
+    if (k === "p") {
       e.preventDefault();
       passDominoTurn();
       return;
@@ -5573,11 +5704,11 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 
-  if (e.key === "w" || e.key === "W" || e.key === "ArrowUp") moveKeys.up = true;
-  if (e.key === "s" || e.key === "S" || e.key === "ArrowDown") moveKeys.down = true;
-  if (e.key === "a" || e.key === "A" || e.key === "ArrowLeft") moveKeys.left = true;
-  if (e.key === "d" || e.key === "D" || e.key === "ArrowRight") moveKeys.right = true;
-  if (e.key === "e" || e.key === "E" || e.key === "Enter") {
+  if (k === "w" || k === "arrowup") moveKeys.up = true;
+  if (k === "s" || k === "arrowdown") moveKeys.down = true;
+  if (k === "a" || k === "arrowleft") moveKeys.left = true;
+  if (k === "d" || k === "arrowright") moveKeys.right = true;
+  if (k === "e") {
     if (!gameScreen.classList.contains("hidden")) {
       triggerInteract();
     }
@@ -5585,12 +5716,12 @@ window.addEventListener("keydown", (e) => {
 });
 
 window.addEventListener("keyup", (e) => {
-  if (e.key === "w" || e.key === "W" || e.key === "ArrowUp") moveKeys.up = false;
-  if (e.key === "s" || e.key === "S" || e.key === "ArrowDown") moveKeys.down = false;
-  if (e.key === "a" || e.key === "A" || e.key === "ArrowLeft") moveKeys.left = false;
-  if (e.key === "d" || e.key === "D" || e.key === "ArrowRight") moveKeys.right = false;
+  const k = e.key.toLowerCase();
+  if (k === "w" || k === "arrowup") moveKeys.up = false;
+  if (k === "s" || k === "arrowdown") moveKeys.down = false;
+  if (k === "a" || k === "arrowleft") moveKeys.left = false;
+  if (k === "d" || k === "arrowright") moveKeys.right = false;
 });
 
-/* ================= INICIO ================= */
 applyLanguage();
-requestAnimationFrame(gameLoop);
+requestAnimationFrame(loop);
