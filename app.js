@@ -100,7 +100,7 @@ const villaState = {
 const dominoState = {
   open: false,
   finished: false,
-  mode: "kiko", // "kiko" (Tú + Nammigris vs Esterling + Chiquito) | "tito" (Tú + Chiquito vs Tramposo 1 + Tramposo 2)
+  mode: "kiko",
   playerTeamScore: 0,
   rivalTeamScore: 0,
   leftEnd: 4,
@@ -129,7 +129,10 @@ const titoVillaState = {
   ]
 };
 
-// Estado del 4 de octubre de 2026 (20s conducción a Helados Bon con melodía "Yo sé", entrada/sabores/arriba cara a cara, 20s autovía a 180km con pop, Burger King y vuelta tarde)
+// Estado del 4 de octubre de 2026:
+// 20s conducción a Helados Bon ("Yo sé" de Yan Block y Torres) -> entrada/prueba/sabores/segunda y última planta frente a frente ->
+// 20s vuelta en la autovía (hip hop mientras baja el helado) -> Burger King (2 número 9 y 1 King Mix de Oreo, comen los 2 número 9 y en el regreso comen el King Mix de Oreo) ->
+// regreso con Nammigris jugando con Junior (haciéndole caras y Junior riéndose con Chabe) mientras Tío tranquiliza a Steysy
 const OCT4_BON_DRIVE_SECONDS = 20;
 const OCT4_HIGHWAY_BK_DRIVE_SECONDS = 20;
 
@@ -137,10 +140,11 @@ const oct4State = {
   phase: "rain-house", // "rain-house" | "drive-to-bon" | "bon-entrance" | "bon-upstairs" | "drive-highway-bk" | "burger-king" | "late-return"
   gaveRoses: false,
   bonDriveElapsed: 0,
-  askedFlavors: false,
-  choseBonFlavor: false,
+  triedSeasonalFlavor: false,
+  orderedBonFlavors: false,
   highwayDriveElapsed: 0,
-  ateBurgerKing9: false,
+  orderedAndAteBk9: false,
+  ateKingMixOnReturn: false,
   uncleWentToCalm: false
 };
 
@@ -221,7 +225,18 @@ const HOME_NARRATOR_CLOSING = {
 let homeChatIndex = 0;
 let homeNarratorRevealed = false;
 
-/* ================= MÚSICA DE FONDO (BACHATA / YO SÉ / POP) ================= */
+/* ================= AUDIO DESDE ./audios/ + RESPALDO SINTETIZADO ================= */
+const localAudioFiles = {
+  yoSe: new Audio("./audios/yo-se.mp4"),
+  hipHop: new Audio("./audios/autovia-hiphop.mp4")
+};
+Object.values(localAudioFiles).forEach((el) => {
+  el.loop = true;
+  el.volume = 0.72;
+});
+
+let activeMediaElement = null;
+let audioBlockedByBrowser = false;
 let bachataCtx = null;
 let bachataTimer = null;
 let bachataStep = 0;
@@ -231,6 +246,14 @@ function stopBachataBg() {
     clearInterval(bachataTimer);
     bachataTimer = null;
   }
+  if (activeMediaElement) {
+    try {
+      activeMediaElement.pause();
+      activeMediaElement.currentTime = 0;
+    } catch (_) {}
+    activeMediaElement = null;
+  }
+  audioBlockedByBrowser = false;
 }
 
 function playBachataPluck(freq, duration, gainVal, type = "triangle") {
@@ -253,6 +276,17 @@ function playBachataPluck(freq, duration, gainVal, type = "triangle") {
 
 function startThemeMusic(themeName) {
   stopBachataBg();
+
+  if (themeName === "yo-se" || themeName === "hip-hop") {
+    const mediaEl = themeName === "yo-se" ? localAudioFiles.yoSe : localAudioFiles.hipHop;
+    activeMediaElement = mediaEl;
+    mediaEl.currentTime = 0;
+    mediaEl.play().catch(() => {
+      audioBlockedByBrowser = true;
+    });
+    return;
+  }
+
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) return;
   if (!bachataCtx) {
@@ -262,56 +296,19 @@ function startThemeMusic(themeName) {
     bachataCtx.resume().catch(() => {});
   }
 
-  let leadNotes;
-  let bassNotes;
-  let intervalMs = 270;
-
-  if (themeName === "yo-se") {
-    // Melodía urbana suave inspirada en "Yo sé" de Yan Block
-    leadNotes = [
-      392.0, 440.0, 466.16, 587.33,
-      523.25, 466.16, 392.0, 349.23,
-      392.0, 466.16, 587.33, 698.46,
-      659.25, 587.33, 523.25, 440.0
-    ];
-    bassNotes = [
-      98.0, 0, 146.83, 0,
-      87.31, 0, 130.81, 0,
-      98.0, 0, 146.83, 0,
-      110.0, 0, 164.81, 0
-    ];
-    intervalMs = 290;
-  } else if (themeName === "pop") {
-    // Melodía pop brillante para el trayecto de autovía
-    leadNotes = [
-      523.25, 659.25, 783.99, 659.25,
-      587.33, 783.99, 880.0, 783.99,
-      659.25, 783.99, 987.77, 880.0,
-      783.99, 659.25, 587.33, 659.25
-    ];
-    bassNotes = [
-      130.81, 0, 196.0, 0,
-      146.83, 0, 220.0, 0,
-      164.81, 0, 246.94, 0,
-      196.0, 0, 146.83, 0
-    ];
-    intervalMs = 235;
-  } else {
-    // Bachata en la villa de Kiko
-    leadNotes = [
-      440.0, 523.25, 659.25, 523.25,
-      349.23, 440.0, 523.25, 440.0,
-      523.25, 659.25, 783.99, 659.25,
-      392.0, 493.88, 587.33, 493.88
-    ];
-    bassNotes = [
-      110.0, 0, 164.81, 110.0,
-      87.31, 0, 130.81, 87.31,
-      130.81, 0, 196.0, 130.81,
-      98.0, 0, 146.83, 98.0
-    ];
-    intervalMs = 270;
-  }
+  const leadNotes = [
+    440.0, 523.25, 659.25, 523.25,
+    349.23, 440.0, 523.25, 440.0,
+    523.25, 659.25, 783.99, 659.25,
+    392.0, 493.88, 587.33, 493.88
+  ];
+  const bassNotes = [
+    110.0, 0, 164.81, 110.0,
+    87.31, 0, 130.81, 87.31,
+    130.81, 0, 196.0, 130.81,
+    98.0, 0, 146.83, 98.0
+  ];
+  const intervalMs = 270;
 
   bachataStep = 0;
   bachataTimer = setInterval(() => {
@@ -321,14 +318,6 @@ function startThemeMusic(themeName) {
       return;
     }
     if (themeName === "bachata" && scene.type !== "kiko-villa") {
-      stopBachataBg();
-      return;
-    }
-    if (themeName === "yo-se" && !(scene.type === "oct4-date" && oct4State.phase === "drive-to-bon")) {
-      stopBachataBg();
-      return;
-    }
-    if (themeName === "pop" && !(scene.type === "oct4-date" && oct4State.phase === "drive-highway-bk")) {
       stopBachataBg();
       return;
     }
@@ -355,12 +344,23 @@ function startBachataBg() {
   startThemeMusic("bachata");
 }
 
+function retryBlockedAudioOnGesture() {
+  if (activeMediaElement && activeMediaElement.paused) {
+    activeMediaElement.play().then(() => {
+      audioBlockedByBrowser = false;
+    }).catch(() => {});
+  }
+  if (bachataCtx && bachataCtx.state === "suspended") {
+    bachataCtx.resume().catch(() => {});
+  }
+}
+
 /* ================= TEXTOS DE INTERFAZ ================= */
 const uiStrings = {
   es: {
     date: "7 DE SEPTIEMBRE – 25 DE NOVIEMBRE, 2026",
     title: "Nuestra Historia",
-    desc: "Desde el encuentro en el edificio en Santo Domingo, cruzando la calle, jugando 0 Mata 0 y 4 en Raya en la RAV4 blanca, el parador, casa de Steysy, el día del río y motores, la noche de bachata, pollo y dominó en la villa de Kiko, la misa del domingo 20 de septiembre y nuestra primera cita el 4 de octubre en la CR-V negra de Miguel.",
+    desc: "Desde el encuentro en el edificio en Santo Domingo, cruzando la calle, jugando 0 Mata 0 y 4 en Raya en la RAV4 blanca, el parador, casa de Steysy, el día del río y motores, la noche de bachata, pollo y dominó en la villa de Kiko, la misa del domingo 20 de septiembre y nuestra cita con Helados Bon, autovía con hip hop, Burger King y regreso con Chabe, Junior, Tío y Steysy.",
     startMain: "Iniciar Nuestra Historia",
     startSide: "Historias Aparte / Días Randoms",
     backMenu: "← Menú",
@@ -381,21 +381,21 @@ const uiStrings = {
     playTitoDominoBtn: "🁫 Jugar dominó (Tú + Chiquito vs Tramposos 1 y 2)",
     poolTagBtn: "🏊 Piscina · Jugar al topado",
     goHomeChatBtn: "🏠 Ir a casa y ver mensaje de Nammigris →",
-    goOct4DateBtn: "🌹 Ir al 4 de octubre (Primera cita) →",
-    oct4FetchCrvRosesBtn: "🚗 Subir a CR-V negra con rosas e ir a Helados Bon (20s · Yo sé)",
-    oct4AskFlavorsBtn: "🍨 Entrar al local · La chica pregunta qué sabores",
-    oct4ChooseBonBtn: "🍓 Decir: Kiwi, fresa y caramelo · Subir arriba cara a cara",
-    oct4HighwayBkBtn: "🎶 Ir a la autovía agarrados de la mano hasta Burger King (20s · Pop)",
-    oct4EatBk9Btn: "🍔 Comer la 9 como siempre en Burger King",
-    oct4ReturnLateBtn: "🌙 Se hizo tarde · Regresar a casa de Steysy",
-    oct4UncleCalmBtn: "🏡 Quedarse atrás con Chabe/Junior y que Tío calme a Steysy",
+    goOct4DateBtn: "🍨 Ir a la salida de Helados Bon, Autovía y Burger King →",
+    oct4FetchCrvRosesBtn: "🚗 Ir a Helados Bon (mín. 20s · Yo sé - Yan Block y Torres)",
+    oct4AskFlavorsBtn: "🍨 Decir que sí al sabor de temporada y pedir nuestros sabores",
+    oct4ChooseBonBtn: "⬆️ Subir a la segunda y última planta · Comer frente a frente",
+    oct4HighwayBkBtn: "🎶 Salir y dar vuelta en la autovía con hip hop (mín. 20s)",
+    oct4EatBk9Btn: "🍔 Entrar a Burger King · 2 #9 y 1 King Mix de Oreo · Comer los #9",
+    oct4ReturnLateBtn: "🌙 Camino de regreso (King Mix de Oreo) · Llegar con Chabe, Junior, Tío y Steysy",
+    oct4UncleCalmBtn: "😄 Nammigris juega y hace caras a Junior (risa) · Tío tranquiliza a Steysy",
     tip: "WASD / Flechas para moverte · E para interactuar",
     noOneNear: "Camina cerca de alguien para interactuar."
   },
   en: {
     date: "SEPTEMBER 7 – NOVEMBER 25, 2026",
     title: "Our Story",
-    desc: "From meeting inside the building in Santo Domingo, crossing the street, playing Tic-Tac-Toe & Connect 4 in the white RAV4, the parador, Steysy's house, the river & bikes day, the night of bachata, chicken & dominoes at Kiko's villa, Sunday Mass on September 20, and our first date on October 4 in Miguel's black CR-V.",
+    desc: "From meeting inside the building in Santo Domingo, crossing the street, playing Tic-Tac-Toe & Connect 4 in the white RAV4, the parador, Steysy's house, the river & bikes day, the night of bachata, chicken & dominoes at Kiko's villa, Sunday Mass on September 20, and our outing with Helados Bon, highway hip hop, Burger King, and returning with Chabe, Junior, Uncle & Steysy.",
     startMain: "Start Our Story",
     startSide: "Side Stories / Random Days",
     backMenu: "← Menu",
@@ -416,14 +416,14 @@ const uiStrings = {
     playTitoDominoBtn: "🁫 Play dominoes (You + Chiquito vs Cheaters 1 & 2)",
     poolTagBtn: "🏊 Pool · Play tag",
     goHomeChatBtn: "🏠 Go home & read Nammigris's message →",
-    goOct4DateBtn: "🌹 Go to October 4 (First Date) →",
-    oct4FetchCrvRosesBtn: "🚗 Get in black CR-V with roses & drive to Helados Bon (20s · Yo sé)",
-    oct4AskFlavorsBtn: "🍨 Step inside · Clerk asks what flavors",
-    oct4ChooseBonBtn: "🍓 Say: Kiwi, strawberry & caramel · Go upstairs face-to-face",
-    oct4HighwayBkBtn: "🎶 Drive highway holding hands to Burger King (20s · Pop)",
-    oct4EatBk9Btn: "🍔 Eat the #9 as usual at Burger King",
-    oct4ReturnLateBtn: "🌙 Getting late · Head back to Steysy's house",
-    oct4UncleCalmBtn: "🏡 Stay in the back with Chabe/Junior while Uncle calms Steysy",
+    goOct4DateBtn: "🍨 Go to Helados Bon, Highway & Burger King outing →",
+    oct4FetchCrvRosesBtn: "🚗 Head to Helados Bon (min. 20s · Yo sé - Yan Block & Torres)",
+    oct4AskFlavorsBtn: "🍨 Say yes to seasonal flavor & order our usual flavors",
+    oct4ChooseBonBtn: "⬆️ Go to second & top floor · Eat face-to-face",
+    oct4HighwayBkBtn: "🎶 Leave & loop highway with hip hop (min. 20s)",
+    oct4EatBk9Btn: "🍔 Enter Burger King · 2 #9s & 1 Oreo King Mix · Eat the #9s",
+    oct4ReturnLateBtn: "🌙 Ride home (Oreo King Mix) · Arrive with Chabe, Junior, Uncle & Steysy",
+    oct4UncleCalmBtn: "😄 Nammigris plays & makes funny faces at Junior (laughs) · Uncle calms Steysy",
     tip: "WASD / Arrows to move · E to interact",
     noOneNear: "Walk closer to someone to interact."
   }
@@ -1602,8 +1602,8 @@ const scenes = [
   {
     id: "oct4-first-date",
     title: {
-      es: "13. 4 de octubre, 2026 · Primera cita: CR-V Negra, Helados Bon, Autovía (180km) y Burger King",
-      en: "13. October 4, 2026 · First Date: Black CR-V, Helados Bon, Highway (180km) & Burger King"
+      es: "13. Lluvia → Helados Bon (Yo sé · 20s) → 2da Planta → Autovía (Hip Hop · 20s) → Burger King → Regreso",
+      en: "13. Rain → Helados Bon (Yo sé · 20s) → 2nd Floor → Highway (Hip Hop · 20s) → Burger King → Return"
     },
     type: "oct4-date",
     hasTraffic: false,
@@ -1618,7 +1618,7 @@ const scenes = [
         shirt: "#24324d",
         hasBlackBackpack: false,
         wantsToTalk: true,
-        moodLabel: { es: "Primera cita juntos", en: "First date together" },
+        moodLabel: { es: "Juntos en la salida", en: "Together on the outing" },
         dialogue: {
           es: ["¿Ya te quieres ir?"],
           en: ["Do you want to leave already?"]
@@ -1626,18 +1626,18 @@ const scenes = [
       },
       {
         id: "clerk-oct4",
-        name: { es: "Chica de Helados Bon", en: "Helados Bon Clerk" },
-        x: 645,
-        y: 390,
+        name: { es: "Empleado de Helados Bon", en: "Helados Bon Staff" },
+        x: 635,
+        y: 392,
         skin: "#c98b5b",
         hair: "#2c1f18",
         shirt: "#facc15",
         hidden: true,
         wantsToTalk: true,
-        moodLabel: { es: "En el puesto amarillo", en: "At the yellow stand" },
+        moodLabel: { es: "En el local", en: "Inside the shop" },
         dialogue: {
-          es: ["¡Hola, bienvenidos! ¿Qué sabores van a querer?"],
-          en: ["Hi, welcome! What flavors are you going to have?"]
+          es: ["¡Buenas! ¿Quieren probar el sabor de temporada?"],
+          en: ["Welcome! Would you like to try the seasonal flavor?"]
         }
       },
       {
@@ -1650,48 +1650,48 @@ const scenes = [
         shirt: "#3b2336",
         hidden: true,
         wantsToTalk: true,
-        moodLabel: { es: "Muy enojada en la puerta", en: "Very angry at the door" },
+        moodLabel: { es: "En casa · Tío la tranquiliza", en: "At home · Uncle calms her down" },
         dialogue: {
-          es: ["YO SE EN LO QUE USTEDES ESTABAN, USTEDES FUERON AH UNA CABAÑA, USTEDES CREEN QUE YO SOY LOCA."],
-          en: ["I KNOW WHAT YOU TWO WERE UP TO, YOU WENT TO A CABIN, DO YOU THINK I'M CRAZY."]
+          es: ["Ya me voy tranquilizando un poco más mientras hablamos con Tío."],
+          en: ["I'm calming down a bit more while talking with Uncle."]
         }
       },
       {
         id: "tio-oct4",
         name: { es: "Tío", en: "Uncle" },
-        x: 685,
+        x: 560,
         y: 392,
         skin: "#9c633b",
         hair: "#27272a",
         shirt: "#334155",
         hidden: true,
         wantsToTalk: true,
-        moodLabel: { es: "Casa de atrás · Va a calmar a Steysy", en: "Back house · Going to calm Steysy" },
+        moodLabel: { es: "Tranquilizando a Steysy", en: "Calming Steysy down" },
         dialogue: {
-          es: ["Quédense aquí atrás con Chabe y Junior. Yo voy ahora mismo para la casa de Steysy a tranquilizarla y saber por qué está tan enojada."],
-          en: ["Stay here in the back with Chabe and Junior. I'm heading over to Steysy's house right now to calm her down and find out why she's so mad."]
+          es: ["Tranquila Steysy, respira y hablemos con calma aquí."],
+          en: ["Calm down Steysy, take a breath and let's talk calmly here."]
         }
       },
       {
         id: "chabe-oct4",
         name: { es: "Chabe", en: "Chabe" },
-        x: 775,
+        x: 685,
         y: 392,
         skin: "#a86c43",
         hair: "#1f1916",
         shirt: "#4c2a3c",
         hidden: true,
         wantsToTalk: true,
-        moodLabel: { es: "Casa de atrás · Con Nammigris y Junior", en: "Back house · With Nammigris & Junior" },
+        moodLabel: { es: "Con Nammigris y Junior", en: "With Nammigris & Junior" },
         dialogue: {
-          es: ["Tranquila Nammigris, quédate aquí conmigo y con Junior mientras él va a hablar con Steysy."],
-          en: ["Don't worry Nammigris, stay right here with me and Junior while he goes to talk to Steysy."]
+          es: ["Mira cómo Nammigris le hace caras a Junior y él no para de reírse."],
+          en: ["Look how Nammigris makes funny faces at Junior and he won't stop laughing."]
         }
       },
       {
         id: "junior-oct4",
         name: { es: "Junior (3 años)", en: "Junior (3 yrs)" },
-        x: 845,
+        x: 760,
         y: 420,
         skin: "#8a5432",
         hair: "#18181b",
@@ -1700,10 +1700,10 @@ const scenes = [
         childScale: 0.48,
         hidden: true,
         wantsToTalk: false,
-        moodLabel: { es: "3 años · En la casa de atrás", en: "3 years old · In the back house" },
+        moodLabel: { es: "Riéndose con Nammigris", en: "Laughing with Nammigris" },
         refusal: {
-          es: "(Junior está tranquilo junto a Chabe y Nammigris en la casa de atrás).",
-          en: "(Junior stays calmly next to Chabe and Nammigris in the back house)."
+          es: "(Junior se ríe a carcajadas mientras Nammigris juega con él y le hace caras graciosas junto a Chabe).",
+          en: "(Junior laughs out loud while Nammigris plays with him and makes funny faces alongside Chabe)."
         },
         dialogue: { es: [""], en: [""] }
       }
@@ -1755,6 +1755,7 @@ const btnSwitchScene = document.getElementById("btn-switch-scene");
 const btnInteract = document.getElementById("btn-interact");
 
 const sceneTitlePill = document.getElementById("scene-title-pill");
+const audioTimerPill = document.getElementById("audio-timer-pill");
 const nearbyHint = document.getElementById("nearby-hint");
 const cameraFlash = document.getElementById("camera-flash");
 const photoModal = document.getElementById("photo-modal");
@@ -1869,15 +1870,41 @@ function goToOct4FirstDate() {
   if (idx !== -1) enterGame(idx);
 }
 
+function isOct4TimedDriveActive() {
+  const scene = scenes[currentSceneIdx];
+  return (
+    scene &&
+    scene.type === "oct4-date" &&
+    (oct4State.phase === "drive-to-bon" || oct4State.phase === "drive-highway-bk")
+  );
+}
+
+function syncSceneLockUi() {
+  if (audioTimerPill) {
+    if (isOct4TimedDriveActive()) {
+      const rem =
+        oct4State.phase === "drive-to-bon"
+          ? Math.max(0, Math.ceil(OCT4_BON_DRIVE_SECONDS - oct4State.bonDriveElapsed))
+          : Math.max(0, Math.ceil(OCT4_HIGHWAY_BK_DRIVE_SECONDS - oct4State.highwayDriveElapsed));
+      audioTimerPill.classList.remove("hidden");
+      audioTimerPill.textContent = `00:${String(rem).padStart(2, "0")}`;
+    } else {
+      audioTimerPill.classList.add("hidden");
+    }
+  }
+  btnSwitchScene.disabled = Boolean(isOct4TimedDriveActive());
+}
+
 function initOct4Scene() {
   stopBachataBg();
   oct4State.phase = "rain-house";
   oct4State.gaveRoses = false;
   oct4State.bonDriveElapsed = 0;
-  oct4State.askedFlavors = false;
-  oct4State.choseBonFlavor = false;
+  oct4State.triedSeasonalFlavor = false;
+  oct4State.orderedBonFlavors = false;
   oct4State.highwayDriveElapsed = 0;
-  oct4State.ateBurgerKing9 = false;
+  oct4State.orderedAndAteBk9 = false;
+  oct4State.ateKingMixOnReturn = false;
   oct4State.uncleWentToCalm = false;
 
   const scene = scenes.find((s) => s.type === "oct4-date");
@@ -1894,16 +1921,17 @@ function initOct4Scene() {
     nammi.y = 392;
     nammi.hidden = false;
     nammi.dialogue = {
-      es: ["¿Ya te quieres ir?"],
-      en: ["Do you want to leave already?"]
+      es: ["Está lloviendo aquí afuera. ¿Listos para arrancar hacia Helados Bon?"],
+      en: ["It's raining outside here. Ready to head toward Helados Bon?"]
     };
-    nammi.moodLabel = { es: "Primera cita juntos", en: "First date together" };
+    nammi.moodLabel = { es: "En la lluvia", en: "In the rain" };
   }
   if (clerk) clerk.hidden = true;
   if (steysy) steysy.hidden = true;
   if (tio) tio.hidden = true;
   if (chabe) chabe.hidden = true;
   if (junior) junior.hidden = true;
+  syncSceneLockUi();
 }
 
 function setOct4Phase(nextPhase) {
@@ -1929,37 +1957,41 @@ function setOct4Phase(nextPhase) {
       clerk.x = 635;
       clerk.y = 392;
       clerk.hidden = false;
+      clerk.dialogue = {
+        es: ["¡Buenas! ¿Quieren probar el sabor de temporada?"],
+        en: ["Welcome! Would you like to try the seasonal flavor?"]
+      };
     }
     if (nammi) {
       nammi.x = 535;
       nammi.y = 395;
       nammi.hidden = false;
-      nammi.moodLabel = { es: "Frente al puesto amarillo de Helados Bon", en: "In front of Helados Bon yellow stand" };
+      nammi.moodLabel = { es: "Dentro de Helados Bon", en: "Inside Helados Bon" };
       nammi.dialogue = {
-        es: ["¡Entramos al local amarillo de Helados Bon!"],
-        en: ["We stepped into the yellow Helados Bon stand!"]
+        es: ["¡Sí, probemos el sabor de temporada! Yo quiero fresa con Oreo y chocolate."],
+        en: ["Yes, let's try the seasonal flavor! I'll have strawberry with Oreo and chocolate."]
       };
     }
     player.x = 445;
     player.y = 395;
   } else if (nextPhase === "bon-upstairs") {
-    oct4State.choseBonFlavor = true;
+    oct4State.orderedBonFlavors = true;
     if (clerk) clerk.hidden = true;
     if (nammi) {
-      nammi.x = 555;
+      nammi.x = 565;
       nammi.y = 395;
       nammi.hidden = false;
-      nammi.moodLabel = { es: "Arriba cara a cara · Kiwi, fresa y caramelo", en: "Upstairs face-to-face · Kiwi, strawberry & caramel" };
+      nammi.moodLabel = { es: "Segunda y última planta · Frente a frente", en: "Second & top floor · Face-to-face" };
       nammi.dialogue = {
-        es: ["Noté que pediste kiwi, fresa y caramelo... ¡lo recordaré para la próxima vez que vayamos!"],
-        en: ["I noticed you got kiwi, strawberry, and caramel... I'll remember that for the next time we go!"]
+        es: ["Qué rico estar aquí arriba frente a frente: mi fresa con Oreo y chocolate, y tu fresa, kiwi y caramelo con mermelada de fresa."],
+        en: ["So nice up here face-to-face: my strawberry with Oreo and chocolate, and your strawberry, kiwi, and caramel with strawberry jam."]
       };
     }
-    player.x = 435;
+    player.x = 425;
     player.y = 395;
   } else if (nextPhase === "drive-highway-bk") {
     oct4State.highwayDriveElapsed = 0;
-    startThemeMusic("pop");
+    startThemeMusic("hip-hop");
     closeDialogue();
   } else if (nextPhase === "burger-king") {
     stopBachataBg();
@@ -1967,10 +1999,10 @@ function setOct4Phase(nextPhase) {
       nammi.x = 565;
       nammi.y = 395;
       nammi.hidden = false;
-      nammi.moodLabel = { es: "En Burger King · Comiendo la 9", en: "At Burger King · Eating the #9" };
+      nammi.moodLabel = { es: "En Burger King · 2 #9 y 1 King Mix de Oreo", en: "At Burger King · 2 #9s & 1 Oreo King Mix" };
       nammi.dialogue = {
-        es: ["Qué linda vuelta por la autovía y qué rica está la 9 aquí en Burger King."],
-        en: ["Such a nice drive on the highway and how good the #9 is here at Burger King."]
+        es: ["Entramos a Burger King, ordenamos, nos sentamos y nos llamaron por 2 número 9 y 1 King Mix de Oreo. ¡Comamos los dos número 9!"],
+        en: ["We went into Burger King, ordered, sat down, and got called for 2 number 9s and 1 Oreo King Mix. Let's eat both number 9s!"]
       };
     }
     player.x = 475;
@@ -1983,18 +2015,19 @@ function setOct4Phase(nextPhase) {
     if (junior) junior.hidden = false;
 
     if (nammi) {
-      nammi.x = 625;
+      nammi.x = 620;
       nammi.y = 395;
       nammi.hidden = false;
-      nammi.moodLabel = { es: "En la casa de atrás con Chabe y Junior", en: "In the back house with Chabe & Junior" };
+      nammi.moodLabel = { es: "Jugando con Junior · Haciéndole caras", en: "Playing with Junior · Making faces" };
       nammi.dialogue = {
-        es: ["Se nos hizo tarde regresando... Steysy está muy enojada y no quiere abrir la puerta."],
-        en: ["We got back really late... Steysy is super mad and won't open the door."]
+        es: ["En el camino de regreso nos comimos el King Mix de Oreo. ¡Mira cómo se ríe Junior cuando le hago caras mientras Tío tranquiliza a Steysy!"],
+        en: ["On the ride back we ate the Oreo King Mix. Look how Junior laughs when I make faces at him while Uncle calms Steysy down!"]
       };
     }
     player.x = 340;
     player.y = 398;
   }
+  syncSceneLockUi();
 }
 
 /* ================= DESPEDIDA EN CASA DE STEYSY ================= */
@@ -2451,10 +2484,10 @@ function drawHomeChatOverlay() {
 
     ctx.fillStyle = "#be123c";
     ctx.beginPath();
-    ctx.roundRect(canvas.width / 2 - 195, canvas.height - 96, 390, 32, 8);
+    ctx.roundRect(canvas.width / 2 - 225, canvas.height - 96, 450, 32, 8);
     ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.font = "800 12.5px system-ui, sans-serif";
+    ctx.font = "800 12px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(uiStrings[lang].goOct4DateBtn, canvas.width / 2, canvas.height - 76);
   } else {
@@ -2508,8 +2541,8 @@ function drawHomeChatOverlay() {
   ctx.textAlign = "center";
   ctx.fillText(
     lang === "es"
-      ? `Clic / [→ / D] Avanzar · [← / A] Anterior · [Enter] Ir al 4 de octubre · [Esc] Cerrar`
-      : `Click / [→ / D] Advance · [← / A] Prev · [Enter] Go to Oct 4 · [Esc] Close`,
+      ? `Clic / [→ / D] Avanzar · [← / A] Anterior · [Enter] Avanzar · [Esc] Cerrar`
+      : `Click / [→ / D] Advance · [← / A] Prev · [Enter] Advance · [Esc] Close`,
     canvas.width / 2,
     canvas.height - 44
   );
@@ -2853,6 +2886,7 @@ function enterGame(sceneIdx) {
     player.y = 395;
   }
 
+  syncSceneLockUi();
   startScreen.classList.add("hidden");
   gameScreen.classList.remove("hidden");
   applyLanguage();
@@ -2861,6 +2895,7 @@ function enterGame(sceneIdx) {
 function returnToMenu() {
   stopBachataBg();
   closeDialogue();
+  syncSceneLockUi();
   gameScreen.classList.add("hidden");
   startScreen.classList.remove("hidden");
 }
@@ -2984,6 +3019,7 @@ function renderDialogueBox() {
 }
 
 function triggerInteract() {
+  retryBlockedAudioOnGesture();
   const scene = scenes[currentSceneIdx];
 
   if (homeChatOpen) {
@@ -2998,7 +3034,7 @@ function triggerInteract() {
     return;
   }
 
-  if (scene.type === "oct4-date" && (oct4State.phase === "drive-to-bon" || oct4State.phase === "drive-highway-bk")) {
+  if (isOct4TimedDriveActive()) {
     return;
   }
 
@@ -4090,7 +4126,6 @@ function drawDrivingCrvInterior(progress, modeLabel, speedKmh, secondsLeft, roma
   ctx.fillStyle = "#1e293b";
   ctx.fillRect(55, 290, canvas.width - 110, 185);
 
-  // Tú conduciendo a la izquierda dentro de la CR-V
   drawPerson(
     {
       x: 345,
@@ -4106,7 +4141,6 @@ function drawDrivingCrvInterior(progress, modeLabel, speedKmh, secondsLeft, roma
     true
   );
 
-  // Nammigris a la derecha dentro de la CR-V
   drawPerson(
     {
       x: 595,
@@ -4122,12 +4156,10 @@ function drawDrivingCrvInterior(progress, modeLabel, speedKmh, secondsLeft, roma
     true
   );
 
-  // Ramo de rosas rojas solo cuando están dentro del carro (nunca fuera)
   if (showRosesInsideCar) {
     drawRedRosesBouquet(565, 398);
   }
 
-  // Manos agarradas en el centro al ir por la autovía
   if (romanticQuote) {
     ctx.strokeStyle = "#fda4af";
     ctx.lineWidth = 4;
@@ -4141,8 +4173,8 @@ function drawDrivingCrvInterior(progress, modeLabel, speedKmh, secondsLeft, roma
     ctx.textAlign = "center";
     ctx.fillText(
       lang === "es"
-        ? "♪ Ella va cantando mientras van agarrados de la mano · Pop ♪"
-        : "♪ She's singing while holding hands · Pop ♪",
+        ? "♪ Vuelta en la autovía con hip hop mientras se baja el helado ♪"
+        : "♪ Highway drive with hip hop while the ice cream settles ♪",
       canvas.width / 2,
       348
     );
@@ -4160,6 +4192,18 @@ function drawDrivingCrvInterior(progress, modeLabel, speedKmh, secondsLeft, roma
     canvas.width / 2,
     52
   );
+
+  if (audioBlockedByBrowser) {
+    ctx.fillStyle = "#bae6fd";
+    ctx.font = "700 12px system-ui, sans-serif";
+    ctx.fillText(
+      lang === "es"
+        ? "Haz clic en el lienzo para activar la música de fondo"
+        : "Click the canvas to enable background music",
+      canvas.width / 2,
+      74
+    );
+  }
 }
 
 function drawOct4DateScene() {
@@ -4167,7 +4211,9 @@ function drawOct4DateScene() {
     const progress = Math.min(1, oct4State.bonDriveElapsed / OCT4_BON_DRIVE_SECONDS);
     drawDrivingCrvInterior(
       progress,
-      lang === "es" ? "CR-V NEGRA · RUMBO A HELADOS BON ♪ 'YO SÉ'" : "BLACK CR-V · TO HELADOS BON ♪ 'YO SÉ'",
+      lang === "es"
+        ? "RUMBO A HELADOS BON · 'YO SÉ' (YAN BLOCK Y TORRES)"
+        : "TO HELADOS BON · 'YO SÉ' (YAN BLOCK & TORRES)",
       65,
       OCT4_BON_DRIVE_SECONDS - oct4State.bonDriveElapsed,
       null,
@@ -4181,11 +4227,11 @@ function drawOct4DateScene() {
     const speedKmh = Math.min(180, Math.round(70 + progress * 110));
     const feelingLine =
       lang === "es"
-        ? "En ese momento sentí que ya tenía todo lo que quiero en mi vida: ella es lo que quiero, yo la quiero."
-        : "At that moment I felt I had everything I want in my life: she is what I want, I love her.";
+        ? "Vuelta por la autovía con hip hop de fondo mientras se nos baja el helado antes de Burger King."
+        : "Highway loop with hip hop in the background while our ice cream settles before Burger King.";
     drawDrivingCrvInterior(
       progress,
-      lang === "es" ? "AUTOVÍA EN LÍNEA RECTA HASTA BURGER KING ♪ POP" : "STRAIGHT HIGHWAY RUN TO BURGER KING ♪ POP",
+      lang === "es" ? "VUELTA EN LA AUTOVÍA · HIP HOP (MÍN. 20S)" : "HIGHWAY LOOP · HIP HOP (MIN. 20S)",
       speedKmh,
       OCT4_HIGHWAY_BK_DRIVE_SECONDS - oct4State.highwayDriveElapsed,
       feelingLine,
@@ -4221,9 +4267,8 @@ function drawOct4DateScene() {
     ctx.fillStyle = "#fde68a";
     ctx.font = "700 12px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(lang === "es" ? "Casa de Steysy" : "Steysy's House", 245, 114);
+    ctx.fillText(lang === "es" ? "Inicio · Lluvia" : "Start · Rain", 245, 114);
   } else if (oct4State.phase === "bon-entrance") {
-    // Frente del local amarillo de Helados Bon
     ctx.fillStyle = "#334155";
     ctx.fillRect(85, 155, 790, 170);
     ctx.fillStyle = "#facc15";
@@ -4239,10 +4284,13 @@ function drawOct4DateScene() {
     ctx.textAlign = "center";
     ctx.fillText("HELADOS BON", 487, 152);
     ctx.fillStyle = "#92400e";
-    ctx.font = "700 12px system-ui, sans-serif";
-    ctx.fillText(lang === "es" ? "Mostrador · ¿Qué sabores?" : "Counter · What flavors?", 487, 192);
+    ctx.font = "700 11.5px system-ui, sans-serif";
+    ctx.fillText(
+      lang === "es" ? "¡Buenas! ¿Quieren probar el sabor de temporada?" : "Welcome! Try the seasonal flavor?",
+      487,
+      192
+    );
   } else if (oct4State.phase === "bon-upstairs") {
-    // Parte de arriba sentados cara a cara comiendo el helado
     ctx.fillStyle = "#fef9c3";
     ctx.fillRect(140, 120, 680, 205);
     ctx.strokeStyle = "#eab308";
@@ -4250,12 +4298,12 @@ function drawOct4DateScene() {
     ctx.strokeRect(140, 120, 680, 205);
 
     ctx.fillStyle = "#854d0e";
-    ctx.font = "800 15px system-ui, sans-serif";
+    ctx.font = "800 14.5px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(
       lang === "es"
-        ? "PARTE DE ARRIBA · CARA A CARA · KIWI, FRESA Y CARAMELO"
-        : "UPSTAIRS · FACE-TO-FACE · KIWI, STRAWBERRY & CARAMEL",
+        ? "2DA Y ÚLTIMA PLANTA · FRENTE A FRENTE"
+        : "2ND & TOP FLOOR · FACE-TO-FACE",
       480,
       148
     );
@@ -4265,21 +4313,25 @@ function drawOct4DateScene() {
     ctx.roundRect(435, 385, 120, 44, 8);
     ctx.fill();
 
-    // Dos copas de helado con kiwi (verde), fresa (rosa) y caramelo (ámbar)
-    [468, 522].forEach((cx) => {
-      ctx.fillStyle = "#16a34a";
-      ctx.beginPath();
-      ctx.arc(cx, 381, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#f472b6";
-      ctx.beginPath();
-      ctx.arc(cx - 5, 383, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#d97706";
-      ctx.beginPath();
-      ctx.arc(cx + 5, 383, 6, 0, Math.PI * 2);
-      ctx.fill();
-    });
+    // Copa Nammigris: fresa + Oreo + chocolate
+    ctx.fillStyle = "#f43f5e";
+    ctx.beginPath();
+    ctx.arc(465, 381, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#1e293b";
+    ctx.beginPath();
+    ctx.arc(473, 382, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Copa Darlyng: fresa + kiwi + caramelo + mermelada de fresa
+    ctx.fillStyle = "#16a34a";
+    ctx.beginPath();
+    ctx.arc(518, 381, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#d97706";
+    ctx.beginPath();
+    ctx.arc(526, 382, 6, 0, Math.PI * 2);
+    ctx.fill();
   } else if (oct4State.phase === "burger-king") {
     ctx.fillStyle = "#7c2d12";
     ctx.fillRect(350, 120, 275, 44);
@@ -4294,8 +4346,12 @@ function drawOct4DateScene() {
     ctx.textAlign = "center";
     ctx.fillText("BURGER KING", 487, 148);
     ctx.fillStyle = "#9a3412";
-    ctx.font = "700 12.5px system-ui, sans-serif";
-    ctx.fillText(lang === "es" ? "Combo #9 como siempre" : "Combo #9 as usual", 487, 192);
+    ctx.font = "700 12px system-ui, sans-serif";
+    ctx.fillText(
+      lang === "es" ? "2 Número 9 + 1 King Mix de Oreo" : "2 #9s + 1 Oreo King Mix",
+      487,
+      192
+    );
   } else if (isNight) {
     ctx.fillStyle = "#475569";
     ctx.fillRect(110, 130, 270, 195);
@@ -4311,21 +4367,21 @@ function drawOct4DateScene() {
     ctx.fillStyle = "#fde68a";
     ctx.font = "700 12px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(lang === "es" ? "Casa de Steysy" : "Steysy's House", 245, 114);
+    ctx.fillText(lang === "es" ? "Steysy y Tío" : "Steysy & Uncle", 245, 114);
 
     ctx.fillStyle = "#334155";
-    ctx.fillRect(620, 145, 260, 180);
+    ctx.fillRect(520, 145, 360, 180);
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
-    ctx.moveTo(605, 145);
-    ctx.lineTo(750, 92);
+    ctx.moveTo(505, 145);
+    ctx.lineTo(700, 92);
     ctx.lineTo(895, 145);
     ctx.closePath();
     ctx.fill();
     ctx.fillStyle = "#93c5fd";
     ctx.fillText(
-      lang === "es" ? "Casa de atrás (Tío, Chabe y Junior)" : "Back House (Uncle, Chabe & Junior)",
-      750,
+      lang === "es" ? "Chabe, Nammigris y Junior (Risas)" : "Chabe, Nammigris & Junior (Laughs)",
+      700,
       132
     );
   }
@@ -4347,30 +4403,29 @@ function drawOct4DateScene() {
     }
   }
 
-  // Nota: fuera del carro nunca se dibuja el ramo de rosas (ella nunca los sacó)
   ctx.fillStyle = "#fde68a";
-  ctx.font = "800 13.5px system-ui, sans-serif";
+  ctx.font = "800 13px system-ui, sans-serif";
   ctx.textAlign = "center";
   const banner =
     oct4State.phase === "rain-house"
       ? lang === "es"
-        ? "4 DE OCTUBRE · PRIMERA CITA · LLUVIA, YESO Y CR-V NEGRA DE MIGUEL"
-        : "OCTOBER 4 · FIRST DATE · RAIN, CAST & MIGUEL'S BLACK CR-V"
+        ? "LLUVIA · LISTOS PARA IR A HELADOS BON (MÍN. 20S CON 'YO SÉ')"
+        : "RAIN · READY FOR HELADOS BON (MIN. 20S WITH 'YO SÉ')"
       : oct4State.phase === "bon-entrance"
         ? lang === "es"
-          ? "HELADOS BON · ENTRANDO AL LOCAL · ¿QUÉ SABORES?"
-          : "HELADOS BON · STEPPING INSIDE · WHAT FLAVORS?"
+          ? "HELADOS BON · SABOR DE TEMPORADA · PEDIDOS"
+          : "HELADOS BON · SEASONAL FLAVOR · ORDERS"
         : oct4State.phase === "bon-upstairs"
           ? lang === "es"
-            ? "PARTE DE ARRIBA · CARA A CARA · KIWI, FRESA Y CARAMELO"
-            : "UPSTAIRS · FACE-TO-FACE · KIWI, STRAWBERRY & CARAMEL"
+            ? "2DA Y ÚLTIMA PLANTA · COMIENDO FRENTE A FRENTE"
+            : "2ND & TOP FLOOR · EATING FACE-TO-FACE"
           : oct4State.phase === "burger-king"
             ? lang === "es"
-              ? "BURGER KING · COMIENDO LA 9 COMO SIEMPRE"
-              : "BURGER KING · EATING THE #9 AS USUAL"
+              ? "BURGER KING · 2 NÚMERO 9 + 1 KING MIX DE OREO"
+              : "BURGER KING · 2 #9S + 1 OREO KING MIX"
             : lang === "es"
-              ? "REGRESO TARDE · STEYSY ENOJADA · TÍO VA A CALMARLA MIENTRAS SE QUEDAN ATRÁS"
-              : "LATE RETURN · STEYSY ANGRY · UNCLE CALMS HER WHILE YOU STAY IN BACK";
+              ? "REGRESO · KING MIX DE OREO · NAMMIGRIS HACE CARAS A JUNIOR (RÍE) · TÍO CALMA A STEYSY"
+              : "RETURN · OREO KING MIX · NAMMIGRIS MAKES FACES AT JUNIOR (LAUGHS) · UNCLE CALMS STEYSY";
   ctx.fillText(banner, canvas.width / 2, 54);
 }
 
@@ -4797,6 +4852,34 @@ function drawPerson(
     ctx.fill();
   }
 
+  // Expresión animada cuando Nammigris hace caras a Junior y Junior se ríe en el regreso
+  if (person.id === "nammi-oct4" && oct4State.phase === "late-return") {
+    const faceTick = Math.floor(Date.now() / 320) % 2;
+    ctx.fillStyle = "#0f172a";
+    if (faceTick === 0) {
+      ctx.fillRect(-7, -23, 4, 2);
+      ctx.fillRect(3, -25, 4, 4);
+      ctx.fillStyle = "#e11d48";
+      ctx.beginPath();
+      ctx.arc(0, -14, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillRect(-7, -25, 4, 4);
+      ctx.fillRect(3, -23, 4, 2);
+      ctx.strokeStyle = "#be123c";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, -15, 4, 0, Math.PI);
+      ctx.stroke();
+    }
+  } else if (person.id === "junior-oct4" && oct4State.phase === "late-return") {
+    const laughBounce = Math.abs(Math.sin(Date.now() * 0.014)) * 3;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(0, -15 - laughBounce * 0.2, 4.5, 0, Math.PI);
+    ctx.fill();
+  }
+
   if (hasBlackBeard) {
     ctx.fillStyle = "#111318";
     ctx.beginPath();
@@ -4864,6 +4947,7 @@ function updateWorld() {
 
   if (scene.type === "oct4-date" && oct4State.phase === "drive-to-bon") {
     oct4State.bonDriveElapsed += dt;
+    syncSceneLockUi();
     if (oct4State.bonDriveElapsed >= OCT4_BON_DRIVE_SECONDS) {
       oct4State.bonDriveElapsed = OCT4_BON_DRIVE_SECONDS;
       setOct4Phase("bon-entrance");
@@ -4874,6 +4958,7 @@ function updateWorld() {
 
   if (scene.type === "oct4-date" && oct4State.phase === "drive-highway-bk") {
     oct4State.highwayDriveElapsed += dt;
+    syncSceneLockUi();
     if (oct4State.highwayDriveElapsed >= OCT4_HIGHWAY_BK_DRIVE_SECONDS) {
       oct4State.highwayDriveElapsed = OCT4_HIGHWAY_BK_DRIVE_SECONDS;
       setOct4Phase("burger-king");
@@ -5073,10 +5158,7 @@ function renderWorld() {
     return;
   }
 
-  if (
-    scene.type === "oct4-date" &&
-    (oct4State.phase === "drive-to-bon" || oct4State.phase === "drive-highway-bk")
-  ) {
+  if (isOct4TimedDriveActive()) {
     return;
   }
 
@@ -5170,6 +5252,7 @@ function gameLoop() {
 
 /* ================= EVENTOS ================= */
 canvas.addEventListener("click", (e) => {
+  retryBlockedAudioOnGesture();
   const rect = canvas.getBoundingClientRect();
   const clickX = ((e.clientX - rect.left) / rect.width) * canvas.width;
   const clickY = ((e.clientY - rect.top) / rect.height) * canvas.height;
@@ -5181,8 +5264,8 @@ canvas.addEventListener("click", (e) => {
       homeNarratorRevealed &&
       clickY >= canvas.height - 96 &&
       clickY <= canvas.height - 64 &&
-      clickX >= canvas.width / 2 - 195 &&
-      clickX <= canvas.width / 2 + 195
+      clickX >= canvas.width / 2 - 225 &&
+      clickX <= canvas.width / 2 + 225
     ) {
       homeChatOpen = false;
       goToOct4FirstDate();
@@ -5256,6 +5339,7 @@ btnStartSide.addEventListener("click", () => {
 btnBackMenu.addEventListener("click", returnToMenu);
 
 btnSwitchScene.addEventListener("click", () => {
+  if (isOct4TimedDriveActive()) return;
   enterGame((currentSceneIdx + 1) % scenes.length);
 });
 
@@ -5264,6 +5348,7 @@ btnNextLine.addEventListener("click", triggerInteract);
 btnCloseDlg.addEventListener("click", closeDialogue);
 
 btnActionExtra.addEventListener("click", () => {
+  retryBlockedAudioOnGesture();
   const scene = scenes[currentSceneIdx];
   if (scene && scene.type === "kiko-villa") {
     if (activeDialogueNpc && activeDialogueNpc.id === "player-domino-reaction") {
@@ -5293,70 +5378,65 @@ btnActionExtra.addEventListener("click", () => {
       return;
     }
     if (oct4State.phase === "bon-entrance") {
-      oct4State.askedFlavors = true;
-      dlgSpeaker.textContent = lang === "es" ? "Chica de Helados Bon" : "Helados Bon Clerk";
-      dlgMood.textContent = lang === "es" ? "· Pregunta qué sabores" : "· Asks what flavors";
+      oct4State.triedSeasonalFlavor = true;
+      oct4State.orderedBonFlavors = true;
+      dlgSpeaker.textContent = lang === "es" ? "Helados Bon" : "Helados Bon";
+      dlgMood.textContent = lang === "es" ? "· ¡Sí! Sabor de temporada y sabores" : "· Yes! Seasonal flavor & orders";
       dlgText.textContent =
         lang === "es"
-          ? "¡Hola! ¿Qué sabores vas a querer?"
-          : "Hi! What flavors are you going to get?";
+          ? "¡Buenas! ¿Quieren probar el sabor de temporada? Dijimos que sí, lo probamos y pedimos: Nammigris fresa con Oreo y chocolate, y yo fresa, kiwi y caramelo con mermelada de fresa."
+          : "Welcome! Would you like to try the seasonal flavor? We said yes, tried it, and ordered: Nammigris got strawberry with Oreo and chocolate, and I got strawberry, kiwi, and caramel with strawberry jam.";
       renderDialogueBox();
       return;
     }
     if (oct4State.phase === "bon-upstairs") {
-      oct4State.choseBonFlavor = true;
-      dlgSpeaker.textContent = lang === "es" ? "Tú · Helados Bon" : "You · Helados Bon";
-      dlgMood.textContent = lang === "es" ? "· Kiwi, fresa y caramelo" : "· Kiwi, strawberry & caramel";
-      dlgText.textContent =
-        lang === "es"
-          ? "Kiwi, fresa y caramelo. Nammigris lo notó y lo recordó para la próxima vez que fuimos."
-          : "Kiwi, strawberry, and caramel. Nammigris noticed it and remembered it for the next time we went.";
+      setOct4Phase("bon-upstairs");
       renderDialogueBox();
       return;
     }
     if (oct4State.phase === "burger-king") {
-      oct4State.ateBurgerKing9 = true;
-      dlgSpeaker.textContent = lang === "es" ? "Burger King · 4 de octubre" : "Burger King · October 4";
-      dlgMood.textContent = lang === "es" ? "· Comiendo la 9 como siempre" : "· Eating the #9 as usual";
+      oct4State.orderedAndAteBk9 = true;
+      dlgSpeaker.textContent = "Burger King";
+      dlgMood.textContent = lang === "es" ? "· 2 #9 + 1 King Mix de Oreo" : "· 2 #9s + 1 Oreo King Mix";
       dlgText.textContent =
         lang === "es"
-          ? "Comimos la 9 como siempre en Burger King, disfrutando de la primera cita juntos antes de que se nos hiciera tarde."
-          : "We ate the #9 as usual at Burger King, enjoying our first date together before it got late.";
+          ? "Entramos a Burger King, ordenamos, nos sentamos y nos llamaron por 2 número 9 y 1 King Mix de Oreo. ¡Ya nos comimos los dos número 9 y guardamos el King Mix de Oreo para el regreso!"
+          : "We went into Burger King, ordered, sat down, and got called for 2 number 9s and 1 Oreo King Mix. We ate both number 9s and kept the Oreo King Mix for the ride back!";
+      renderDialogueBox();
       return;
     }
     if (oct4State.phase === "late-return") {
+      oct4State.ateKingMixOnReturn = true;
       oct4State.uncleWentToCalm = true;
-      const tio = scene.npcs.find((n) => n.id === "tio-oct4");
-      if (tio) tio.x = 305;
-      dlgSpeaker.textContent = lang === "es" ? "Casa de atrás · Tío, Chabe y Junior" : "Back House · Uncle, Chabe & Junior";
-      dlgMood.textContent = lang === "es" ? "· Tío fue a hablar con Steysy" : "· Uncle went to talk to Steysy";
+      dlgSpeaker.textContent = lang === "es" ? "Regreso en familia" : "Family return";
+      dlgMood.textContent = lang === "es" ? "· Junior se ríe · Tío calma a Steysy" : "· Junior laughs · Uncle calms Steysy";
       dlgText.textContent =
         lang === "es"
-          ? "Nammigris se quedó tranquila en la casa de atrás con Chabe y Junior mientras Tío fue a la casa de Steysy a tranquilizarla y averiguar por qué estaba tan enojada."
-          : "Nammigris stayed calmly in the back house with Chabe and Junior while Uncle went over to Steysy's house to calm her down and find out why she was so angry.";
+          ? "En el camino de regreso nos comimos el King Mix de Oreo. Nammigris se quedó con Chabe y Junior haciéndole caras graciosas (¡Junior se ríe!) mientras Tío tranquiliza a Steysy."
+          : "On the ride back we ate the Oreo King Mix. Nammigris stayed with Chabe and Junior making funny faces (Junior laughs!) while Uncle calms Steysy down.";
+      renderDialogueBox();
       return;
     }
   }
   if (scene && scene.type === "river-day" && riverDayState.unlockedActivities) {
+    closeDialogue();
     riverSplashTimer = 60;
-    dlgText.textContent =
-      lang === "es"
-        ? "¡Nadando en el río en familia este 13 de septiembre!"
-        : "Swimming in the river with the family this September 13!";
     return;
   }
-  if (!activeDialogueNpc) return;
-  if (activeDialogueNpc.id === "nammi-building") {
+  if (activeDialogueNpc && activeDialogueNpc.id === "nammi-building") {
     closeDialogue();
-    cameraFlash.classList.remove("hidden");
-    setTimeout(() => cameraFlash.classList.add("hidden"), 180);
+    cameraFlash.classList.remove("flash-active");
+    void cameraFlash.offsetWidth;
+    cameraFlash.classList.add("flash-active");
+    storyFlags.photoTaken = true;
     photoModal.classList.remove("hidden");
-  } else if (activeDialogueNpc.id === "nammi-car") {
+  } else if (activeDialogueNpc && activeDialogueNpc.id === "nammi-car") {
     openTttModal();
   }
 });
 
 btnActionExtra2.addEventListener("click", () => {
+  retryBlockedAudioOnGesture();
   const scene = scenes[currentSceneIdx];
   if (scene && scene.type === "kiko-villa") {
     openDominoMatch("kiko");
@@ -5366,10 +5446,11 @@ btnActionExtra2.addEventListener("click", () => {
     if (titoVillaState.lostToCheaters) {
       closeDialogue();
       titoVillaState.poolTagActive = true;
-      titoVillaState.poolTagTimer = 900;
+      titoVillaState.poolTagTimer = 600;
       titoVillaState.taggerId = "chiquito";
-      player.x = 450;
-      player.y = 405;
+      titoVillaState.tagCooldown = 0;
+      player.x = 460;
+      player.y = 415;
     } else {
       closeDialogue();
       openHomeChatWithNammigris();
@@ -5379,6 +5460,7 @@ btnActionExtra2.addEventListener("click", () => {
   if (scene && scene.type === "oct4-date") {
     if (oct4State.phase === "bon-entrance") {
       setOct4Phase("bon-upstairs");
+      renderDialogueBox();
       return;
     }
     if (oct4State.phase === "bon-upstairs") {
@@ -5386,11 +5468,14 @@ btnActionExtra2.addEventListener("click", () => {
       return;
     }
     if (oct4State.phase === "burger-king") {
+      oct4State.ateKingMixOnReturn = true;
       setOct4Phase("late-return");
+      renderDialogueBox();
       return;
     }
   }
   if (scene && scene.type === "river-day" && riverDayState.unlockedActivities) {
+    closeDialogue();
     const motoIdx = scenes.findIndex((s) => s.type === "moto-run");
     if (motoIdx !== -1) enterGame(motoIdx);
     return;
@@ -5402,26 +5487,7 @@ btnActionExtra2.addEventListener("click", () => {
 
 btnClosePhoto.addEventListener("click", () => {
   photoModal.classList.add("hidden");
-  storyFlags.photoTaken = true;
   storyFlags.carryingSuitcase = true;
-  closeDialogue();
-  activeDialogueNpc = {
-    id: "suitcase-ready",
-    name: { es: "Maleta tomada", en: "Suitcase taken" },
-    wantsToTalk: true,
-    moodLabel: { es: "Listos para salir", en: "Ready to head out" },
-    dialogue: {
-      es: [
-        "Guardaste la primera foto y tomaste la maleta. Camina hacia la SALIDA a la derecha para cruzar la calle todos juntos."
-      ],
-      en: [
-        "You saved the first photo and took the suitcase. Walk toward the EXIT on the right to cross the street together."
-      ]
-    }
-  };
-  activeDialogueStep = 0;
-  dialogueCard.classList.remove("hidden");
-  renderDialogueBox();
 });
 
 btnCloseTtt.addEventListener("click", () => tttModal.classList.add("hidden"));
@@ -5439,35 +5505,36 @@ btnC4DriveOn.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", (e) => {
+  retryBlockedAudioOnGesture();
   if (homeChatOpen) {
     if (e.key === "Escape") {
       homeChatOpen = false;
       return;
     }
-    if (e.key === "Enter") {
-      homeChatOpen = false;
-      goToOct4FirstDate();
-      return;
-    }
-    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D" || e.key === " ") {
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D" || e.key === "Enter" || e.key === " ") {
       e.preventDefault();
+      const isLastMsg = homeChatIndex === HOME_CHAT_MESSAGES.length - 1;
+      if (isLastMsg && homeNarratorRevealed) {
+        homeChatOpen = false;
+        goToOct4FirstDate();
+        return;
+      }
       if (homeChatIndex < HOME_CHAT_MESSAGES.length - 1) {
         homeChatIndex += 1;
         if (homeChatIndex === HOME_CHAT_MESSAGES.length - 1) {
           homeNarratorRevealed = true;
         }
       } else {
-        homeNarratorRevealed = !homeNarratorRevealed;
+        homeNarratorRevealed = true;
       }
       return;
     }
     if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
       e.preventDefault();
-      if (homeNarratorRevealed && homeChatIndex === HOME_CHAT_MESSAGES.length - 1) {
+      if (homeNarratorRevealed) {
         homeNarratorRevealed = false;
       } else if (homeChatIndex > 0) {
         homeChatIndex -= 1;
-        homeNarratorRevealed = false;
       }
       return;
     }
@@ -5479,8 +5546,8 @@ window.addEventListener("keydown", (e) => {
       dominoState.open = false;
       return;
     }
-    if (e.key >= "1" && e.key <= "9") {
-      const idx = parseInt(e.key, 10) - 1;
+    if (e.key >= "1" && e.key <= "7") {
+      const idx = Number(e.key) - 1;
       if (idx < dominoState.hand.length) {
         dominoState.selectedTileIdx = idx;
         const t = dominoState.hand[idx];
@@ -5506,29 +5573,24 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 
-  if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") moveKeys.up = true;
-  if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") moveKeys.down = true;
-  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") moveKeys.left = true;
-  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") moveKeys.right = true;
-  if ((e.key === "e" || e.key === "E" || e.key === " ") && !gameScreen.classList.contains("hidden")) {
-    e.preventDefault();
-    triggerInteract();
-  }
-  if (e.key === "Escape") {
-    closeDialogue();
-    photoModal.classList.add("hidden");
-    tttModal.classList.add("hidden");
-    c4Modal.classList.add("hidden");
+  if (e.key === "w" || e.key === "W" || e.key === "ArrowUp") moveKeys.up = true;
+  if (e.key === "s" || e.key === "S" || e.key === "ArrowDown") moveKeys.down = true;
+  if (e.key === "a" || e.key === "A" || e.key === "ArrowLeft") moveKeys.left = true;
+  if (e.key === "d" || e.key === "D" || e.key === "ArrowRight") moveKeys.right = true;
+  if (e.key === "e" || e.key === "E" || e.key === "Enter") {
+    if (!gameScreen.classList.contains("hidden")) {
+      triggerInteract();
+    }
   }
 });
 
 window.addEventListener("keyup", (e) => {
-  if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") moveKeys.up = false;
-  if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") moveKeys.down = false;
-  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") moveKeys.left = false;
-  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") moveKeys.right = false;
+  if (e.key === "w" || e.key === "W" || e.key === "ArrowUp") moveKeys.up = false;
+  if (e.key === "s" || e.key === "S" || e.key === "ArrowDown") moveKeys.down = false;
+  if (e.key === "a" || e.key === "A" || e.key === "ArrowLeft") moveKeys.left = false;
+  if (e.key === "d" || e.key === "D" || e.key === "ArrowRight") moveKeys.right = false;
 });
 
 /* ================= INICIO ================= */
 applyLanguage();
-gameLoop();
+requestAnimationFrame(gameLoop);
